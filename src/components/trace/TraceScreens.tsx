@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
+import { publicAssetPath } from "@/lib/site";
 import styles from "@/components/home/product-pages.module.css";
 
 /* Screens-Sequenz: vier Tafeln, eine je Bildschirm — der User scrollt durch
@@ -19,11 +21,30 @@ import styles from "@/components/home/product-pages.module.css";
      ProductScrollStory). Erst nach der vierten Tafel gibt der Track die
      Seite wieder frei. */
 
-const SCREENS: Array<{ caption: string }> = [
-  { caption: "My Exposure — what of yours is affected, ranked" },
-  { caption: "Feed — every source, one chronological list" },
-  { caption: "Blast radius — the dependency graph around one finding" },
-  { caption: "Verification — evidence before and after, per finding" },
+/* Die vier Aufnahmen stammen aus dem App-Repo (EPHEMORA TRACE, docs/images/,
+   Stand 17.12.) und liegen 1:1 unter public/product/trace/ — gleiche Namen wie
+   dort, damit ein späteres Nachziehen neuer Shots diff-stabil bleibt. */
+const SCREENS: Array<{ caption: string; file: string; alt: string }> = [
+  {
+    caption: "My Exposure — what of yours is affected, ranked",
+    file: "product/trace/exposure.jpg",
+    alt: "My Exposure view: 47 open findings across two projects, ranked by severity, with critical, high and known-exploited counters.",
+  },
+  {
+    caption: "Feed — every source, one chronological list",
+    file: "product/trace/feed.jpg",
+    alt: "Live CVE Feed view: new vulnerabilities from NVD, CISA KEV, EPSS, OSV and GitHub Advisories in one chronological list with filters.",
+  },
+  {
+    caption: "Blast radius — the dependency graph around one finding",
+    file: "product/trace/graph-risky.jpg",
+    alt: "Dependency graph with the affected-only filter: the exposed components of a project and the CVEs connected to them.",
+  },
+  {
+    caption: "Verification — evidence before and after, per finding",
+    file: "product/trace/finding-verified.jpg",
+    alt: "Finding detail marked verified resolved: evidence before and after the fix — one matching record before, none after the rescan.",
+  },
 ];
 
 export default function TraceScreens() {
@@ -118,11 +139,16 @@ export default function TraceScreens() {
               data-active={index === 0 ? "true" : "false"}
             >
               <div className={styles.plateFrame}>
-                {/* TODO: waiting for: docs/images/trace-*.png — see page brief.
-                    Bis dahin bewusst leer: keine erfundenen Screenshots. */}
-                <div className={styles.screenPending}>
-                  <span>Screenshot to follow</span>
-                </div>
+                <Image
+                  className={styles.plateShot}
+                  src={publicAssetPath(screen.file)}
+                  alt={screen.alt}
+                  width={1600}
+                  height={1066}
+                  sizes="(max-width: 760px) 100vw, 980px"
+                  unoptimized
+                  loading={index === 0 ? "eager" : "lazy"}
+                />
               </div>
               <figcaption className={styles.plateCaption}>{screen.caption}</figcaption>
             </figure>

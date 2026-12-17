@@ -1153,3 +1153,13 @@
   .trustGroup + .trustGroup { border-top: 1px solid var(--rule); }
   .howStep p { font-size: 19px; }
 }
+
+/* Echte Screenshots (aus dem App-Repo, docs/images/) in derselben Platte wie
+   die Zeichnungen: 3:2 wie geliefert, cover rundet nur aufs Pixel aus. */
+.plateShot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
