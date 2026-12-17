@@ -1,7 +1,9 @@
 import Link from "next/link";
 import DownloadCta, { TRACE_RELEASES_URL } from "@/components/download/DownloadCta";
+import DownloadCounter from "@/components/download/DownloadCounter";
 import PortalLink from "@/components/home/PortalLink";
 import ProductSketch from "@/components/home/ProductSketch";
+import TraceScreens from "@/components/trace/TraceScreens";
 import { productById } from "@/lib/products";
 import { publicAssetPath } from "@/lib/site";
 import styles from "@/components/home/product-pages.module.css";
@@ -54,16 +56,6 @@ const HOW_STEPS: Array<{ title: string; copy: string }> = [
   { title: "Fix, rescan, done", copy: "before/after evidence per finding, verifiable." },
 ];
 
-/* Platzhalter-Tafeln: docs/images/ existiert im Repo (noch) nicht — es werden
-   KEINE Screenshots erfunden. Jede Tafel trägt eine Ein-Zeilen-Bildunterschrift
-   nach dem Muster „View — one line". */
-const SCREENS: Array<{ caption: string }> = [
-  { caption: "My Exposure — what of yours is affected, ranked" },
-  { caption: "Feed — every source, one chronological list" },
-  { caption: "Blast radius — the dependency graph around one finding" },
-  { caption: "Verification — evidence before and after, per finding" },
-];
-
 export default function TracePage() {
   const product = productById.trace;
 
@@ -106,6 +98,7 @@ export default function TracePage() {
                 <DownloadCta className={styles.primaryButton} fallbackLabel="Download TRACE" />
                 <a className={styles.secondaryButton} href={TRACE_RELEASES_URL} target="_blank" rel="noopener noreferrer">View latest release</a>
               </div>
+              <DownloadCounter className={styles.downloadCount} />
             </div>
             <figure className={styles.heroPlate}>
               <div className={styles.plateFrame}>
@@ -180,27 +173,11 @@ export default function TracePage() {
           <a className={styles.secondaryButton} href={TRACE_RELEASES_URL} target="_blank" rel="noopener noreferrer">View latest release</a>
         </section>
 
-        <section className={styles.showcaseSection} aria-labelledby="trace-screens-heading">
-          <div className={styles.sectionIntro}>
-            <p className={styles.sectionIndex}>SCREENS</p>
-            <h2 id="trace-screens-heading">The interface, in plates.</h2>
-            <p>One view per plate, one line per caption.</p>
-          </div>
-          <div className={styles.screenGrid}>
-            {SCREENS.map((screen) => (
-              <figure key={screen.caption} className={styles.screenFigure}>
-                <div className={styles.plateFrame}>
-                  {/* TODO: waiting for: docs/images/trace-*.png — see page brief.
-                      Bis dahin bewusst leer: keine erfundenen Screenshots. */}
-                  <div className={styles.screenPending}>
-                    <span>Screenshot to follow</span>
-                  </div>
-                </div>
-                <figcaption className={styles.plateCaption}>{screen.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
+        {/* Screens als Scroll-Sequenz: vier Tafeln, eine je Bildschirm — die
+            Seite geht erst weiter, wenn alle vier gesehen sind (TraceScreens
+            pinnt die Bühne mit JS; ohne JS/reduced motion bleibt die Abfolge
+            als gestapelte, je bildschirmhohe Tafeln erhalten). */}
+        <TraceScreens />
 
         {/* Reports/Evidence als Tafel im Stil der Status-/Record-Sektionen —
             genau die Export-Fähigkeiten des Briefs, nichts darüber hinaus. */}

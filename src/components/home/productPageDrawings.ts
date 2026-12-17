@@ -237,11 +237,11 @@ export function buildTraceDrawing(): BuiltStroke[] {
     line([x + 10, y + h * 0.8], [x + w * 0.62, y + h * 0.8 - skew * 0.6], 0.5, 1, "main", 0.4);
   };
   sourceSheet(62, 100, 88, 56, 9);
-  note("NVD", 78, 184, 2.1, 1, 0.78);
+  note("NVD", 74, 178, 3.0, 1, 0.9);
   sourceSheet(58, 250, 86, 54, 8);
-  note("KEV", 76, 332, 2.1, 1, 0.78);
+  note("KEV", 72, 326, 3.0, 1, 0.9);
   sourceSheet(66, 402, 88, 56, 8);
-  note("EPSS", 82, 486, 2.1, 1, 0.78);
+  note("EPSS", 78, 482, 3.0, 1, 0.9);
 
   // Phase 2: die drei Quellen laufen in EINEM chronologischen Feed zusammen.
   add([[164, 124], [204, 198], [236, 262]], 1.0, 2, "main", 0.6);
@@ -261,15 +261,19 @@ export function buildTraceDrawing(): BuiltStroke[] {
     const sag = Math.sin(i * 1.7) * 4;
     line([x, 266 + sag], [x + 2, 294 - sag * 0.6], 0.55, 2, "main", 0.5);
   }
-  note("feed", 262, 228, 2.1, 2, 0.74);
+  note("feed", 256, 210, 2.8, 2, 0.9);
   line([536, 280], [577, 280], 1.1, 2, "main", 0.8);
 
   // Phase 3: Korrelations-Objektiv, dahinter der lose Inventarstapel.
   add(arc(592, 280, 15, 15, 0, 360, 22), 1.15, 3, "main", 0.85);
   add(arc(592, 280, 9, 9, 12, 336, 16), 0.62, 3, "main", 0.55);
   add([[604, 268], [630, 236], [654, 206], [670, 192]], 1.05, 3, "main", 0.72);
-  line([586, 294], [556, 330], 0.6, 3, "main", 0.5);
-  note("correlated", 508, 344, 2.0, 3, 0.7);
+  /* Der frühere Zweitgriff nach unten links (586,294 → 556,330) ist bewusst
+     weg: sein Band ist jetzt das „correlated"-Label — größere Buchstaben
+     brauchen das freie Feld links unter dem Objektiv, damit Wort, Prüfknoten
+     und Rescan-Schleife sich nicht in die Quere kommen. */
+  note("correlated", 384, 372, 2.5, 3, 0.9);
+  line([585, 364], [560, 378], 0.5, 3, "main", 0.55);
   const inventoryBox = (x: number, y: number, w: number, h: number) => {
     poly([[x, y], [x + w, y - 4], [x + w + 4, y + h], [x + 2, y + h + 3]], 0.95, 3, "main", 0.66);
     line([x + 9, y + h * 0.45], [x + w - 5, y + h * 0.45 - 3], 0.5, 3, "main", 0.42);
@@ -278,7 +282,7 @@ export function buildTraceDrawing(): BuiltStroke[] {
   inventoryBox(728, 132, 64, 44);
   inventoryBox(700, 212, 58, 40);
   inventoryBox(786, 204, 62, 44);
-  note("inventory", 672, 100, 2.1, 3, 0.74);
+  note("inventory", 648, 86, 2.8, 3, 0.9);
   // Ein Bauteil ist herausgegriffen — Korrektur-Ellipse, offen statt ausgewählt.
   add(arc(731, 234, 46, 33, 8, 344, 30), 1.1, 3, "correction", 0.75);
 
@@ -287,14 +291,14 @@ export function buildTraceDrawing(): BuiltStroke[] {
   poly([[706, 344], [794, 338], [804, 398], [714, 404]], 1.0, 4, "main", 0.72);
   line([718, 362], [786, 356], 0.55, 4, "main", 0.46);
   line([717, 380], [782, 376], 0.5, 4, "main", 0.42);
-  note("fix", 722, 426, 2.1, 4, 0.78);
+  note("fix", 748, 446, 3.0, 4, 0.9);
   // Rescan: der Weg kehrt vom Fix-Blatt zum Objektiv zurück.
   add([[712, 402], [676, 448], [616, 462], [596, 432], [592, 300]], 1.0, 4, "main", 0.66);
-  note("rescan", 628, 486, 2.0, 4, 0.72);
+  note("rescan", 596, 504, 2.8, 4, 0.9);
   add(arc(594, 352, 10, 10, 0, 360, 18), 0.95, 4, "main", 0.85);
   line([589, 352], [593, 357], 1.1, 4, "main", 0.95);
   line([593, 357], [601, 345], 1.1, 4, "main", 0.95);
-  line([596, 364], [604, 388], 0.55, 4, "main", 0.5);
-  note("verified", 606, 396, 2.0, 4, 0.74);
+  line([598, 364], [612, 398], 0.55, 4, "main", 0.55);
+  note("verified", 606, 408, 2.8, 4, 0.9);
   return done();
 }

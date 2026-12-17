@@ -1041,15 +1041,71 @@
   padding: clamp(30px, 4.5vw, 56px) 0;
 }
 
-/* Screenshots: sauber gerahmte Platzhalter-Tafeln (plateFrame) mit
-   Bildunterschrift; die Bild-Assets folgen mit docs/images/. */
-.screenGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(22px, 3vw, 38px);
+/* Screens als Scroll-Sequenz (TraceScreens): vier Tafeln, eine je Bildschirm.
+   Grundzustand (ohne JS, reduced motion, Server-Render): gestapelt, je Tafel
+   eine hohe Bildschirmhöhe — die Abfolge bleibt erzählt, ohne Pinning. Mit JS
+   schaltet [data-screens="pinned"] auf die stehende Bühne um: sticky Stage,
+   Tafeln absolut übereinander, Ein-/Ausblenden im Papier-Tempo. */
+.screenTrack { display: block; }
+
+.screenPlate {
+  margin: 0;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
-.screenFigure { margin: 0; min-width: 0; }
+.screenPlate .plateFrame { width: min(100%, 980px); }
+
+.screenCounter { display: none; }
+
+.screenTrack[data-screens="pinned"] {
+  position: relative;
+  height: calc(var(--screen-count, 4) * 100vh);
+  height: calc(var(--screen-count, 4) * 100svh);
+}
+
+.screenTrack[data-screens="pinned"] .screenStage {
+  position: sticky;
+  top: var(--screen-header-h, 72px);
+  height: calc(100vh - var(--screen-header-h, 72px));
+  height: calc(100svh - var(--screen-header-h, 72px));
+  display: grid;
+  place-items: center;
+}
+
+.screenTrack[data-screens="pinned"] .screenPlate {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 34px clamp(20px, 4vw, 48px);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .55s ease-in-out, transform .55s ease-in-out;
+  pointer-events: none;
+}
+
+.screenTrack[data-screens="pinned"] .screenPlate[data-active="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Der Schrittzähler läuft nur im gepinnten Modus mit (kleines Mono-Register
+   über der Tafel — dieselbe Sprache wie das Hero-Meta „01 / 05“). */
+.screenTrack[data-screens="pinned"] .screenCounter {
+  display: block;
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--muted);
+  font: 500 12px/1 var(--font-mono), monospace;
+  letter-spacing: .14em;
+}
 
 .screenPending {
   display: flex;
@@ -1062,6 +1118,23 @@
   text-align: center;
 }
 
+/* Download-Zähler (GitHub download_count, live): die Zahl ist Messwert —
+   trägt Carbon (volle Sache) auf dem Blatt, der Zusatz das gedämpfte Grau;
+   die Cobalt-Kante markiert die Datenquelle, ohne in den Text zu greifen. */
+.downloadCount {
+  margin: 14px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--c-cobalt, #2f6fed);
+  color: var(--muted);
+  font: 400 13px/1.5 var(--font-mono), monospace;
+  letter-spacing: .02em;
+}
+
+.downloadCount strong {
+  color: var(--carbon);
+  font-weight: 600;
+}
+
 @media (max-width: 900px) {
   .howGrid { grid-template-columns: 1fr; }
   .howStep,
@@ -1070,7 +1143,7 @@
 }
 
 @media (max-width: 760px) {
-  .screenGrid { grid-template-columns: 1fr; }
+  .screenPlate .plateFrame { width: 100%; }
 }
 
 @media (max-width: 640px) {

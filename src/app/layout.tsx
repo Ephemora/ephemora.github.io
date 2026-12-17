@@ -33,7 +33,10 @@ const contentSecurityPolicy = [
   // load. data: images cannot execute script, so this stays inert.
   "img-src 'self' data:",
   "font-src 'self'",
-  isProductionBuild ? "connect-src 'self'" : "connect-src 'self' ws://localhost:* ws://127.0.0.1:*",
+  // api.github.com — the TRACE download counter reads the public release
+  // assets' download_count (read-only, unauthenticated, no credentials).
+  // Every other origin stays closed.
+  isProductionBuild ? "connect-src 'self' https://api.github.com" : "connect-src 'self' https://api.github.com ws://localhost:* ws://127.0.0.1:*",
   "media-src 'self'",
   "object-src 'none'",
   "frame-src 'none'",
