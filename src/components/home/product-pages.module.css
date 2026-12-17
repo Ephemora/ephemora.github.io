@@ -1041,11 +1041,16 @@
   padding: clamp(30px, 4.5vw, 56px) 0;
 }
 
-/* Screens als Scroll-Sequenz (TraceScreens): vier Tafeln, eine je Bildschirm.
+/* Screens als Scroll-Sequenz (TraceScreens): acht Tafeln, eine je Bildschirm.
    Grundzustand (ohne JS, reduced motion, Server-Render): gestapelt, je Tafel
    eine hohe Bildschirmhöhe — die Abfolge bleibt erzählt, ohne Pinning. Mit JS
-   schaltet [data-screens="pinned"] auf die stehende Bühne um: sticky Stage,
-   Tafeln absolut übereinander, Ein-/Ausblenden im Papier-Tempo. */
+   schaltet [data-screens="pinned"] auf die stehende Bühne um und die Tafeln
+   legen sich wie ein Stapel Drucke übereinander: der Nachfolger fährt hinter
+   der Bühnen-Unterkante hoch und überdeckt den Vorgänger (der leicht
+   zurücksinkt und abdunkelt). Gescrubbst über zwei CSS-Variablen pro Tafel,
+   die das Skript als reine Funktion von scrollY setzt:
+     --cover  eigene Fahrt (0 = hinter der Bühne, 1 = gelegen),
+     --under  wie weit der Nachfolger einen schon überdeckt. */
 .screenTrack { display: block; }
 
 .screenPlate {
@@ -1074,6 +1079,9 @@
   height: calc(100svh - var(--screen-header-h, 72px));
   display: grid;
   place-items: center;
+  /* Die Bühne clippt: aufgehende Tafeln tauchen hinter der Unterkante auf —
+     das Deck liest sich als Stapel, nichts quillt in die Seite. */
+  overflow: clip;
 }
 
 .screenTrack[data-screens="pinned"] .screenPlate {
@@ -1081,16 +1089,31 @@
   inset: 0;
   min-height: 0;
   padding: 34px clamp(20px, 4vw, 48px);
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .55s ease-in-out, transform .55s ease-in-out;
   pointer-events: none;
+  /* Deck-Mechanik, rein über --cover/--under (0..1, siehe oben): ohne JS
+     bleiben beide Variablen unset, die Defaults lassen jede Tafel stehen. */
+  transform: translateY(calc((1 - var(--cover, 1)) * 103%));
+  scale: calc(1 - 0.04 * var(--under, 0));
+  filter: brightness(calc(1 - 0.32 * var(--under, 0)));
 }
 
 .screenTrack[data-screens="pinned"] .screenPlate[data-active="true"] {
-  opacity: 1;
-  transform: none;
   pointer-events: auto;
+}
+
+/* Voll überdeckte Tafel: aus dem Stapel genommen (sie läge vollständig hinter
+   der aktiven — nur ihre skalierte Caption lugte unten heraus). */
+.screenTrack[data-screens="pinned"] .screenPlate[data-covered="true"] {
+  visibility: hidden;
+}
+
+/* Flug-Schatten: während die Tafel schwebt, liegt er am stärksten; beim
+   Ankommen legt er sich auf ein ruhiges Basismaß — die Stapel-Tiefe. */
+.screenTrack[data-screens="pinned"] .plateFrame {
+  box-shadow:
+    1.5px 1px 0 rgb(74 69 59 / .2),
+    -.6px -.4px 0 rgb(74 69 59 / .11),
+    0 -9px 26px rgb(26 25 21 / calc(0.12 + 0.16 * (1 - var(--cover, 1))));
 }
 
 /* Der Schrittzähler läuft nur im gepinnten Modus mit (kleines Mono-Register
@@ -1101,6 +1124,7 @@
   top: 18px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 40;
   margin: 0;
   color: var(--muted);
   font: 500 12px/1 var(--font-mono), monospace;
@@ -1156,10 +1180,16 @@
 
 /* Echte Screenshots (aus dem App-Repo, docs/images/) in derselben Platte wie
    die Zeichnungen: 3:2 wie geliefert, cover rundet nur aufs Pixel aus. */
+.plateClip { overflow: hidden; }
 .plateShot {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  /* Innerer Gegendzug: während die Platte hochfährt, sinkt der Shot im Rahmen
+     ein kleines Stück nach — Tiefe ohne Kit, im Default (--cover unset) ruht
+     das Bild. Der Standvorhalt 1.045 lässt Raum für die Fahrt. */
+  scale: 1.045;
+  translate: 0 calc((1 - var(--cover, 1)) * 1.8%);
 }
