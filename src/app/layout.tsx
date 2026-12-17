@@ -44,7 +44,12 @@ const contentSecurityPolicy = [
   // stays correct if the site ever moves to a host that can send headers.
   "base-uri 'self'",
   "form-action 'none'",
-  "upgrade-insecure-requests",
+  // Bewusst KEIN upgrade-insecure-requests: WebKit nimmt für die Direktive
+  // keine Loopback-Ausnahme (Chromium schon) — auf jedem HTTP-Preview
+  // (127.0.0.1) upgraded Safari damit JEDES Subresource auf https und die
+  // Seite erscheint ohne CSS/JS/Schriften. Auf dem HTTPS-Deploy (GitHub
+  // Pages, serverseitige http→https-Umleitung) ist die Direktive redundant:
+  // alle Subressourcen sind same-origin und von den 'self'-Quellen gepinnt.
 ].join("; ");
 
 export const metadata: Metadata = {
