@@ -126,12 +126,18 @@
   <script>
     /* ASSETS — Release-Asset-Deep-Links pro OS.
        fill with final release asset names — do not rename assets in the release.
-       Die echten Asset-Namen sind aktuell nicht verifizierbar (Repo/Release
-       öffentlich nicht auffindbar) und werden bewusst NICHT geraten oder
-       erfunden: Solange ein Wert null ist, läuft der Redirect auf die
-       Release-Übersicht (releases/latest). Sobald hier die finalen, im Release
-       unverändert übernommenen Asset-Namen stehen, greifen die Deep-Links
-       automatisch: …/releases/latest/download/<asset-name>. */
+       Stand: Das Repo Ephemora/trace existiert auf GitHub (Stand dieser
+       Änderung noch privat) und enthält die Tauri-App („targets: all"),
+       aber noch KEIN Release — die exakten Asset-Namen sind daher weiterhin
+       nicht verifizierbar und werden bewusst NICHT geraten oder erfunden.
+       Solange ein Wert null ist, läuft der Redirect auf die Release-Übersicht
+       (releases/latest). Sobald hier die finalen, im Release unverändert
+       übernommenen Asset-Namen stehen, greifen die Deep-Links automatisch:
+       …/releases/latest/download/<asset-name>.
+       WICHTIG: Solange das Repo privat ist, führen auch korrekte Deep-Links
+       für Besucher der öffentlichen Website ins Leere (GitHub antwortet
+       anonym mit 404) — der Download-Fluss funktioniert erst, sobald das
+       Repo öffentlich ist. */
     var ASSETS = {
       macOS: null,
       Windows: null,
