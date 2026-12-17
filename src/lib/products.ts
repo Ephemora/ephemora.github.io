@@ -6,8 +6,9 @@
    be presented as released, benchmarked, or open source. */
 
 /* "trace" hat eine eigene statische Route (/world/trace) und ist bewusst
-   NICHT Teil von publicProductIds: Startseiten-Fünfer-Raster, Karten-Welt und
-   nextProductId-Zyklus bleiben unverändert. */
+   NICHT Teil von publicProductIds: Karten-Welt und nextProductId-Zyklus
+   bleiben unverändert. Auf der Startseite steht TRACE im Available-today-
+   Register (Hero) und im Produkt-Raster zwischen Skyline und Cell. */
 export type ProductId = "skyline" | "cell" | "ephe" | "proofgate" | "quburn" | "enterprise" | "compute" | "trace";
 export type ProductForm = "vault" | "flag" | "cards" | "ticket";
 export type ProductSchemaType = "SoftwareApplication" | "TechArticle" | "CreativeWork";

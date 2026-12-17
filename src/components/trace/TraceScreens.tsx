@@ -226,8 +226,8 @@ export default function TraceScreens() {
                     className={styles.plateShot}
                     src={publicAssetPath(screen.file)}
                     alt={screen.alt}
-                    width={1600}
-                    height={1066}
+                    width={screen.w}
+                    height={screen.h}
                     sizes="(max-width: 760px) 100vw, 980px"
                     unoptimized
                     loading={index === 0 ? "eager" : "lazy"}

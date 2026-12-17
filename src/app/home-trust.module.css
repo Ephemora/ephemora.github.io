@@ -1211,18 +1211,10 @@
   .pipelineSteps {
     grid-template-columns: repeat(12, 1fr);
   }
-  .grid2 > *:nth-child(-n + 3) {
-    grid-column: span 4;
-  }
-  .grid2 > *:nth-child(n + 4) {
-    grid-column: span 6;
-  }
-  /* Compute (fünfte Karte) tritt zurück: kompakte Spalte rechts, Enterprise
-     trägt die zweite Reihe. Reihenfolge bleibt — Compute steht zuletzt. */
-  .grid2 > *:nth-child(4) {
-    grid-column: span 8;
-  }
-  .grid2 > *:nth-child(5) {
+  /* Sechs Karten: zwei gleiche Reihen zu dreien. Compute tritt weiterhin
+     visuell zurück (keine Figurentafel, data-dev-Kompaktheit) und steht
+     zuletzt; die Reihe selbst ist jetzt symmetrisch. */
+  .grid2 > * {
     grid-column: span 4;
   }
   .grid3 > * {

@@ -294,6 +294,38 @@ function proofgateSpecs(): StrokeSpec[] {
   return s;
 }
 
+/* TRACE: die eine lokale Quelle trifft die eigenen Komponenten — die Linse
+   auf der Verbindung korreliert, der Rescan-Pfad unten schließt den Kreis
+   und endet im Häkchen. Dieselbe Erzählung wie die Produkttafel, auf
+   Kartenmaß komprimiert. */
+function traceSpecs(): StrokeSpec[] {
+  const s: StrokeSpec[] = [];
+  // Links das eine lokale Feed-Fenster: alle Quellen laufen hier zusammen.
+  s.push({ pts: steady([[10, 18], [92, 18], [92, 92], [10, 92], [10, 18]]), w: 0.86, o: 0.84 });
+  s.push({ pts: steady(seg([10, 32], [92, 32], 6)), w: 0.5, o: 0.58 });
+  for (const x of [17, 24, 31]) s.push({ pts: steady(arc(x, 25, 1.5, 1.5, 0, 360, 8)), w: 0.5, o: 0.66 });
+  s.push(...handwriting("ONE FEED", 42, 29, 0.42, 0.45, 0));
+  // Befundzeilen: ein Schwere-Punkt, dann die Zeile des Befunds.
+  for (const y of [44, 56, 68, 80]) {
+    s.push({ pts: steady(arc(18, y, 2.1, 2.1, 0, 360, 8)), w: 0.55, o: 0.76 });
+    s.push({ pts: steady(seg([25, y], [84, y], 4)), w: 0.44, o: 0.52 });
+  }
+  // Rechts die Komponenten, die wirklich ausgeliefert werden.
+  s.push({ pts: steady([[132, 18], [190, 18], [190, 74], [132, 74], [132, 18]]), w: 0.86, o: 0.84 });
+  s.push(...handwriting("ASSETS", 140, 28, 0.45, 0.45, 0));
+  for (const y of [42, 54, 66]) s.push({ pts: steady(seg([140, y], [182, y], 4)), w: 0.46, o: 0.55 });
+  // Mitte die Linse auf der Verbindung: Befund trifft eigene Komponente.
+  s.push(...arrow(96, 56, 128, 56, 0.78, 0.74));
+  s.push({ pts: steady(arc(112, 56, 11, 11, 0, 360, 16)), w: 0.9, o: 0.85 });
+  s.push({ pts: steady(seg([120, 64], [128, 72], 3)), w: 1.0, o: 0.88 });
+  // Unten schließt der Rescan den Kreis: erst das Häkchen macht den Fix zum Fix.
+  s.push(...arrow(161, 78, 161, 98, 0.68, 0.64));
+  s.push({ pts: steady(seg([161, 104], [40, 104], 10)), w: 0.56, o: 0.56 });
+  s.push(...check(33, 104, 3.4, 0.9, 0.85));
+  s.push(...handwriting("VERIFIED", 44, 122, 0.6, 0.55, 0));
+  return s;
+}
+
 export function buildProductFig(kind: string) {
   const map: Record<string, () => StrokeSpec[]> = {
     cell: cellSpecs,
@@ -302,6 +334,7 @@ export function buildProductFig(kind: string) {
     ent: enterpriseSpecs,
     qb: quburnSpecs,
     pg: proofgateSpecs,
+    trace: traceSpecs,
   };
   return buildStrokes((map[kind] ?? cellSpecs)(), { viewBox: [0, 0, 200, 140], defaultWidth: 1 });
 }

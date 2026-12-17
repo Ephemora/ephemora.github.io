@@ -18,12 +18,12 @@ import styles from "./home-trust.module.css";
 export const metadata: Metadata = {
   title: "EPHEMØRA · Trust infrastructure for software that acts",
   description:
-    "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. Cell (PyPI) and Skyline (open source) are available today.",
+    "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE (desktop), Cell (PyPI) and Skyline (open source) are available today.",
   alternates: { canonical: siteUrl() },
   openGraph: {
     title: "EPHEMØRA · Trust infrastructure for software that acts",
     description:
-      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. Cell (PyPI) and Skyline (open source) are available today.",
+      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE (desktop), Cell (PyPI) and Skyline (open source) are available today.",
     siteName: "EPHEMØRA",
     type: "website",
     locale: "en_US",
@@ -34,12 +34,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EPHEMØRA · Trust infrastructure for software that acts",
     description:
-      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. Cell (PyPI) and Skyline (open source) are available today.",
+      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE (desktop), Cell (PyPI) and Skyline (open source) are available today.",
     images: [{ url: siteUrl("og/opengraph-image"), width: 1200, height: 630, alt: "EPHEMØRA · Trust Begins at Execution" }],
   },
 };
 
-const homeProductIds = ["skyline", "cell", "quburn", "enterprise", "compute"] as const;
+const homeProductIds = ["skyline", "trace", "cell", "quburn", "enterprise", "compute"] as const;
 const homeProducts = homeProductIds.map((id) => ({ id, product: productById[id] }));
 
 /* Die drei Phasen der Architektur und der Lauf: welche Produkte an welchem
@@ -109,6 +109,11 @@ const cardCopy: Record<(typeof homeProductIds)[number], { tag: string; text: str
     tag: "Visual learning and building",
     text: "Explore software as a city, follow marked findings, or build small apps with Forge.",
     fig: "city",
+  },
+  trace: {
+    tag: "Local-first vulnerability intelligence",
+    text: "Watch live CVE sources in one feed, see what of yours is affected, and verify each fix with a rescan.",
+    fig: "trace",
   },
   cell: {
     tag: "Controlled software execution",
@@ -209,6 +214,12 @@ export default function HomePage() {
                 <li data-available="">
                   <span className={styles.heroState} data-available="">Available today</span>
                   <span>
+                    <PortalLink href="/world/trace" world={productById.trace.name}>TRACE</PortalLink> — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux.
+                  </span>
+                </li>
+                <li data-available="">
+                  <span className={styles.heroState} data-available="">Available today</span>
+                  <span>
                     <PortalLink href="/world/cell" world={productById.cell.name}>Cell</PortalLink> — run WebAssembly with clear limits and an optional run report. On PyPI (v1.1.0).
                   </span>
                 </li>
@@ -225,7 +236,7 @@ export default function HomePage() {
                   </span>
                 </li>
               </ul>
-              <p className={styles.heroPlain}>Five products share one architecture, built to understand the code, control the execution and verify the outcome.</p>
+              <p className={styles.heroPlain}>Six products share one architecture, built to understand the code, control the execution and verify the outcome.</p>
               {/* Button-Reihe: der Download steht zuerst und trägt als einzige
                   Aktion die Primär-Füllung (btnPrimary) — die konkrete Handlung
                   „TRACE holen" schlägt das Portfolio. „Learn more" läuft wie
@@ -258,7 +269,7 @@ export default function HomePage() {
         <section id="products" className={styles.section}>
           <div className={styles.wrap}>
             <p className={styles.kicker}>Portfolio</p>
-            <h2 className={styles.heading}>Five products for software that acts.</h2>
+            <h2 className={styles.heading}>Six products for software that acts.</h2>
             <p className={styles.lead}>Each product takes on one layer of the run, from reading the code to verifying what it did.</p>
             <div className={styles.grid2}>
               {homeProducts.map(({ id, product }, index) => (

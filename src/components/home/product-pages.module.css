@@ -1080,7 +1080,9 @@
   display: grid;
   place-items: center;
   /* Die Bühne clippt: aufgehende Tafeln tauchen hinter der Unterkante auf —
-     das Deck liest sich als Stapel, nichts quillt in die Seite. */
+     das Deck liest sich als Stapel, nichts quillt in die Seite. hidden als
+     Fallbackzeile für Browser ohne overflow: clip (Safari ≤ 15). */
+  overflow: hidden;
   overflow: clip;
 }
 
@@ -1091,9 +1093,12 @@
   padding: 34px clamp(20px, 4vw, 48px);
   pointer-events: none;
   /* Deck-Mechanik, rein über --cover/--under (0..1, siehe oben): ohne JS
-     bleiben beide Variablen unset, die Defaults lassen jede Tafel stehen. */
-  transform: translateY(calc((1 - var(--cover, 1)) * 103%));
-  scale: calc(1 - 0.04 * var(--under, 0));
+     bleiben beide Variablen unset, die Defaults lassen jede Tafel stehen.
+     Alles in EINEM transform (keine Einzel-Properties scale/translate —
+     die versteht Safari erst ab 14.1 / Chrome ab 104; transform+calc+
+     Custom-Properties kann jeder Browser, der var() kennt). */
+  transform: translateY(calc((1 - var(--cover, 1)) * 103%))
+    scale(calc(1 - 0.04 * var(--under, 0)));
   filter: brightness(calc(1 - 0.32 * var(--under, 0)));
 }
 
@@ -1189,7 +1194,7 @@
   object-fit: cover;
   /* Innerer Gegendzug: während die Platte hochfährt, sinkt der Shot im Rahmen
      ein kleines Stück nach — Tiefe ohne Kit, im Default (--cover unset) ruht
-     das Bild. Der Standvorhalt 1.045 lässt Raum für die Fahrt. */
-  scale: 1.045;
-  translate: 0 calc((1 - var(--cover, 1)) * 1.8%);
+     das Bild. Der Standvorhalt 1.045 lässt Raum für die Fahrt. Ebenso in EINEM
+     transform statt Einzel-Properties (Browser-Reichweite, siehe oben). */
+  transform: translate3d(0, calc((1 - var(--cover, 1)) * 1.8%), 0) scale(1.045);
 }
