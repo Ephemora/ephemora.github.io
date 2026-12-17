@@ -324,9 +324,9 @@ ephemora-cell --help`,
        Releases und Quelle auf GitHub, aber die Lizenz ist nicht als
        OSI-Open-Source verifiziert — "open-source" würde zu viel behaupten. */
     access: "source-available",
-    primarySource: { label: "TRACE on GitHub", href: "https://github.com/Ephemora/trace" },
-    downloadUrl: "https://github.com/Ephemora/trace/releases/latest",
-    cta: { label: "Download TRACE", href: "https://github.com/Ephemora/trace/releases/latest" },
+    primarySource: { label: "TRACE on GitHub", href: "https://github.com/Ephemora/Trace" },
+    downloadUrl: "https://github.com/Ephemora/Trace/releases/latest",
+    cta: { label: "Download TRACE", href: "https://github.com/Ephemora/Trace/releases/latest" },
     proofBoundary:
       "Verified means a fresh rescan confirms the fix, with evidence recorded before and after. It is not an independent security audit. Priority combines CVSS, EPSS, KEV and your asset context; it ranks findings for review and does not establish exploitability.",
     applicationCategory: "DeveloperApplication",

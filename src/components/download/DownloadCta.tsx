@@ -15,7 +15,7 @@ import { publicAssetPath } from "@/lib/site";
 export const DOWNLOAD_PAGE_PATH = "download.html";
 
 /** Latest public release of TRACE; per-OS assets are resolved by download.html. */
-export const TRACE_RELEASES_URL = "https://github.com/Ephemora/trace/releases/latest";
+export const TRACE_RELEASES_URL = "https://github.com/Ephemora/Trace/releases/latest";
 
 const OS_LABEL_SCRIPT = `(function(){try{var ua=navigator.userAgent||"";if(/iPhone|iPad|Android|Mobile/i.test(ua))return;var os=null;if(/Mac/i.test(ua))os="macOS";else if(/Win/i.test(ua))os="Windows";else if(/Linux|X11|CrOS/i.test(ua))os="Linux";if(!os)return;var n=document.querySelectorAll("[data-os-download]");for(var i=0;i<n.length;i++){n[i].textContent="Download for "+os;}}catch(e){}})();`;
 

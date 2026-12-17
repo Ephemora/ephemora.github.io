@@ -115,9 +115,9 @@
     <h1>Download EPHEMORA TRACE</h1>
     <p class="lead">Get the current release from the public GitHub releases page.</p>
     <ul class="platforms">
-      <li><a href="https://github.com/Ephemora/trace/releases/latest">Download for macOS</a></li>
-      <li><a href="https://github.com/Ephemora/trace/releases/latest">Download for Windows</a></li>
-      <li><a href="https://github.com/Ephemora/trace/releases/latest">Download for Linux</a></li>
+      <li><a href="https://github.com/Ephemora/Trace/releases/latest">Download for macOS</a></li>
+      <li><a href="https://github.com/Ephemora/Trace/releases/latest">Download for Windows</a></li>
+      <li><a href="https://github.com/Ephemora/Trace/releases/latest">Download for Linux</a></li>
     </ul>
     <p class="trust">No account · No cloud · No telemetry</p>
     <p class="back"><a href="https://ephemora.github.io/">← Back to ephemora.github.io</a></p>
@@ -126,10 +126,11 @@
   <script>
     /* ASSETS — Release-Asset-Deep-Links pro OS.
        fill with final release asset names — do not rename assets in the release.
-       Stand: Das Repo Ephemora/trace existiert auf GitHub (Stand dieser
-       Änderung noch privat) und enthält die Tauri-App („targets: all"),
-       aber noch KEIN Release — die exakten Asset-Namen sind daher weiterhin
-       nicht verifizierbar und werden bewusst NICHT geraten oder erfunden.
+       Stand: Das Repo liegt unter Ephemora/Trace (kanonische Schreibweise,
+       vom Eigentümer am 17.12. so genannt). Anonym antwortet GitHub mit 404 —
+       das Repo ist also (noch) nicht öffentlich sichtbar; Releases und
+       exakte Asset-Namen sind daher weiterhin nicht verifizierbar und
+       werden bewusst NICHT geraten oder erfunden.
        Solange ein Wert null ist, läuft der Redirect auf die Release-Übersicht
        (releases/latest). Sobald hier die finalen, im Release unverändert
        übernommenen Asset-Namen stehen, greifen die Deep-Links automatisch:
@@ -157,7 +158,7 @@
           else if (/Win/i.test(ua)) os = "Windows";
           else if (/Linux|X11|CrOS/i.test(ua)) os = "Linux";
         }
-        var RELEASES = "https://github.com/Ephemora/trace/releases/latest";
+        var RELEASES = "https://github.com/Ephemora/Trace/releases/latest";
         var asset = os ? ASSETS[os] : null;
         /* location.replace statt location.href: der Redirect ersetzt den
            Verlaufs-Eintrag — der Zurück-Button führt zur Startseite, nicht

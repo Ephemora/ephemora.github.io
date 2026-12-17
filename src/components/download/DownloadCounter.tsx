@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
    ehrliche Hinweiszeile statt einer Zahl; bei Netz- oder Rate-Limit-Fehlern
    bleibt er komplett unsichtbar — kein Ersatzwert, kein Platzhalter-Claim. */
 
-const RELEASES_API = "https://api.github.com/repos/Ephemora/trace/releases/latest";
+const RELEASES_API = "https://api.github.com/repos/Ephemora/Trace/releases/latest";
 
 /* Modulweiter Cache: ein Abruf pro Seitenlebenszeit, auch bei Client-
    Navigation zwischen den Seiten. undefined = noch nicht gelöst. */
