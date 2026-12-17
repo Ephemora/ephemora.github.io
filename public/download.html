@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- EPHEMORA TRACE — Download-Landing mit Auto-OS-Erkennung.
+
+     Standalone-Seite ohne Next.js und ohne Framework: wird von `next build`
+     unverändert aus public/ nach out/ kopiert und liegt dann unter
+     /download.html (verlinkt über publicAssetPath in
+     src/components/download/DownloadCta.tsx).
+
+     Ablauf: Mit JavaScript erkennt das Inline-Script das Betriebssystem aus dem
+     User-Agent und springt per location.replace() direkt zum Release-Asset
+     (sobald ASSETS befüllt ist) bzw. bis dahin auf die Release-Übersicht. Ohne
+     JavaScript bleibt diese Seite stehen — sie ist der vollwertige Fallback
+     (auch für Crawler): sichtbare Plattform-Links, Trust-Zeile, Rücklink.
+
+     CSP: scripts/harden-export.mjs läuft als postbuild über alle out/**/*.html
+     und erwartet auf JEDER Seite eine <meta http-equiv="Content-Security-Policy">
+     mit script-src 'self' 'unsafe-inline' (das ist sein Upgrade-Anker: es
+     ersetzt 'unsafe-inline' durch die SHA-256-Hashes der Inline-Scripts und
+     bricht den Build ab, wenn die Meta fehlt oder eine andere Form hat).
+     Deshalb steht die Policy exakt in dieser Form hier — doppelte
+     Anführungszeichen im content-Attribut, einfache im Policy-Text, keine
+     Entities, direkt nach dem charset-Meta (der Hardener verankert sie dort).
+     Die Policy erlaubt nur Inline-Styles: keine externen Ressourcen, kein
+     Tracking, keine Telemetrie. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download EPHEMORA TRACE</title>
+  <meta name="description" content="Download EPHEMORA TRACE for macOS, Windows or Linux from the public GitHub releases. No account · No cloud · No telemetry.">
+  <style>
+    /* Marken-Palette (DESIGN-LANGUAGE.md): Papier #e9e7e2, Carbon #0a0c0f,
+       Data blue #2f6fe4 als Link-Akzentlinie. Gold bleibt unbenutzt (nie für
+       CTA), der Fokus-Ring trägt Signalrot #c43c2d (Fokus-Ringe sind dort
+       ausdrücklich Signalrot). Serif-betonter Titel über System-Fonts, keine
+       externen Abhängigkeiten. Kontraste: Carbon auf Papier ~15:1, der
+       gedämpfte Textton #484a45 ~7:1 — beides über AA. */
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: #e9e7e2;
+      color: #0a0c0f;
+      font: 400 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      min-height: 100vh;
+    }
+    main {
+      margin: auto;
+      padding: 56px 24px;
+      width: 100%;
+      max-width: 34rem;
+    }
+    h1 {
+      font: 400 clamp(34px, 6vw, 54px)/1.08 ui-serif, Georgia, Cambria, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+    }
+    .lead {
+      margin: 0 0 30px;
+      color: #484a45;
+    }
+    .platforms {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .platforms a {
+      display: block;
+      padding: 14px 18px;
+      border: 1px solid #0a0c0f;
+      color: #0a0c0f;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .platforms a:hover {
+      background: #0a0c0f;
+      color: #e9e7e2;
+    }
+    .platforms a:focus-visible,
+    .back a:focus-visible {
+      outline: 2px solid #c43c2d;
+      outline-offset: 2px;
+    }
+    .trust {
+      margin: 24px 0 0;
+      font: 500 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #484a45;
+    }
+    .back {
+      margin: 28px 0 0;
+      font-size: 14px;
+    }
+    .back a {
+      color: #0a0c0f;
+      text-decoration: underline;
+      text-decoration-color: #2f6fe4;
+      text-underline-offset: 3px;
+    }
+    .back a:hover {
+      text-decoration-color: #0a0c0f;
+    }
+  </style>
+</head>
+<body>
+  <!-- Kein-JS-Fallback (auch Crawler-Pfad): alles Sichtbare funktioniert ohne
+       JavaScript. Die drei Plattform-Links führen auf die Release-Übersicht,
+       solange die Asset-Namen unten nicht befüllt sind. -->
+  <main>
+    <h1>Download EPHEMORA TRACE</h1>
+    <p class="lead">Get the current release from the public GitHub releases page.</p>
+    <ul class="platforms">
+      <li><a href="https://github.com/Ephemora/trace/releases/latest">Download for macOS</a></li>
+      <li><a href="https://github.com/Ephemora/trace/releases/latest">Download for Windows</a></li>
+      <li><a href="https://github.com/Ephemora/trace/releases/latest">Download for Linux</a></li>
+    </ul>
+    <p class="trust">No account · No cloud · No telemetry</p>
+    <p class="back"><a href="https://ephemora.github.io/">← Back to ephemora.github.io</a></p>
+  </main>
+
+  <script>
+    /* ASSETS — Release-Asset-Deep-Links pro OS.
+       fill with final release asset names — do not rename assets in the release.
+       Die echten Asset-Namen sind aktuell nicht verifizierbar (Repo/Release
+       öffentlich nicht auffindbar) und werden bewusst NICHT geraten oder
+       erfunden: Solange ein Wert null ist, läuft der Redirect auf die
+       Release-Übersicht (releases/latest). Sobald hier die finalen, im Release
+       unverändert übernommenen Asset-Namen stehen, greifen die Deep-Links
+       automatisch: …/releases/latest/download/<asset-name>. */
+    var ASSETS = {
+      macOS: null,
+      Windows: null,
+      Linux: null
+    };
+
+    (function () {
+      try {
+        var ua = navigator.userAgent || "";
+        /* Gleiche OS-Familien-Logik wie in src/components/download/DownloadCta.tsx:
+           Mobile zuerst (iPhone-/iPad-UAs enthalten "Mac OS X" und würden sonst
+           als macOS zählen), dann Mac → Windows → Linux. Mobile-Geräte bekommen
+           keinen Installer-Deep-Link, sondern die Release-Übersicht. */
+        var os = null;
+        if (!/iPhone|iPad|Android|Mobile/i.test(ua)) {
+          if (/Mac/i.test(ua)) os = "macOS";
+          else if (/Win/i.test(ua)) os = "Windows";
+          else if (/Linux|X11|CrOS/i.test(ua)) os = "Linux";
+        }
+        var RELEASES = "https://github.com/Ephemora/trace/releases/latest";
+        var asset = os ? ASSETS[os] : null;
+        /* location.replace statt location.href: der Redirect ersetzt den
+           Verlaufs-Eintrag — der Zurück-Button führt zur Startseite, nicht
+           wieder hierher. */
+        location.replace(asset ? RELEASES + "/download/" + asset : RELEASES);
+      } catch (e) {
+        /* Ohne Redirect bleibt die sichtbare Fallback-Seite mit den Links stehen. */
+      }
+    })();
+  </script>
+</body>
+</html>

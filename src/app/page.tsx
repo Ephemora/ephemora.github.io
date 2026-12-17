@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import IntroBurn from "@/components/home/IntroBurn";
 import TrustHomeScripts from "@/components/home/TrustHomeScripts";
 import ContactRouter from "@/components/home/ContactRouter";
+import DownloadCta from "@/components/download/DownloadCta";
 import PortalLink from "@/components/home/PortalLink";
 import { productById } from "@/lib/products";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/jsonld";
@@ -225,8 +226,23 @@ export default function HomePage() {
                 </li>
               </ul>
               <p className={styles.heroPlain}>Five products share one architecture, built to understand the code, control the execution and verify the outcome.</p>
+              {/* Button-Reihe: der Download steht zuerst und trägt als einzige
+                  Aktion die Primär-Füllung (btnPrimary) — die konkrete Handlung
+                  „TRACE holen" schlägt das Portfolio. „Learn more" läuft wie
+                  jeder /world/-Link dieser Seite durch das Portal (PortalLink);
+                  die Route /world/trace liegt als eigene statische Route, der
+                  world-Name kommt wortgleich aus productTruth. „Explore the
+                  products" wurde von btnPrimary auf den Ghost-Stil (.btn)
+                  zurückgestuft: eine gefüllte Fläche pro Zeile, alles andere
+                  bleibt funktional gleich.
+                  Das Label des Download-Anchors schaltet die Komponente per
+                  Inline-Script synchron beim Parsen auf das Besucher-OS um (vor
+                  dem ersten Paint — kein Flackern); ohne JavaScript bleibt
+                  „Download TRACE", download.html erkennt das OS ohnehin. */}
               <p>
-                <a className={`${styles.btn} ${styles.btnPrimary}`} href="#products">Explore the products</a>
+                <DownloadCta className={`${styles.btn} ${styles.btnPrimary}`} />
+                <PortalLink href="/world/trace" world={productById.trace.name} className={styles.heroLearnMore}>Learn more →</PortalLink>
+                <a className={styles.btn} href="#products">Explore the products</a>
                 <a className={styles.btn} href="#contact">Build with EPHEMØRA</a>
               </p>
             </div>

@@ -2162,3 +2162,26 @@ textarea.input {
 .card[data-dev] {
   padding: clamp(16px, 2.2vw, 28px);
 }
+
+/* ---------- hero: Learn-more-Link neben der Download-Zeile ---------- */
+/* Sekundär-Link in der Hero-Button-Reihe (neben DownloadCta): gleiche
+   Mono-Register-Stimme wie die Buttons, aber ohne Rahmen — die Unter-
+   streichung in Kupfer (Vokabel der heroStatus-Links) hält ihn klar als
+   Link, während der Primär-Füllton dem Download allein gehört. Mittel-
+   achsig zu den 46px-Buttons statt auf ihrer Grundlinie. Nur bestehende
+   Tokens — das Kontrast-Gate (qa-home-quality) misst Tinte auf Papier. */
+.heroLearnMore {
+  font: 500 13px/1 var(--font-plex-mono), monospace;
+  letter-spacing: 0.06em;
+  color: var(--hp-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--hp-cu);
+  vertical-align: middle;
+  margin: 0 8px 8px 8px;
+}
+.heroLearnMore:hover {
+  text-decoration-color: var(--hp-ink);
+}
+
