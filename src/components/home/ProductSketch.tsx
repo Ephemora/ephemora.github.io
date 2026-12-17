@@ -5,13 +5,16 @@ import type { BuiltStroke } from "./cryostatDrawing";
 import {
   buildCellDrawing,
   buildSkylineDrawing,
+  buildTraceDrawing,
 } from "./productPageDrawings";
 import { buildComputeDrawing } from "./productComputeDrawing";
 import { buildEnterpriseDrawing } from "./productEnterpriseDrawing";
 import { buildQuBurnDrawing } from "./productQuBurnDrawing";
 import styles from "./product-pages.module.css";
 
-type ProductId = "skyline" | "cell" | "quburn" | "enterprise" | "compute";
+/* "trace" läuft über die eigene Route /world/trace (nicht [id]) und nutzt
+   dieselbe Helden-Platte. */
+type ProductId = "skyline" | "cell" | "quburn" | "enterprise" | "compute" | "trace";
 
 const drawingBuilders: Record<ProductId, () => BuiltStroke[]> = {
   skyline: buildSkylineDrawing,
@@ -19,6 +22,7 @@ const drawingBuilders: Record<ProductId, () => BuiltStroke[]> = {
   quburn: buildQuBurnDrawing,
   enterprise: buildEnterpriseDrawing,
   compute: buildComputeDrawing,
+  trace: buildTraceDrawing,
 };
 
 /* The same lines the scroll story draws one at a time, already inked. The hero

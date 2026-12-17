@@ -928,3 +928,155 @@
   55% { clip-path: inset(0 0 0 0); }
   to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 }
+
+/* ═══ TRACE (/world/trace, eigene Route) ═══════════════════════════════════
+   Rein ergänzte Regeln für die TRACE-Seite — bestehende Regeln bleiben
+   unangetastet. Akzent aus der bestehenden Sage-Familie (globals.css): Kante
+   in Sage (Wada, #5c7a52), Lesestufe in Glaucous Green (#b4cdc2, Wada Nr. 207)
+   — dieselbe Arbeitsteilung wie bei Enterprise (Kante dunkler, Text heller).
+   Keine neuen Farben. */
+
+.trace {
+  --accent: #5c7a52;
+  --accent-soft: rgb(92 122 82 / .13);
+  --accent-ink: #b4cdc2;
+}
+
+/* Trust-Leiste direkt unter dem Hero: vier Gruppen; die „|"-Trenner der
+   Vorlage sind die Vertikallinien zwischen den Gruppen. */
+.trustBar {
+  width: min(100% - 48px, 1360px);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--rule);
+}
+
+.trustGroup {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px clamp(14px, 2vw, 26px);
+  border-left: 1px solid var(--rule);
+  color: var(--muted);
+  font: 500 12px/1.5 var(--font-mono), monospace;
+  letter-spacing: .04em;
+}
+
+.trustGroup:first-child { border-left: 0; }
+
+/* Der siebte Feature-Block schließt das 3er-Raster als eigene Zeile ab,
+   ohne die Spaltentrenner der Nachbarn (später im File als .benefit + .benefit). */
+.benefitGrid .benefitSpan {
+  grid-column: 1 / -1;
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* How-it-works: vier nummerierte Schritte im gleichen offenen Raster
+   (die Schrittnummer steht als Mono-Index im Schritt selbst). */
+.howGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--rule);
+}
+
+.howStep { min-height: 210px; padding: 23px clamp(16px, 2.2vw, 30px) 25px 0; }
+
+.howStep + .howStep {
+  padding-left: clamp(16px, 2.2vw, 30px);
+  border-left: 1px solid var(--rule);
+}
+
+.howStep > span {
+  color: var(--accent-ink);
+  font: 500 12px/1 var(--font-mono), monospace;
+  letter-spacing: .07em;
+}
+
+.howStep h3 {
+  margin: 17px 0 10px;
+  color: var(--carbon);
+  font: 600 clamp(26px, 2.4vw, 32px)/1.05 var(--font-caveat), cursive;
+  letter-spacing: 0;
+}
+
+.howStep p {
+  margin: 0;
+  color: var(--muted);
+  font: 400 16px/1.58 var(--font-newsreader), Georgia, serif;
+}
+
+/* „verified"-Akzent: der eine Moment, in dem die zweite Tinte ihre Bedeutung
+   trägt (bestätigt/erledigt) — Textstufe Glaucous auf dem dunklen Blatt. */
+.verifiedMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--color-sage-soft);
+  font: 500 12px/1 var(--font-mono), monospace;
+  letter-spacing: .07em;
+}
+
+.verifiedMark svg { flex: 0 0 auto; }
+
+/* Mittlere CTA: nur die beiden Aktionen, zentriert zwischen den Sektionen. */
+.midCta {
+  width: min(100% - 48px, 1360px);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(30px, 4.5vw, 56px) 0;
+}
+
+/* Screenshots: sauber gerahmte Platzhalter-Tafeln (plateFrame) mit
+   Bildunterschrift; die Bild-Assets folgen mit docs/images/. */
+.screenGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 38px);
+}
+
+.screenFigure { margin: 0; min-width: 0; }
+
+.screenPending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  color: var(--muted);
+  font: 400 11px/1.4 var(--font-mono), monospace;
+  letter-spacing: .06em;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .howGrid { grid-template-columns: 1fr; }
+  .howStep,
+  .howStep + .howStep { min-height: auto; padding: 18px 0 20px; border-left: 0; }
+  .howStep + .howStep { border-top: 1px solid var(--rule); }
+}
+
+@media (max-width: 760px) {
+  .screenGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .trustBar,
+  .midCta { width: min(100% - 32px, 1360px); }
+  .trustGroup { flex: 1 1 100%; padding: 11px 0; border-left: 0; }
+  .trustGroup + .trustGroup { border-top: 1px solid var(--rule); }
+  .howStep p { font-size: 19px; }
+}

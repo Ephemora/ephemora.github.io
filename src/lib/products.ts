@@ -5,7 +5,10 @@
    proof boundary are explicit so a prototype or schematic cannot accidentally
    be presented as released, benchmarked, or open source. */
 
-export type ProductId = "skyline" | "cell" | "ephe" | "proofgate" | "quburn" | "enterprise" | "compute";
+/* "trace" hat eine eigene statische Route (/world/trace) und ist bewusst
+   NICHT Teil von publicProductIds: Startseiten-Fünfer-Raster, Karten-Welt und
+   nextProductId-Zyklus bleiben unverändert. */
+export type ProductId = "skyline" | "cell" | "ephe" | "proofgate" | "quburn" | "enterprise" | "compute" | "trace";
 export type ProductForm = "vault" | "flag" | "cards" | "ticket";
 export type ProductSchemaType = "SoftwareApplication" | "TechArticle" | "CreativeWork";
 export type ApprovedLicenseId = "BUSL-1.1" | "Apache-2.0";
@@ -300,6 +303,50 @@ ephemora-cell --help`,
     problem: "Choosing, preparing, and releasing computing resources takes time. Compute is being built around the job a team needs to run.",
     snippet: "",
     scrollCue: "Shape Compute with us ↓",
+  },
+  {
+    /* TRACE wird ausschließlich über die eigene Route /world/trace gerendert;
+       form ist für TRACE ein totes Erbfeld (letzter Consumer wäre die
+       [id]-OG-Grafik, die TRACE nie sieht). "vault" (lokaler Speicher) ist
+       die nächstliegende vorhandene Form — kein Wert wird davon abgeleitet. */
+    id: "trace",
+    name: "TRACE",
+    form: "vault",
+    schemaType: "SoftwareApplication",
+    answer:
+      "A local-first vulnerability intelligence desktop app. It watches live CVE sources, correlates findings with the components you actually ship, and verifies each fix with a rescan — no account, no cloud, no telemetry.",
+    audience: "For developers and teams that need to know which CVEs affect the software they ship.",
+    status: "Released · desktop app for macOS, Windows, Linux",
+    // Keine Lizenz/Version erfinden: neutraler Verweis auf das Repository.
+    license: "License terms are stated in the repository.",
+    /* "source-available" ist die ehrlichste vorhandene Klasse: öffentliche
+       Releases und Quelle auf GitHub, aber die Lizenz ist nicht als
+       OSI-Open-Source verifiziert — "open-source" würde zu viel behaupten. */
+    access: "source-available",
+    primarySource: { label: "TRACE on GitHub", href: "https://github.com/Ephemora/trace" },
+    downloadUrl: "https://github.com/Ephemora/trace/releases/latest",
+    cta: { label: "Download TRACE", href: "https://github.com/Ephemora/trace/releases/latest" },
+    proofBoundary:
+      "Verified means a fresh rescan confirms the fix, with evidence recorded before and after. It is not an independent security audit. Priority combines CVSS, EPSS, KEV and your asset context; it ranks findings for review and does not establish exploitability.",
+    applicationCategory: "DeveloperApplication",
+    featureList: [
+      "Every source. One feed.",
+      "Know what of yours is affected.",
+      "Fix first what matters first.",
+      "A fix isn't fixed until it's verified.",
+      "See the blast radius.",
+      "Evidence you can hand over.",
+      "Scriptable to the core.",
+    ],
+    tagline: "Local-first vulnerability intelligence.",
+    bullets: [
+      "Watches NVD, CISA KEV, EPSS, OSV and GitHub Advisories in one feed",
+      "Correlates findings with the components you actually ship",
+      "Verifies each fix with a rescan — no account, no cloud, no telemetry",
+    ],
+    problem: "A feed of vulnerabilities only matters when you know what of yours is affected — and a fix is only fixed once a rescan confirms it.",
+    snippet: "",
+    scrollCue: "Follow the feed ↓",
   },
 ];
 

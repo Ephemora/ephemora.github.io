@@ -17,5 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    // TRACE läuft über die eigene Route /world/trace und ist bewusst nicht im
+    // public-Fünfer (products) — daher hier explizit. Konvention wie oben:
+    // kein lastModified, keine erfundenen Daten.
+    { url: siteUrl("world/trace/"), changeFrequency: "monthly", priority: 0.8 },
   ];
 }

@@ -211,3 +211,90 @@ export function buildCellDrawing(): BuiltStroke[] {
   note("Optional record", 650, 478, 2.15, 4, 0.68);
   return done();
 }
+
+/** TRACE-Datenfluss als offene Bleistift-Szene: drei Quellenblätter (NVD, KEV,
+    EPSS) münden in einen chronologischen Feed, der am Korrelations-Objektiv auf
+    den Inventarstapel trifft; vom markierten Bauteil führt der Weg zum Fix-Blatt,
+    der Rescan kehrt zurück und schließt mit einem geprüften Knoten ("verified").
+    Gleiche Mehrfach-Passage-Grafit-Hand wie die übrigen Platten, fester Seed. */
+export function buildTraceDrawing(): BuiltStroke[] {
+  const { add, line, poly, note, done } = makeBuilder(4177);
+
+  // Phase 0: helle Konstruktionsachsen des Datenflusses, keine Umrandung.
+  line([64, 280], [836, 280], 0.48, 0, "construction", 0.3);
+  line([248, 92], [248, 504], 0.42, 0, "construction", 0.24);
+  line([566, 118], [566, 522], 0.42, 0, "construction", 0.24);
+  for (const [x, y] of [[248, 280], [566, 280], [592, 280]]) {
+    line([x - 6, y], [x + 6, y], 0.4, 0, "construction", 0.3);
+    line([x, y - 6], [x, y + 6], 0.4, 0, "construction", 0.3);
+  }
+
+  // Phase 1: drei offene Quellenblätter, jedes mit Zeilenansatz statt UI-Kachel.
+  const sourceSheet = (x: number, y: number, w: number, h: number, skew: number) => {
+    poly([[x, y], [x + w, y - skew], [x + w + 8, y + h - skew], [x + 5, y + h]], 1.0, 1, "main", 0.74);
+    line([x + 12, y + h * 0.32], [x + w - 4, y + h * 0.32 - skew], 0.6, 1, "main", 0.5);
+    line([x + 11, y + h * 0.58], [x + w - 6, y + h * 0.58 - skew * 0.8], 0.55, 1, "main", 0.44);
+    line([x + 10, y + h * 0.8], [x + w * 0.62, y + h * 0.8 - skew * 0.6], 0.5, 1, "main", 0.4);
+  };
+  sourceSheet(62, 100, 88, 56, 9);
+  note("NVD", 78, 184, 2.1, 1, 0.78);
+  sourceSheet(58, 250, 86, 54, 8);
+  note("KEV", 76, 332, 2.1, 1, 0.78);
+  sourceSheet(66, 402, 88, 56, 8);
+  note("EPSS", 82, 486, 2.1, 1, 0.78);
+
+  // Phase 2: die drei Quellen laufen in EINEM chronologischen Feed zusammen.
+  add([[164, 124], [204, 198], [236, 262]], 1.0, 2, "main", 0.6);
+  add(seg([228, 262], [240, 268], 3), 0.72, 2, "main", 0.62);
+  add(seg([232, 276], [240, 268], 3), 0.72, 2, "main", 0.62);
+  add([[160, 276], [198, 278], [232, 280]], 1.15, 2, "main", 0.72);
+  add(seg([224, 274], [236, 280], 3), 0.72, 2, "main", 0.62);
+  add(seg([224, 286], [236, 280], 3), 0.72, 2, "main", 0.62);
+  add([[166, 428], [206, 354], [236, 296]], 1.0, 2, "main", 0.6);
+  add(seg([228, 290], [240, 294], 3), 0.72, 2, "main", 0.62);
+  add(seg([230, 302], [240, 294], 3), 0.72, 2, "main", 0.62);
+  // Feed-Bahn: zwei offene Linien, Einträge als unregelmäßige Striche dazwischen.
+  add([[246, 258], [322, 254], [402, 258], [472, 252], [536, 256]], 1.05, 2, "main", 0.78);
+  add([[246, 302], [332, 306], [406, 302], [480, 308], [536, 304]], 0.95, 2, "main", 0.7);
+  for (let i = 0; i < 7; i += 1) {
+    const x = 272 + i * 40;
+    const sag = Math.sin(i * 1.7) * 4;
+    line([x, 266 + sag], [x + 2, 294 - sag * 0.6], 0.55, 2, "main", 0.5);
+  }
+  note("feed", 262, 228, 2.1, 2, 0.74);
+  line([536, 280], [577, 280], 1.1, 2, "main", 0.8);
+
+  // Phase 3: Korrelations-Objektiv, dahinter der lose Inventarstapel.
+  add(arc(592, 280, 15, 15, 0, 360, 22), 1.15, 3, "main", 0.85);
+  add(arc(592, 280, 9, 9, 12, 336, 16), 0.62, 3, "main", 0.55);
+  add([[604, 268], [630, 236], [654, 206], [670, 192]], 1.05, 3, "main", 0.72);
+  line([586, 294], [556, 330], 0.6, 3, "main", 0.5);
+  note("correlated", 508, 344, 2.0, 3, 0.7);
+  const inventoryBox = (x: number, y: number, w: number, h: number) => {
+    poly([[x, y], [x + w, y - 4], [x + w + 4, y + h], [x + 2, y + h + 3]], 0.95, 3, "main", 0.66);
+    line([x + 9, y + h * 0.45], [x + w - 5, y + h * 0.45 - 3], 0.5, 3, "main", 0.42);
+  };
+  inventoryBox(652, 150, 58, 40);
+  inventoryBox(728, 132, 64, 44);
+  inventoryBox(700, 212, 58, 40);
+  inventoryBox(786, 204, 62, 44);
+  note("inventory", 672, 100, 2.1, 3, 0.74);
+  // Ein Bauteil ist herausgegriffen — Korrektur-Ellipse, offen statt ausgewählt.
+  add(arc(731, 234, 46, 33, 8, 344, 30), 1.1, 3, "correction", 0.75);
+
+  // Phase 4: Fix-Blatt, Rescan-Schleife zurück, geprüfter Knoten "verified".
+  add([[726, 254], [742, 300], [748, 340]], 1.05, 4, "main", 0.72);
+  poly([[706, 344], [794, 338], [804, 398], [714, 404]], 1.0, 4, "main", 0.72);
+  line([718, 362], [786, 356], 0.55, 4, "main", 0.46);
+  line([717, 380], [782, 376], 0.5, 4, "main", 0.42);
+  note("fix", 722, 426, 2.1, 4, 0.78);
+  // Rescan: der Weg kehrt vom Fix-Blatt zum Objektiv zurück.
+  add([[712, 402], [676, 448], [616, 462], [596, 432], [592, 300]], 1.0, 4, "main", 0.66);
+  note("rescan", 628, 486, 2.0, 4, 0.72);
+  add(arc(594, 352, 10, 10, 0, 360, 18), 0.95, 4, "main", 0.85);
+  line([589, 352], [593, 357], 1.1, 4, "main", 0.95);
+  line([593, 357], [601, 345], 1.1, 4, "main", 0.95);
+  line([596, 364], [604, 388], 0.55, 4, "main", 0.5);
+  note("verified", 606, 396, 2.0, 4, 0.74);
+  return done();
+}
