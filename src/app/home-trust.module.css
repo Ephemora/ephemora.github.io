@@ -33,7 +33,7 @@
   position: relative;
   min-height: 100vh;
   color: var(--hp-ink);
-  font: 16px/1.6 var(--font-inter), system-ui, sans-serif;
+  font: 16px/1.6 var(--font-newsreader), Newsreader, serif;
   background:
     var(--hp-paper)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -57,6 +57,7 @@
   .site {
     animation: none !important;
   }
+
 }
 
 .site a {
@@ -97,26 +98,12 @@
   stroke-linejoin: round;
 }
 
-/* Fixed right-hand figure: the cryostat, drawn in by scroll. */
-.bgFigure {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  color: var(--hp-pen);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='m' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='m' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  -webkit-mask-size: 260px;
-  mask-size: 260px;
-}
-
 /* The pencil sits in its own layer: a transform attribute on a <g> inside
    #bg costs one layout event per frame, the same write as a CSS transform on
    a standalone outer <svg> costs one for the whole run. The mask stays on the
    wrapper so the grain is in viewport space and does not travel with the
-   pencil; the fallbacks below mirror .bgFigure's. */
+   pencil; the low-power fallbacks below drop the mask the same way the old
+   fixed figure layer did. */
 .penFigure {
   position: fixed;
   inset: 0;
@@ -145,21 +132,20 @@
   .phaseNote {
     display: none;
   }
+
 }
 @media (max-width: 800px) {
   .penFigure {
     opacity: 0.55;
   }
-}
 
-.main,
-.siteFooter {
+}.main{
   position: relative;
   z-index: 1;
 }
 
 .wrap {
-  max-width: 1280px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 clamp(20px, 4vw, 56px);
   position: relative;
@@ -192,15 +178,10 @@
   gap: 10px 28px;
   padding-block: 14px;
 }
-.wordmark {
-  font: 500 26px var(--font-newsreader), Newsreader, serif;
-  letter-spacing: 0.05em;
-}
 .nav {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 26px;
-  font-size: 14px;
 }
 .headerTools {
   display: flex;
@@ -208,28 +189,6 @@
   align-items: center;
 }
 
-.site .btn {
-  display: inline-block;
-  padding: 12px 20px;
-  border: 1px solid var(--hp-ink);
-  font: 500 14px var(--font-inter), sans-serif;
-  margin: 0 8px 8px 0;
-  color: var(--hp-ink);
-}
-.site .btn:hover {
-  background: var(--hp-ink);
-  color: var(--hp-paper);
-}
-.site .btnPrimary {
-  background: var(--hp-btn);
-  color: var(--hp-btf);
-  border-color: var(--hp-btn);
-}
-.site .btnPrimary:hover {
-  background: var(--hp-cu);
-  border-color: var(--hp-cu);
-  color: #fff;
-}
 .site button.btn {
   background: none;
   color: var(--hp-ink);
@@ -286,6 +245,7 @@
   .heroTeaser {
     display: none;
   }
+
 }
 .heroBox > * {
   animation: heroIn 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -308,12 +268,12 @@
 
 .title {
   font: 400 clamp(46px, 7.2vw, 100px) / 1 var(--font-newsreader), Newsreader, serif;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   margin: 18px 0 24px;
 }
 .heading {
   font: 400 clamp(32px, 4.4vw, 58px) / 1.08 var(--font-newsreader), Newsreader, serif;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   margin: 14px 0 18px;
   max-width: 22ch;
 }
@@ -322,7 +282,7 @@
   margin: 6px 0 10px;
 }
 .kicker {
-  font: 500 12px var(--font-inter), sans-serif;
+  font: 500 11px var(--font-plex-mono), monospace;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-cu);
@@ -406,10 +366,6 @@
 .card p {
   margin: 0 0 12px;
 }
-.card a.cardLink {
-  border-bottom: 1px solid var(--hp-cu);
-  font-size: 15px;
-}
 
 .fig {
   fill: none;
@@ -435,9 +391,17 @@
 .whyItem p {
   color: var(--hp-mut);
 }
+/* Claim-first (UX-Review): die These in Tinte, der Beleg darunter in Mut —
+   scannde Augen bekommen die Pointe in der Erstzeile. */
+.whyItem .whyClaim {
+  color: var(--hp-ink);
+  font-weight: 600;
+  font-size: 16px;
+  margin: 0 0 10px;
+}
 .marketItem {
-  border-left: 1px solid var(--hp-line);
-  padding-left: 20px;
+  border-top: 1px solid var(--hp-line);
+  padding: 20px 0 0;
 }
 .marketItem p {
   color: var(--hp-mut);
@@ -495,15 +459,6 @@
   padding-bottom: 220px;
   overflow: hidden;
 }
-.contactLine {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: min(100%, 640px);
-  opacity: 0.3;
-  color: var(--hp-pen);
-}
 .contact .btn {
   border-color: var(--hp-pen);
   color: var(--hp-ink);
@@ -523,6 +478,7 @@
   :global(html) {
     scroll-behavior: auto;
   }
+
 }
 
 /* ---------- scroll progress + phase note ---------- */
@@ -551,8 +507,8 @@
   padding: 10px 3px;
   writing-mode: vertical-rl;
   background: transparent;
-  font: 500 10px/1 var(--font-plex-mono), monospace;
-  letter-spacing: 0.18em;
+  font: 500 11px/1 var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-mut);
   pointer-events: none;
@@ -574,6 +530,8 @@
 .phaseNote::after {
   margin: 6px auto 0;
 }
+/* Der Phasen-Wechsel bekommt seinen Fade zurück: TrustHomeScripts toggelt
+   styles.swap (vorher literal „swap" — unter CSS-Modules nie gematcht). */
 .phaseNote.swap {
   animation: phaseSwap 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -642,6 +600,36 @@
   border-bottom: 1px solid var(--hp-cu);
 }
 
+/* Motion-Schalter (UX-Review): schreibt "ephemora-motion". Gleiches
+   Kontur-Register wie der Menü-Button, aber Text statt Icon — der Zustand
+   (full/reduced) soll lesbar sein, nicht erraten. Aktiv (reduced) in
+   Kupfer wie die aria-current-Navmarke. */
+.motionBtn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hp-pen);
+  background: none;
+  color: var(--hp-ink);
+  font: 500 11px/1 var(--font-plex-mono), monospace;
+  letter-spacing: 0.07em;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  box-shadow: var(--hp-shadow-plate);
+}
+.motionBtn[aria-pressed="true"] {
+  color: var(--hp-cu);
+  border-color: var(--hp-cu);
+}
+.motionBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.motionBtn:focus-visible {
+  outline: 2px solid var(--hp-cu);
+  outline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .menuBtn {
     display: block;
@@ -667,16 +655,14 @@
   .header[data-menu="open"] .nav a {
     padding: 11px 2px;
   }
+
 }
 
 @media (max-width: 640px) {
   .headerTools .btn {
     display: none;
   }
-  .iconBtn {
-    width: 40px;
-    height: 40px;
-  }
+
 }
 
 /* ---------- philosophy diagram ---------- */
@@ -689,7 +675,7 @@
   display: none;
   margin: 10px 0 0;
   font: 500 11px var(--font-mono);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-ink);
   opacity: 0.55;
@@ -715,187 +701,26 @@
   .diagramHint {
     display: block;
   }
+
 }
 @media (min-width: 900px) {
   .archGrid {
     grid-template-columns: repeat(3, 1fr);
   }
+
 }
 @media (min-width: 1200px) {
   .archGrid {
     grid-template-columns: repeat(5, 1fr);
   }
+
 }
 .archProduct {
-  font: 500 12px var(--font-inter), sans-serif;
-  letter-spacing: 0.14em;
+  font: 500 11px var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-cu);
   margin: 10px 0 0 !important;
-}
-
-/* ---------- journal as paper ---------- */
-.paperGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 24px;
-  margin-top: 44px;
-}
-.paper {
-  background: var(--hp-paper-alpha);
-  border: 1px solid var(--hp-line);
-  border-top: 2px solid var(--hp-ink);
-  padding: clamp(22px, 3vw, 34px);
-  position: relative;
-}
-.paper p {
-  margin: 0 0 12px;
-}
-.paperAbstract {
-  color: var(--hp-mut);
-  border-top: 1px solid var(--hp-line);
-  padding-top: 12px;
-}
-.paperCitation {
-  font-size: 13px;
-  color: var(--hp-mut);
-}
-.paperCitation a {
-  border-bottom: 1px solid var(--hp-cu);
-}
-.paper .marginNote {
-  margin-top: 16px;
-  border-left: 1px solid var(--hp-line);
-  padding-left: 12px;
-}
-@media (min-width: 1180px) {
-  .paper {
-    padding-right: 170px;
-  }
-  .paper .marginNote {
-    position: absolute;
-    right: 20px;
-    top: clamp(22px, 3vw, 34px);
-    width: 128px;
-    border-left: none;
-    border-top: 1px solid var(--hp-line);
-    padding: 8px 0 0;
-    font-size: 13px;
-  }
-}
-
-/* ---------- contact: figure + three paths ---------- */
-.contactHero {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: clamp(28px, 5vw, 64px);
-  align-items: center;
-}
-.contactIntro {
-  min-width: 0;
-}
-.contactFigure {
-  display: block;
-  width: 100%;
-  max-width: 400px;
-  height: auto;
-  margin: 0 auto;
-  color: #f1ead8;
-  opacity: 0.95;
-}
-.contactNote {
-  font: italic 400 17px/1.5 var(--font-newsreader), serif;
-  color: #d9dfce;
-  border-left: 1px solid #e3b28f;
-  padding-left: 14px;
-  margin: 22px 0 0;
-  max-width: 46ch;
-}
-@media (max-width: 900px) {
-  .contactHero {
-    grid-template-columns: 1fr;
-    text-align: center;
-    justify-items: center;
-  }
-  .contactNote {
-    text-align: left;
-    border-left: none;
-    border-top: 1px solid #e3b28f;
-    padding-left: 0;
-    padding-top: 14px;
-  }
-  .contactFigure {
-    max-width: 280px;
-  }
-}
-.contactPaths {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: rgb(241 234 216 / 0.35);
-  border: 1px solid rgb(241 234 216 / 0.35);
-  margin-top: 36px;
-}
-@media (max-width: 1100px) {
-  .contactPaths {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 560px) {
-  .contactPaths {
-    grid-template-columns: 1fr;
-  }
-}
-.contactPath {
-  display: block;
-  padding: 20px 22px;
-  background: #1e3a2b;
-}
-.contactPath span {
-  display: block;
-  font: 500 12px var(--font-inter), sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #e3b28f;
-  margin-bottom: 6px;
-}
-.contactPath strong {
-  font: 500 17px var(--font-newsreader), serif;
-  color: #f1ead8;
-}
-.contactPath:hover {
-  background: #f1ead8;
-}
-.contactPath:hover span {
-  color: #8a4f2e;
-}
-.contactPath:hover strong {
-  color: #1e3a2b;
-}
-
-/* ---------- icon buttons (replay / motion) ---------- */
-.iconBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--hp-line);
-  border-radius: 0;
-  background: none;
-  color: var(--hp-ink);
-  cursor: pointer;
-  margin: 0 6px 8px 0;
-  padding: 0;
-  flex: none;
-}
-.iconBtn:hover {
-  border-color: var(--hp-ink);
-}
-.iconBtn[aria-pressed="true"] {
-  background: var(--hp-btn);
-  border-color: var(--hp-btn);
-  color: var(--hp-btf);
 }
 
 /* ---------- pipeline (How It Works) ---------- */
@@ -912,8 +737,8 @@
   padding: clamp(18px, 2.5vw, 26px);
 }
 .pipelineStepNum {
-  font: 500 12px var(--font-inter), sans-serif;
-  letter-spacing: 0.2em;
+  font: 500 11px var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   /* Die Slate-Stimme (Wada Nr. 237): die Schrittzahlen tragen die Struktur,
      während Wachs und Kupfer außen vor bleiben — Rot+Braun+Slate-Blau als
      Wadas Paarung. */
@@ -931,41 +756,12 @@
 }
 
 /* ---------- journal: editorial meta ---------- */
-.paperMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.paperTopic {
-  font: 500 11px var(--font-inter), sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--hp-cu);
-  border: 1px solid var(--hp-line);
-  padding: 3px 8px;
-}
-.paperDate {
-  font: italic 400 14px var(--font-newsreader), serif;
-  color: var(--hp-mut);
-}
-.paperFigure {
-  font: italic 400 13px var(--font-newsreader), serif;
-  color: var(--hp-mut);
-  margin: 0 0 12px !important;
-  border-bottom: 1px solid var(--hp-line);
-  padding-bottom: 10px;
-}
-.paperFurther {
-  font-size: 14px;
-}
-.paperFurther a {
-  border-bottom: 1px solid var(--hp-cu);
-}
 
 /* ---------- reduced-motion fallbacks ---------- */
 :global(html[data-motion="reduce"]) .heroBox > * {
+  animation: none !important;
+}
+:global(html[data-motion="reduce"]) .phaseNote.swap {
   animation: none !important;
 }
 :global(html.js[data-motion="reduce"]) [data-reveal],
@@ -974,24 +770,6 @@
   opacity: 1 !important;
   transform: none !important;
   transition: none !important;
-}
-:global(html[data-motion="reduce"]) .phaseNote.swap {
-  animation: none !important;
-}
-
-/* ---------- performance: low-power rendering ---------- */
-@media (max-width: 820px) {
-  .bgFigure {
-    -webkit-mask-image: none;
-    mask-image: none;
-    opacity: 0.5;
-  }
-}
-
-@media (max-width: 800px) {
-  .bgFigure {
-    opacity: 0.55;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1005,6 +783,7 @@
     transform: none;
     transition: none;
   }
+
 }
 
 /* ---------- Trio pass: Caveat display, Newsreader prose, Plex Mono labels ---------- */
@@ -1032,11 +811,9 @@
 .subheading {
   font: 500 24px / 1.2 var(--font-newsreader), Newsreader, serif;
 }
-/* Labels and measured values: Plex Mono, uppercase, tracked. */
-.kicker,
+/* Labels and measured values: Plex Mono, uppercase, tracked. */.kicker,
 .archProduct,
-.contactPath span,
-.pipelineStepNum {
+.pipelineStepNum{
   font-family: var(--font-plex-mono), monospace;
   font-size: 11px;
   font-weight: 500;
@@ -1050,11 +827,11 @@
 }
 .nav {
   font: 500 13px / 1.4 var(--font-plex-mono), monospace;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.07em;
 }
 .wordmark {
   font: 600 38px/1 var(--font-caveat), cursive;
-  letter-spacing: 0.025em;
+  letter-spacing: 0;
 }
 .site .wordmarkMark,
 .site a:hover .wordmarkMark {
@@ -1064,14 +841,17 @@
   display: inline-flex;
   align-items: center;
   font: 500 13px/1 var(--font-plex-mono), monospace;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   min-height: 46px;
-  border-color: var(--hp-pen);
+  padding: 12px 20px;
+  margin: 0 8px 8px 0;
+  border: 1px solid var(--hp-pen);
   box-shadow: var(--hp-shadow-btn);
   transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 .site button.btn {
   background: transparent;
+  color: var(--hp-ink);
 }
 .site .btn:hover,
 .site button.btn:hover {
@@ -1125,10 +905,7 @@
 .marketItem {
   border-color: var(--hp-line);
   background: transparent;
-}
-.sourceLink,
-.card a.cardLink,
-.site a:not(.btn):not(.wordmark):not(.contactPath):not(.archItem) {
+}.sourceLink{
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
@@ -1141,13 +918,9 @@
 .contact .lead,
 .contact .contactNote {
   color: var(--hp-mut);
-}
-.contact .kicker,
-.contactPath span {
+}.contact .kicker{
   color: var(--hp-cu);
-}
-.contact a,
-.contact .contactPath strong {
+}.contact a{
   color: var(--hp-ink);
 }
 .contact a:hover {
@@ -1159,23 +932,6 @@
 }
 .contact .contactFigure {
   color: var(--hp-pen);
-}
-.contactPaths {
-  gap: 10px;
-  background: transparent;
-  border: 0;
-}
-.contactPath {
-  background: transparent;
-  border: 1px solid var(--hp-line);
-  box-shadow: var(--hp-shadow-plate);
-}
-.contactPath:hover {
-  background: rgb(74 69 59 / 0.06);
-}
-.contactPath:hover span,
-.contactPath:hover strong {
-  color: var(--hp-ink);
 }
 .contact .btn,
 .contact .site .btn:hover {
@@ -1192,8 +948,7 @@
   border: 1px solid var(--hp-line);
   box-shadow: var(--hp-shadow-quiet);
 }
-.menuBtn,
-.iconBtn {
+.menuBtn {
   border-color: var(--hp-pen);
   box-shadow: var(--hp-shadow-plate);
 }
@@ -1224,12 +979,14 @@
   .pipelineSteps > * {
     grid-column: span 3;
   }
+
 }
 
 @media (max-width: 640px) {
   .wordmark {
     font-size: 32px;
   }
+
 }
 
 /* ---------- hero: plain-language bridge ---------- */
@@ -1259,7 +1016,7 @@
   border: 1px solid var(--hp-line);
   background: var(--hp-paper-alpha);
   box-shadow: var(--hp-shadow-plate);
-  font: 400 15px/1.55 var(--font-inter), sans-serif;
+  font: 400 16px/1.55 var(--font-newsreader), Newsreader, serif;
   color: var(--hp-ink);
 }
 .heroStatus a {
@@ -1271,8 +1028,8 @@
 /* Status-Badge: Mono-Register wie die Kicker, gefüllt für „heute". */
 .heroState {
   flex: 0 0 auto;
-  font: 500 10px/1.2 var(--font-plex-mono), monospace;
-  letter-spacing: 0.14em;
+  font: 500 11px/1.2 var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-cu);
   white-space: nowrap;
@@ -1301,7 +1058,7 @@
   border-color: var(--hp-line);
 }
 .heroAudience {
-  font: 500 14px/1.55 var(--font-inter), sans-serif;
+  font: 400 16px/1.55 var(--font-newsreader), Newsreader, serif;
   color: var(--hp-ink);
   max-width: 52ch;
   margin: 8px 0 0;
@@ -1317,10 +1074,11 @@
   .heroState {
     margin-top: 0;
   }
+
 }
 .cardStatus {
-  font: 500 12px/1.5 var(--font-inter), sans-serif;
-  letter-spacing: 0.04em;
+  font: 500 11px/1.5 var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-cu);
   margin: 0 0 6px;
@@ -1341,7 +1099,7 @@
    (Founder-Zeile, Überschriften). Register wie .fieldLabel. */
 .inquiryLegend {
   font: 500 11px/1.4 var(--font-plex-mono), monospace;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-cu);
   padding: 0;
@@ -1394,7 +1152,7 @@
 .inquiryLabel {
   display: inline;
   font: 500 13px/1.45 var(--font-plex-mono), monospace;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.07em;
   color: var(--hp-ink);
 }
 .inquiryCardOn .inquiryLabel {
@@ -1435,8 +1193,8 @@
 }
 .fieldLabel {
   display: block;
-  font: 500 11px var(--font-inter), sans-serif;
-  letter-spacing: 0.14em;
+  font: 500 11px var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-mut);
   margin-bottom: 6px;
@@ -1448,7 +1206,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--hp-ink);
-  font: 400 16px/1.4 var(--font-inter), sans-serif;
+  font: 400 15px/1.5 var(--font-plex-mono), monospace;
   padding: 10px 12px;
 }
 .input:hover {
@@ -1554,6 +1312,7 @@ textarea.input {
   .inquiryGrid {
     grid-template-columns: repeat(2, 1fr);
   }
+
 }
 @media (max-width: 640px) {
   .inquiryGrid {
@@ -1566,6 +1325,7 @@ textarea.input {
   .inquiryForm {
     padding: 20px 18px 24px;
   }
+
 }
 
 /* ---------- contact: footer ---------- */
@@ -1583,7 +1343,7 @@ textarea.input {
 .footerWordmark {
   font-family: var(--font-caveat), cursive;
   font-size: 30px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--hp-ink);
 }
 .footerStatement {
@@ -1617,12 +1377,14 @@ textarea.input {
   .footerGrid {
     grid-template-columns: 1fr 1fr;
   }
+
 }
 @media (max-width: 560px) {
   .footerGrid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
+
 }
 
 /* ---------- contact: primary cta line, copy fallback, filed line ---------- */
@@ -1640,8 +1402,8 @@ textarea.input {
   border: 1px solid var(--hp-line);
   background: transparent;
   color: var(--hp-mut);
-  font: 500 12px var(--font-inter), sans-serif;
-  letter-spacing: 0.06em;
+  font: 500 11px var(--font-plex-mono), monospace;
+  letter-spacing: 0.07em;
   padding: 3px 10px;
   cursor: pointer;
 }
@@ -1707,6 +1469,7 @@ textarea.input {
   .site::before {
     animation: none !important;
   }
+
 }
 
 /* ---------- C3 PASS · shared grain registry (task C.3) ----------
@@ -1714,7 +1477,7 @@ textarea.input {
      --paper-grain      canonical 320px tile → src/app/paper-grain.svg
                         (route sheet, home.module.css sheets, record pages)
      --grain-home-tile  THIS page's bespoke 220px paper field, data-URI verbatim
-     --grain-home-mask  THIS page's 260px .bgFigure alpha mask, data-URI verbatim
+     --grain-home-mask  THIS page's 260px figure alpha mask (penFigure), data-URI verbatim
    These appended rules re-point this module at the registry instead of
    carrying its own copies. The URLs are byte-for-byte the ones previously
    inlined above, so the rendered output is pixel-identical (verified by
@@ -1725,18 +1488,6 @@ textarea.input {
   background:
     var(--hp-paper)
     var(--grain-home-tile);
-}
-.bgFigure {
-  -webkit-mask-image: var(--grain-home-mask);
-  mask-image: var(--grain-home-mask);
-  -webkit-mask-size: 260px;
-  mask-size: 260px;
-}
-@media (max-width: 820px) {
-  .bgFigure {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
 }
 
 /* ---------- C4 PASS · native controls color-scheme (task C.4) ----------
@@ -1872,8 +1623,8 @@ textarea.input {
 }
 .stampFiled {
   margin-top: 3px;
-  font: 500 9.5px/1 var(--font-plex-mono), monospace;
-  letter-spacing: 0.08em;
+  font: 500 10px/1 var(--font-plex-mono), monospace;
+  letter-spacing: 0.07em;
   color: var(--hp-cu);
   opacity: 0;
   transition: opacity 480ms cubic-bezier(0.2, 0.72, 0.2, 1);
@@ -1888,6 +1639,7 @@ textarea.input {
   .stampFiled {
     transition: none;
   }
+
 }
 /* D9: auf schwachem Mobilitäts-Budget keine Stempel-Ebene. */
 @media (max-width: 900px) {
@@ -1895,6 +1647,7 @@ textarea.input {
   .foldStampBig {
     display: none;
   }
+
 }
 
 /* ---------------- Freihand-Zeichnen ---------------- */
@@ -2009,6 +1762,7 @@ textarea.input {
   .inkDone {
     min-height: 44px;
   }
+
 }
 /* Der „done"-Chip im Pen-Modus: feste Position unten (Safe-Area respektiert
    — das iPhone Home-Indicator-Feld bleibt frei), Handschrift wie die
@@ -2059,6 +1813,7 @@ textarea.input {
   .inkDone {
     transition: none;
   }
+
 }
 
 /* ---------------- Akzent-Buchstaben (das rote Ø) ---------------- */
@@ -2077,6 +1832,7 @@ textarea.input {
   .writtenAcc {
     transition: none;
   }
+
 }
 
 /* ---------- Philosophy: die drei Phasen als Schiene ---------- */
@@ -2114,8 +1870,8 @@ textarea.input {
   margin: 0 0 12px;
 }
 .archPhaseProducts {
-  font: 500 11px/1.6 var(--font-inter), sans-serif;
-  letter-spacing: 0.12em;
+  font: 500 11px/1.6 var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hp-cu);
   border-top: 1px solid var(--hp-line);
@@ -2139,13 +1895,15 @@ textarea.input {
     transform: rotate(90deg);
     margin: -2px auto;
   }
+
 }
-/* Phasen-Chip auf den fünf Architektur-Karten: nummeriert die Zuordnung
-   zur Schiene. Höhere Spezifität als .archItem p (margin/color-Erbe). */
+/* Phasen-Nummer auf den fünf Architektur-Karten: reine Link-Reihe (UX-
+   Review) — die Zuordnung trägt das Rail allein, hier bleibt nur die
+   Nummer als Schlüssel (Kupfer, Größe statt Text). Höhere Spezifität
+   als .archItem p (margin/color-Erbe). */
 .archItem .archPhaseTag {
-  font: 500 10px/1.2 var(--font-plex-mono), monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 13px/1.2 var(--font-plex-mono), monospace;
+  letter-spacing: 0.07em;
   color: var(--hp-cu);
   margin: 0 0 12px;
 }
@@ -2154,26 +1912,13 @@ textarea.input {
 .card[data-dev] {
   padding: clamp(16px, 2.2vw, 28px);
 }
-
-/* ---------- hero: Learn-more-Link neben der Download-Zeile ---------- */
-/* Sekundär-Link in der Hero-Button-Reihe (neben DownloadCta): gleiche
-   Mono-Register-Stimme wie die Buttons, aber ohne Rahmen — die Unter-
-   streichung in Kupfer (Vokabel der heroStatus-Links) hält ihn klar als
-   Link, während der Primär-Füllton dem Download allein gehört. Mittel-
-   achsig zu den 46px-Buttons statt auf ihrer Grundlinie. Nur bestehende
-   Tokens — das Kontrast-Gate (qa-home-quality) misst Tinte auf Papier. */
-.heroLearnMore {
-  font: 500 13px/1 var(--font-plex-mono), monospace;
-  letter-spacing: 0.06em;
-  color: var(--hp-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--hp-cu);
-  vertical-align: middle;
-  margin: 0 8px 8px 8px;
-}
-.heroLearnMore:hover {
-  text-decoration-color: var(--hp-ink);
+/* Ehrlichkeits-Notiz an der Produktzeile (vorher im Phasen-Text): der
+   in-development-Vorbehalt überlebt die Text-Kürzung. */
+.archItem .archDev {
+  font: 500 11px/1.4 var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hp-cu);
+  white-space: nowrap;
 }
 

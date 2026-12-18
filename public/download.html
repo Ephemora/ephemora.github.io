@@ -20,29 +20,55 @@
      Deshalb steht die Policy exakt in dieser Form hier — doppelte
      Anführungszeichen im content-Attribut, einfache im Policy-Text, keine
      Entities, direkt nach dem charset-Meta (der Hardener verankert sie dort).
-     Die Policy erlaubt nur Inline-Styles: keine externen Ressourcen, kein
-     Tracking, keine Telemetrie. -->
+     Die Policy erlaubt Inline-Styles plus selbst gehostete Schriften
+     (font-src 'self' → out/fonts/): keine externen Ressourcen, kein Tracking,
+     keine Telemetrie. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download EPHEMORA TRACE</title>
   <meta name="description" content="Download EPHEMORA TRACE for macOS, Windows or Linux from the public GitHub releases. No account · No cloud · No telemetry.">
   <style>
-    /* Marken-Palette (DESIGN-LANGUAGE.md): Papier #e9e7e2, Carbon #0a0c0f,
-       Data blue #2f6fe4 als Link-Akzentlinie. Gold bleibt unbenutzt (nie für
-       CTA), der Fokus-Ring trägt Signalrot #c43c2d (Fokus-Ringe sind dort
-       ausdrücklich Signalrot). Serif-betonter Titel über System-Fonts, keine
-       externen Abhängigkeiten. Kontraste: Carbon auf Papier ~15:1, der
-       gedämpfte Textton #484a45 ~7:1 — beides über AA. */
+    /* Das Trio (DESIGN-LANGUAGE.md): Caveat = Display/Hand, Newsreader = Prosa,
+       IBM Plex Mono = Label/Instrument. Selbst gehostet aus public/fonts/
+       (latin-Subset, dieselben woff2 wie die Next.js-Seiten), relative URLs,
+       damit die Seite auch unter einem GitHub-Pages-Subpfad funktioniert.
+       Marken-Palette: Papier #e9e7e2, Carbon #0a0c0f, Data blue #2f6fe4 als
+       Link-Akzentlinie. Gold bleibt unbenutzt (nie für CTA), der Fokus-Ring
+       trägt Signalrot #c43c2d (Fokus-Ringe sind dort ausdrücklich Signalrot).
+       Metrik-Verfassung: Display ls 0, Uppercase-Label 0.16em.
+       Kontraste: Carbon auf Papier ~15:1, der gedämpfte Textton #484a45 ~7:1 —
+       beides über AA. */
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
+    @font-face {
+      font-family: "Caveat";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/caveat-600-var.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Newsreader";
+      font-style: normal;
+      font-weight: 200 800;
+      font-display: swap;
+      src: url("fonts/newsreader-400-var.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("fonts/ibm-plex-mono-500.woff2") format("woff2");
+    }
     body {
       background: #e9e7e2;
       color: #0a0c0f;
-      font: 400 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font: 400 17px/1.6 Newsreader, Georgia, serif;
       display: flex;
       min-height: 100vh;
     }
@@ -53,8 +79,8 @@
       max-width: 34rem;
     }
     h1 {
-      font: 400 clamp(34px, 6vw, 54px)/1.08 ui-serif, Georgia, Cambria, "Times New Roman", serif;
-      letter-spacing: -0.01em;
+      font: 600 clamp(34px, 6vw, 54px)/1.08 Caveat, cursive;
+      letter-spacing: 0;
       margin: 0 0 14px;
     }
     .lead {
@@ -73,7 +99,8 @@
       padding: 14px 18px;
       border: 1px solid #0a0c0f;
       color: #0a0c0f;
-      font-weight: 500;
+      font: 500 14px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.07em;
       text-decoration: none;
     }
     .platforms a:hover {
@@ -87,14 +114,14 @@
     }
     .trust {
       margin: 24px 0 0;
-      font: 500 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      letter-spacing: 0.1em;
+      font: 500 11px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #484a45;
     }
     .back {
       margin: 28px 0 0;
-      font-size: 14px;
+      font-size: 15px;
     }
     .back a {
       color: #0a0c0f;

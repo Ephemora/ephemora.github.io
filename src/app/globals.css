@@ -58,6 +58,10 @@
   --grain-home-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='m' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
 }
 
+/* Das Trio (DESIGN-LANGUAGE.md): Caveat = Display/Hand, Newsreader = Prosa,
+   IBM Plex Mono = Label/Instrument. Keine weiteren Familien werden geladen;
+   --font-display/-serif/-sans sind bewusst KEINE Tokens mehr — wer eine
+   Stimme braucht, nennt sie beim Namen. */
 @theme inline {
   --color-paper: var(--c-paper);
   --color-paper-warm: var(--c-paper-warm);
@@ -79,9 +83,6 @@
   --color-clay: var(--c-clay);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-inter-tight), var(--font-inter), sans-serif;
-  --font-serif: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
@@ -90,10 +91,9 @@
    drops it, these still resolve to the real loaded families instead of an empty var. */
 @layer base {
   :root {
-    --font-inter: "Inter", system-ui, sans-serif;
-    --font-inter-tight: "Inter Tight", "Inter", sans-serif;
+    --font-newsreader: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --font-caveat: "Caveat", "Segoe Script", cursive;
     --font-plex-mono: "IBM Plex Mono", ui-monospace, monospace;
-    --font-fraunces: "Fraunces", "Iowan Old Style", Georgia, serif;
   }
 }
 
@@ -113,7 +113,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-newsreader), Georgia, serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   overflow-x: clip;
@@ -333,10 +333,10 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   gap: 2px; width: 220px; max-width: 220px; white-space: normal; padding: 5px 8px;
   border: 1px solid var(--c-rule); border-radius: 2px; background: rgb(233 231 226 / 0.92);
   font-family: var(--font-mono), ui-monospace, monospace; text-transform: uppercase;
-  letter-spacing: 0.18em; color: var(--c-ink-soft);
+  letter-spacing: 0.16em; color: var(--c-ink-soft);
 }
-.thread-rail__name { font-size: 10px; line-height: 1.2; }
-.thread-rail__status { font-size: 9px; line-height: 1.25; color: var(--c-rule); }
+.thread-rail__name { font-size: 11px; line-height: 1.2; }
+.thread-rail__status { font-size: 10px; line-height: 1.25; color: var(--c-rule); }
 /* coarse pointers / small screens: the 44px targets above are the gate itself,
    but keep them locked even if a utility shrinks them (cf. .tap-ok) */
 @media (pointer: coarse), (max-width: 767px) {
@@ -455,16 +455,16 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
 
 .world-transition__label span {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: .2em;
+  font-size: 11px;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
 
 .world-transition__label strong {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(2.75rem, 7.5vw, 6.5rem);
   font-weight: 600;
-  letter-spacing: -.04em;
+  letter-spacing: 0;
   line-height: 1;
 }
 
@@ -577,15 +577,15 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
 }
 .world-transition__label span {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: .2em;
+  font-size: 11px;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
 .world-transition__label strong {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.25rem, 6vw, 5rem);
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(2.6rem, 6.5vw, 5.4rem);
   font-weight: 600;
-  letter-spacing: -.04em;
+  letter-spacing: 0;
   line-height: 1;
 }
 .world-transition__rule {
@@ -609,7 +609,8 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   border: 1px solid rgb(255 121 111 / 0.45);
   border-radius: 50%;
   color: var(--w-wax);
-  font-family: var(--font-display), sans-serif;
+  /* Siegel-Ø als Instrument-Stempel: die Mono-Stimme, nicht die Hand. */
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 14px;
   line-height: 1;
   opacity: 0;
@@ -651,8 +652,8 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
    Ø-Siegel — dieselbe Stimme auf allen Übergangsbühnen. */
 .world-transition__route-kicker {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: .2em;
+  font-size: 11px;
+  letter-spacing: .16em;
   text-transform: uppercase;
   opacity: 0;
 }
@@ -665,10 +666,10 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   transform-origin: left center;
 }
 .world-transition__route-label {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.25rem, 6vw, 5rem);
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(2.6rem, 6.5vw, 5.4rem);
   font-weight: 600;
-  letter-spacing: -.04em;
+  letter-spacing: 0;
   line-height: 1;
 }
 .world-transition__route-seal {
@@ -680,7 +681,8 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   border: 1px solid rgb(255 121 111 / 0.45);
   border-radius: 50%;
   color: var(--w-wax);
-  font-family: var(--font-display), sans-serif;
+  /* Siegel-Ø als Instrument-Stempel: die Mono-Stimme, nicht die Hand. */
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 14px;
   line-height: 1;
   opacity: 0;
@@ -773,10 +775,10 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   max-width: min(80vw, 560px);
 }
 .world-transition__slipName {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.1rem, 6vw, 4.4rem);
-  font-weight: 640;
-  letter-spacing: -.045em;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(2.4rem, 6.5vw, 5rem);
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1;
   color: var(--w-ink);
 }
@@ -788,7 +790,7 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
 .world-transition__slipMeta {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
-  letter-spacing: .14em;
+  letter-spacing: .16em;
   color: var(--w-ink-dim);
 }
 /* Reduced Motion: flache Papierfläche für den 150-ms-Crossfade (P1). */

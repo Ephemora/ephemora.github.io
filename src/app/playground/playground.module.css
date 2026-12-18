@@ -20,17 +20,15 @@
   padding: 0 clamp(12px, 2.5vw, 22px);
   background: var(--c-carbon);
   border-bottom: 1px solid rgba(233, 231, 226, 0.16);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-newsreader), Georgia, serif;
 }
 
 .brand {
   display: inline-flex;
   align-items: baseline;
   color: var(--c-paper);
-  font-family: var(--font-inter-tight), var(--font-inter), sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font: 600 20px/1 var(--font-caveat), cursive;
+  letter-spacing: 0;
   text-decoration: none;
 }
 
@@ -42,7 +40,7 @@
   color: var(--c-ash);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 11px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -57,7 +55,7 @@
   color: var(--c-paper);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 12px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-decoration: none;
   padding: 5px 10px;
   border: 1px solid rgba(233, 231, 226, 0.28);

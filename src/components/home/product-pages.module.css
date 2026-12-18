@@ -1,31 +1,3 @@
-.page {
-  --accent: #c43c2d;
-  --accent-soft: rgb(196 60 45 / .1);
-  --accent-ink: #76251e;
-  /* Dunkle Tokens — die einzige Variante. Die frühere helle Papierstufe per
-     prefers-color-scheme ist eingestampft: dunkel gilt auf jedem Gerät. */
-  --paper: #1a1915;
-  --paper-raised: #201e19;
-  --carbon: #ede5d2;
-  --ink: #ede5d2;
-  --muted: #b5ab92;
-  --rule: #3e392e;
-  --paper-alpha: #1a1915e6;
-  --page-contact: #24221d;
-  --page-pen: #cfc6ae;
-  --page-mark: #ff796f;
-  min-height: 100vh;
-  background: var(--paper);
-  color: var(--carbon);
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-.skyline { --accent: #315f7b; --accent-soft: rgb(49 95 123 / .11); --accent-ink: #20475f; }
-.cell { --accent: #c43c2d; --accent-soft: rgb(196 60 45 / .09); --accent-ink: #76251e; }
-.quburn { --accent: #52714c; --accent-soft: rgb(82 113 76 / .12); --accent-ink: #354d31; }
-.enterprise { --accent: #315f7b; --accent-soft: rgb(49 95 123 / .1); --accent-ink: #20475f; }
-.compute { --accent: #9a6617; --accent-soft: rgb(217 168 46 / .17); --accent-ink: #62420d; }
-
 .skipLink {
   position: fixed;
   z-index: 20;
@@ -40,7 +12,7 @@
 
 .header,
 .footer {
-  width: min(100% - 48px, 1360px);
+  width: min(100% - 48px, 1320px);
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -52,16 +24,7 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.wordmark {
-  color: var(--carbon);
-  font-family: var(--font-display), sans-serif;
-  font-size: 19px;
-  font-weight: 720;
-  letter-spacing: -.08em;
-  text-decoration: none;
-}
-
-.wordmark span { color: var(--accent); }
+/* (Wortmarken-Basis eingestampft: die Caveat-Regel weiter unten trägt sie.) */
 
 .navigation,
 .footer nav {
@@ -95,24 +58,21 @@
 .overview,
 .statusSection,
 .buildSection {
-  width: min(100% - 48px, 1360px);
+  width: min(100% - 48px, 1320px);
   margin-inline: auto;
 }
 
-.hero { padding: clamp(34px, 5vw, 64px) 0 42px; }
-
-.heroMeta,
+.hero { padding: clamp(34px, 5vw, 64px) 0 42px; }.heroMeta,
 .showcaseTopline,
-.showcaseFigure figcaption,
 .sectionIndex,
-.statusCardCopy > span {
+.statusCardCopy > span{
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: .1em;
+  letter-spacing: .16em;
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -151,27 +111,9 @@
   border-radius: 50%;
 }
 
-.hero h1 {
-  max-width: 12ch;
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(3.35rem, 7.5vw, 7.1rem);
-  font-weight: 560;
-  line-height: .96;
-  letter-spacing: -.075em;
-  text-wrap: balance;
-}
+/* (h1-Basis eingestampft: margin lebt in der Caveat-Regel unten weiter.) */
 
-.lead {
-  max-width: 55ch;
-  margin: 24px 0 0;
-  color: #3c4447;
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-size: clamp(1.35rem, 2.25vw, 1.85rem);
-  line-height: 1.36;
-  letter-spacing: -.015em;
-  text-wrap: pretty;
-}
+/* (lead-Basis eingestampft: max-width/margin leben in der Regel unten.) */
 
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 30px; }
 
@@ -202,7 +144,7 @@
   color: var(--accent-ink);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
-  letter-spacing: .05em;
+  letter-spacing: .07em;
   text-decoration: none;
 }
 
@@ -213,9 +155,7 @@
 .overview { padding: clamp(64px, 10vw, 126px) 0; border-top: 1px solid var(--rule); }
 .sectionIntro { max-width: 760px; margin-bottom: 34px; }
 .sectionIndex { justify-content: flex-start; margin: 0 0 16px; color: var(--accent-ink); font-size: 10px; }
-.sectionIntro h2,
-.statusLabel h2,
-.buildIntro h2 { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(2.4rem, 5vw, 5rem); font-weight: 540; line-height: .98; letter-spacing: -.07em; text-wrap: balance; }
+/* (h2-Basis eingestampft: margin/text-wrap leben in der Caveat-Regel unten.) */
 .sectionIntro > p:last-child,
 .statusLabel > p:last-child,
 .buildIntro > p:last-child { max-width: 54ch; color: var(--muted); font-size: 14px; line-height: 1.7; }
@@ -223,25 +163,17 @@
 .skylineShowcase { padding: clamp(15px, 3vw, 28px); border: 1px solid var(--rule); background: var(--paper-raised); box-shadow: 10px 10px 0 var(--accent-soft); }
 .showcaseTopline { padding-bottom: 13px; border-bottom: 1px solid var(--rule); color: var(--muted); }
 .showcaseTopline p { margin: 0; color: var(--accent-ink); }
-.showcaseTabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-.showcaseTab { min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 9px 13px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
-.showcaseTab[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
-.showcaseTab span { font-size: 9px; color: var(--accent); }
-.showcaseFigure { margin: 0; border: 1px solid var(--rule); background: #d7ddda; }
-.showcaseFigure img { width: 100%; height: auto; display: block; }
-.showcaseFigure figcaption { gap: 10px; padding: 10px 13px; background: var(--paper-raised); color: var(--muted); font-size: 9px; }
-.showcaseFigure figcaption span:first-child { color: var(--carbon); }
 .textLink { display: inline-flex; gap: 12px; min-height: 44px; align-items: center; margin-top: 16px; color: var(--accent-ink); font-size: 12px; font-weight: 630; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 .benefitGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .benefit { min-height: 228px; padding: 23px clamp(17px, 3vw, 34px) 25px 0; }
 .benefit + .benefit { padding-left: clamp(17px, 3vw, 34px); border-left: 1px solid var(--rule); }
 .benefit > span { color: var(--accent); font-family: var(--font-mono), monospace; font-size: 10px; }
-.benefit h3 { margin: 28px 0 10px; font-family: var(--font-display), sans-serif; font-size: clamp(20px, 2vw, 28px); font-weight: 570; letter-spacing: -.045em; }
+/* (benefit-h3-Basis eingestampft: margin lebt in der Newsreader-Regel unten.) */
 .benefit p { max-width: 36ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
 
 .statusSection { display: grid; grid-template-columns: minmax(0, .9fr) minmax(360px, 1.1fr); gap: clamp(35px, 8vw, 110px); align-items: center; padding: clamp(58px, 8vw, 104px) 0; border-top: 1px solid var(--rule); }
-.statusLabel h2 { max-width: 12ch; font-size: clamp(2.5rem, 4.5vw, 4.35rem); }
+.statusLabel h2 { max-width: 12ch; }
 .statusLabel > p:last-child { margin-top: 16px; }
 .statusCard { display: grid; grid-template-columns: minmax(130px, .72fr) 1fr; align-items: stretch; min-height: 180px; border: 1px solid var(--rule); background: var(--paper-raised); }
 .statusCard > img { width: 100%; height: 100%; min-height: 180px; object-fit: cover; }
@@ -249,10 +181,10 @@
 /* (font-size-8px-Regel entfernt: die 12px-Regel weiter unten im File schlägt
    sie kaskadenmäßig immer — sie war tot; color/justify kommen ebenfalls
    aus den späteren Regeln.) */
-.statusCardCopy strong { display: block; margin-top: 13px; font-family: var(--font-display), sans-serif; font-size: 24px; font-weight: 600; letter-spacing: -.05em; }
+/* (statusCardCopy-strong-Basis eingestampft: margin lebt unten weiter.) */
 .statusCardCopy p { margin: 6px 0 0; color: var(--muted); font-family: var(--font-newsreader), Georgia, serif; font-size: 17px; line-height: 1.35; }
 
-.buildSection { width: 100%; padding: clamp(58px, 8vw, 100px) max(24px, calc((100% - 1360px) / 2)); background: var(--carbon); color: var(--paper-raised); }
+.buildSection { width: 100%; padding: clamp(58px, 8vw, 100px) max(24px, calc((100% - 1320px) / 2)); background: var(--carbon); color: var(--paper-raised); }
 .buildIntro { max-width: 760px; margin: 0 0 34px; }
 .buildIntro .sectionIndex { color: #f08b78; }
 .buildIntro h2 { font-size: clamp(2.8rem, 5.6vw, 5.4rem); }
@@ -265,6 +197,7 @@
   .heroGrid { padding-inline: 0; }
   .statusSection { grid-template-columns: 1fr; gap: 28px; }
   .statusCard { width: min(100%, 760px); }
+
 }
 
 @media (max-width: 640px) {
@@ -273,7 +206,7 @@
   .hero,
   .showcaseSection,
   .overview,
-  .statusSection { width: min(100% - 32px, 1360px); }
+  .statusSection { width: min(100% - 32px, 1320px); }
   .header { min-height: 67px; }
   /* Kompakter Mobil-Header: Wortmarke schmaler, CTA einzeilig, Rück-Portal
      bleibt erreichbar („← Map") — ohne Überlappung bei 390 px.
@@ -318,10 +251,12 @@
   .footer { min-height: 76px; flex-wrap: wrap; justify-content: flex-start; padding: 18px 0; }
   .footer > span { width: calc(100% - 85px); text-align: right; }
   .footer nav { width: 100%; justify-content: space-between; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scrollCue::after { transition: none; }
+
 }
 
 /* Product pages share the homepage's graphite-on-paper visual language while
@@ -343,7 +278,7 @@
   min-height: 100vh;
   color: var(--carbon);
   font: 400 19px/1.55 var(--font-newsreader), Georgia, serif;
-  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: var(--paper) var(--grain-home-tile);
 }
 
 .skyline { --accent: #9ab5b4; --accent-soft: rgb(154 181 180 / .15); --accent-ink: #c1d3d0; }
@@ -371,26 +306,23 @@
 .footer .wordmark {
   color: var(--carbon);
   font: 600 38px/1 var(--font-caveat), cursive;
-  letter-spacing: .025em;
+  letter-spacing: 0;
 }
 .wordmark span { color: var(--page-mark); }
 .navigation,
-.footer nav { font: 500 13px/1.2 var(--font-mono), monospace; letter-spacing: .04em; color: var(--muted); }
+.footer nav { font: 500 13px/1.2 var(--font-mono), monospace; letter-spacing: .07em; color: var(--muted); }
 .navCta {
   padding: 9px 14px;
   border-color: var(--page-pen);
   box-shadow: var(--hp-shadow-btn);
   color: var(--carbon) !important;
   font: 600 12px/1.2 var(--font-mono), monospace;
-  letter-spacing: .05em;
+  letter-spacing: .07em;
 }
-.navCta:hover { background: rgb(74 69 59 / .08); }
-
-.heroMeta,
+.navCta:hover { background: rgb(74 69 59 / .08); }.heroMeta,
 .showcaseTopline,
-.showcaseFigure figcaption,
 .sectionIndex,
-.statusCardCopy > span {
+.statusCardCopy > span{
   justify-content: flex-start;
   gap: 12px;
   color: var(--muted);
@@ -403,17 +335,14 @@
    Flex-Zeile ihn vorher auseinander („05 /“ / „05“), während die Eyebrow sich
    daneben quetschte. Jetzt darf nur die Eyebrow umbrechen — unter dem Zähler. */
 .heroMeta { flex-wrap: wrap; row-gap: 3px; }
-.heroMeta span:first-child { white-space: nowrap; }
-.showcaseTab,
-.textLink,
+.heroMeta span:first-child { white-space: nowrap; }.textLink,
 .plateCaption,
-.recordField dt {
+.recordField dt{
   font-family: var(--font-mono), monospace;
-  letter-spacing: .06em;
+  letter-spacing: .07em;
 }
-.showcaseTab { font-size: 12px; font-weight: 500; }
-.textLink { font-size: 12px; font-weight: 500; letter-spacing: .04em; }
-.plateCaption { font-size: 11px; font-weight: 400; letter-spacing: .05em; }
+.textLink { font-size: 12px; font-weight: 500; letter-spacing: .07em; }
+.plateCaption { font-size: 11px; font-weight: 400; letter-spacing: .07em; }
 .recordField dt { font-size: 11px; font-weight: 500; color: var(--accent-ink); }
 .heroMeta { border-color: var(--rule); }
 .heroMeta span:first-child,
@@ -425,7 +354,7 @@
   background: transparent;
   color: var(--accent-ink);
   font: 500 12px/1.4 var(--font-mono), monospace;
-  letter-spacing: .06em;
+  letter-spacing: .07em;
 }
 .status i { width: 8px; height: 8px; }
 /* The product name is a technical label, not display type: Plex Mono, the
@@ -434,13 +363,14 @@
   margin: 0 0 10px;
   color: var(--accent-ink);
   font: 500 15px/1.3 var(--font-mono), monospace;
-  letter-spacing: .12em;
+  letter-spacing: .07em;
 }
 .hero h1 {
   max-width: 13ch;
+  margin: 0;
   color: var(--carbon);
   font: 600 clamp(56px, 7.5vw, 104px)/.93 var(--font-caveat), cursive;
-  letter-spacing: -.015em;
+  letter-spacing: 0;
   text-shadow: .35px .45px rgb(74 69 59 / .22), -.25px -.2px rgb(74 69 59 / .1);
 }
 .lead {
@@ -455,7 +385,7 @@
   box-shadow: 1px 1px 0 rgb(74 69 59 / .22), -.5px -.4px 0 rgb(74 69 59 / .12);
   color: var(--carbon);
   font: 500 13px/1.2 var(--font-mono), monospace;
-  letter-spacing: .05em;
+  letter-spacing: .07em;
 }
 .primaryButton { background: transparent; }
 .primaryButton span { color: var(--page-mark); }
@@ -471,24 +401,17 @@
   background-color: var(--paper-alpha);
   box-shadow: 1.5px 1px 0 rgb(74 69 59 / .2), -.6px -.4px 0 rgb(74 69 59 / .11);
 }
-.showcaseFigure figcaption { color: var(--muted); }
 
 /* The screenshot plate gets the same etching double frame as the hero plate:
    a hairline inset from the figure's own border. */
-.showcaseFigure { position: relative; }
-.showcaseFigure::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid var(--rule);
-  pointer-events: none;
-}
 .sectionIntro h2,
 .statusLabel h2,
 .buildIntro h2 {
+  margin: 0;
   color: var(--carbon);
   font: 600 clamp(42px, 5.2vw, 68px)/.96 var(--font-caveat), cursive;
-  letter-spacing: -.01em;
+  letter-spacing: 0;
+  text-wrap: balance;
   text-shadow: .3px .35px rgb(74 69 59 / .2), -.2px -.2px rgb(74 69 59 / .1);
 }
 .sectionIntro > p:last-child,
@@ -499,7 +422,7 @@
 .benefit { border-color: var(--rule); }
 .benefit + .benefit { border-left-color: var(--rule); }
 .benefit > span { color: var(--accent-ink); font: 500 12px/1 var(--font-mono), monospace; letter-spacing: .07em; }
-.benefit h3 { color: var(--carbon); font: 600 32px/1.05 var(--font-caveat), cursive; letter-spacing: 0; }
+.benefit h3 { margin: 28px 0 10px; color: var(--carbon); font: 500 26px/1.2 var(--font-newsreader), Georgia, serif; letter-spacing: 0; }
 .statusSection,
 .showcaseSection,
 .overview { border-color: var(--rule); }
@@ -509,7 +432,7 @@
   background-color: var(--paper-alpha);
   box-shadow: 1.5px 1px 0 rgb(74 69 59 / .2), -.6px -.4px 0 rgb(74 69 59 / .11);
 }
-.statusRecord > strong { display: block; color: var(--carbon); font: 600 30px/1.1 var(--font-caveat), cursive; letter-spacing: 0; }
+.statusRecord > strong { display: block; color: var(--carbon); font: 600 24px/1.2 var(--font-newsreader), Georgia, serif; letter-spacing: 0; }
 .statusRecord > p { margin: 6px 0 0; color: var(--muted); font: 400 18px/1.6 var(--font-newsreader), Georgia, serif; }
 .recordField {
   display: grid;
@@ -525,9 +448,9 @@
   margin: 0;
   color: var(--muted);
   font: 400 12.5px/1.55 var(--font-mono), monospace;
-  letter-spacing: .04em;
+  letter-spacing: .07em;
 }
-.statusCardCopy strong { color: var(--carbon); font: 600 30px/1.1 var(--font-caveat), cursive; letter-spacing: 0; }
+.statusCardCopy strong { display: block; margin-top: 13px; color: var(--carbon); font: 600 24px/1.2 var(--font-newsreader), Georgia, serif; letter-spacing: 0; }
 .statusCardCopy > span { color: var(--accent-ink); }
 .evidenceNote {
   margin: 14px 0 0;
@@ -544,7 +467,7 @@
 .buildIntro .sectionIndex { color: var(--accent-ink); }
 .buildIntro > p:last-child { color: var(--muted); }
 .closingRow {
-  max-width: 1360px;
+  max-width: 1320px;
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
@@ -568,15 +491,17 @@
 }
 .nextProduct:hover { background: var(--accent-soft); }
 .nextProduct > span { color: var(--accent-ink); font: 500 12px/1 var(--font-mono), monospace; letter-spacing: .07em; }
-.nextProduct strong { margin-top: 10px; font: 600 25px/1.12 var(--font-caveat), cursive; }
+.nextProduct strong { margin-top: 10px; font: 600 21px/1.2 var(--font-newsreader), Georgia, serif; letter-spacing: 0; }
 .nextProduct p { max-width: 38ch; margin: 6px 26px 0 0; color: var(--muted); font: 400 16px/1.55 var(--font-newsreader), Georgia, serif; }
 .nextProduct i { position: absolute; right: 18px; bottom: 18px; color: var(--accent-ink); font-style: normal; }
 @media (max-width: 640px) {
   .closingRow { flex-direction: column; }
   .closingRow .primaryButton { width: 100%; }
+
 }
 @media (prefers-reduced-motion: reduce) {
   .nextProduct { transition: none; }
+
 }
 
 /* Why-now note: the page's own hand, not a citation card. Caveat carries the
@@ -604,7 +529,7 @@
   text-decoration-style: solid;
   text-decoration-color: var(--accent-ink);
 }
-.footer { color: var(--muted); font: 400 12px/1.4 var(--font-mono), monospace; letter-spacing: .04em; }
+.footer { color: var(--muted); font: 400 12px/1.4 var(--font-mono), monospace; letter-spacing: .07em; }
 .footer nav { color: var(--muted); }
 
 /* Each section closes on a drafting-margin mark: a short hairline with a
@@ -675,10 +600,12 @@
   .statusLabel { grid-column: 1 / span 5; }
   .statusCard,
   .statusRecord { grid-column: 6 / span 7; }
+
 }
 
 @media (max-width: 900px) {
   .heroPlate { margin-top: clamp(30px, 6vw, 46px); }
+
 }
 
 @media (max-width: 640px) {
@@ -693,12 +620,12 @@
   .sectionIntro h2,
   .statusLabel h2,
   .buildIntro h2 { font-size: clamp(40px, 10.5vw, 58px); }
-  .benefit h3 { font-size: 29px; }
+
 }
 
 /* Product explanations use the same open graphite language as the homepage. */
 .storySection {
-  width: min(100% - 48px, 1360px);
+  width: min(100% - 48px, 1320px);
   margin-inline: auto;
   padding: clamp(66px, 9vw, 118px) 0 0;
   border-top: 1px solid var(--rule);
@@ -721,7 +648,7 @@
   margin: 0;
   color: var(--carbon);
   font: 600 clamp(42px, 5.2vw, 68px)/.96 var(--font-caveat), cursive;
-  letter-spacing: -.01em;
+  letter-spacing: 0;
   text-shadow: .3px .35px rgb(74 69 59 / .2), -.2px -.2px rgb(74 69 59 / .1);
 }
 
@@ -761,14 +688,14 @@
 .storyBeat > span {
   color: var(--accent-ink);
   font: 500 13px/1 var(--font-mono), monospace;
-  letter-spacing: .06em;
+  letter-spacing: .07em;
 }
 
 .storyBeat h3 {
   max-width: 18ch;
   margin: 17px 0 10px;
   color: var(--carbon);
-  font: 600 clamp(29px, 3vw, 40px)/1.02 var(--font-caveat), cursive;
+  font: 500 clamp(24px, 2.6vw, 30px)/1.15 var(--font-newsreader), Georgia, serif;
   letter-spacing: 0;
   transition: color .22s ease;
 }
@@ -833,12 +760,12 @@
   padding-top: 5px;
   color: var(--muted);
   font: 400 11px/1.3 var(--font-mono), monospace;
-  letter-spacing: .05em;
+  letter-spacing: .07em;
   text-align: center;
 }
 
 @media (max-width: 760px) {
-  .storySection { width: min(100% - 32px, 1360px); }
+  .storySection { width: min(100% - 32px, 1320px); }
   .storyGrid { display: flex; flex-direction: column; gap: 0; }
   .storyFigure {
     order: -1;
@@ -858,17 +785,20 @@
     padding: 28px 4px 34px 14px;
     scroll-margin-top: 96px;
   }
-  .storyBeat h3 { font-size: clamp(29px, 8vw, 37px); }
+  .storyBeat h3 { font-size: clamp(24px, 7vw, 30px); }
   .storyBeat p { max-width: 44ch; font-size: 19px; }
   .storyCaption { font-size: 11px; }
+
 }
 
 @media (max-width: 640px) {
   .storyFigure { top: 78px; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
   .storyBeat h3 { transition: none; }
+
 }
 
 /* Unter 360 px trägt die Wortmarke den Rückweg allein (sie verlinkt wie das
@@ -879,6 +809,7 @@
   .navigation > a:not(.navCta) { display: none; }
   .header .wordmark { font-size: 22px; }
   .navCta { padding: 9px 6px; }
+
 }
 
 /* ── Ankunfts-Choreografie (Lehre „ankommen statt Vorhang“) ────────────────
@@ -914,6 +845,7 @@
        nicht bewegt (kein Slide-In für ein flaches Objekt). */
     animation: arriveFade 420ms ease-out 340ms both;
   }
+
 }
 @keyframes arriveRise {
   from { opacity: 0; transform: translateY(9px); }
@@ -945,7 +877,7 @@
 /* Trust-Leiste direkt unter dem Hero: vier Gruppen; die „|"-Trenner der
    Vorlage sind die Vertikallinien zwischen den Gruppen. */
 .trustBar {
-  width: min(100% - 48px, 1360px);
+  width: min(100% - 48px, 1320px);
   margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
@@ -965,7 +897,7 @@
   border-left: 1px solid var(--rule);
   color: var(--muted);
   font: 500 12px/1.5 var(--font-mono), monospace;
-  letter-spacing: .04em;
+  letter-spacing: .07em;
 }
 
 .trustGroup:first-child { border-left: 0; }
@@ -1005,7 +937,7 @@
 .howStep h3 {
   margin: 17px 0 10px;
   color: var(--carbon);
-  font: 600 clamp(26px, 2.4vw, 32px)/1.05 var(--font-caveat), cursive;
+  font: 500 clamp(22px, 2.2vw, 26px)/1.15 var(--font-newsreader), Georgia, serif;
   letter-spacing: 0;
 }
 
@@ -1031,7 +963,7 @@
 
 /* Mittlere CTA: nur die beiden Aktionen, zentriert zwischen den Sektionen. */
 .midCta {
-  width: min(100% - 48px, 1360px);
+  width: min(100% - 48px, 1320px);
   margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
@@ -1133,18 +1065,7 @@
   margin: 0;
   color: var(--muted);
   font: 500 12px/1 var(--font-mono), monospace;
-  letter-spacing: .14em;
-}
-
-.screenPending {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 10;
-  color: var(--muted);
-  font: 400 11px/1.4 var(--font-mono), monospace;
-  letter-spacing: .06em;
-  text-align: center;
+  letter-spacing: .16em;
 }
 
 /* Download-Zähler (GitHub download_count, live): die Zahl ist Messwert —
@@ -1156,7 +1077,7 @@
   border-left: 2px solid var(--c-cobalt, #2f6fed);
   color: var(--muted);
   font: 400 13px/1.5 var(--font-mono), monospace;
-  letter-spacing: .02em;
+  letter-spacing: .07em;
 }
 
 .downloadCount strong {
@@ -1169,18 +1090,21 @@
   .howStep,
   .howStep + .howStep { min-height: auto; padding: 18px 0 20px; border-left: 0; }
   .howStep + .howStep { border-top: 1px solid var(--rule); }
+
 }
 
 @media (max-width: 760px) {
   .screenPlate .plateFrame { width: 100%; }
+
 }
 
 @media (max-width: 640px) {
   .trustBar,
-  .midCta { width: min(100% - 32px, 1360px); }
+  .midCta { width: min(100% - 32px, 1320px); }
   .trustGroup { flex: 1 1 100%; padding: 11px 0; border-left: 0; }
   .trustGroup + .trustGroup { border-top: 1px solid var(--rule); }
   .howStep p { font-size: 19px; }
+
 }
 
 /* Echte Screenshots (aus dem App-Repo, docs/images/) in derselben Platte wie

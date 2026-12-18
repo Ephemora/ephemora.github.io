@@ -1111,9 +1111,9 @@ export default function TrustHomeScripts() {
           lastLabel = label;
           phE.textContent = label;
           if (!reduce) {
-            phE.classList.remove("swap");
+            phE.classList.remove(styles.swap);
             void phE.offsetWidth; /* restart the fade-in */
-            phE.classList.add("swap");
+            phE.classList.add(styles.swap);
           }
         }
         publishHooks(reduce ? 1 : p, shownV, fTarget, reduce);

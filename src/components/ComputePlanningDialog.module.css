@@ -57,11 +57,8 @@
 
 .title {
   margin: 0 0 18px;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.4rem, 5vw, 5rem);
-  font-weight: 540;
-  line-height: .98;
-  letter-spacing: -.07em;
+  font: 600 clamp(2.4rem, 5vw, 5rem)/.98 var(--font-caveat), cursive;
+  letter-spacing: 0;
   text-wrap: balance;
   color: var(--carbon);
 }
@@ -137,10 +134,8 @@
 
 .fieldLabel {
   margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 570;
-  letter-spacing: -.045em;
+  font: 600 clamp(20px, 2vw, 28px)/1.2 var(--font-caveat), cursive;
+  letter-spacing: 0;
   color: var(--carbon);
 }
 
