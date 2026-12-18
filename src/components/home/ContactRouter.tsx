@@ -362,14 +362,24 @@ export default function ContactRouter() {
       </p>
 
       <p className={styles.inquiryFounder}>
-        Talk with the founder,{" "}
+        Built together, from the first sketch — talk with us:
+        <br />
         <a
           href="https://www.linkedin.com/in/michael-soppa/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Talk with the founder, Michael Soppa on LinkedIn. This link opens LinkedIn in a new tab."
+          aria-label="Talk with Michael Soppa, founder, on LinkedIn. This link opens LinkedIn in a new tab."
         >
-          Michael Soppa on LinkedIn ↗
+          Michael Soppa · Founder ↗
+        </a>
+        <br />
+        <a
+          href="https://www.linkedin.com/in/michael-bemler-713b83348/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Talk with Michael Bemler, co-founder, on LinkedIn. This link opens LinkedIn in a new tab."
+        >
+          Michael Bemler · Co-Founder ↗
         </a>
       </p>
     </div>

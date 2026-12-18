@@ -1291,10 +1291,10 @@ textarea.input {
 .inquiryDirect a:hover {
   color: var(--hp-cu);
 }
-/* The founder route: one quiet handwritten line — the same Caveat voice as
-   the page headings, no card, no form. Bewusste Ausnahme vom Mono-Register:
-   Display-Größe (24–32 px), trägt kein Ausfüllen/Wählen — die Funktion liegt
-   im Link, nicht in der Schrift. */
+/* The founders' route: quiet handwritten lines, one per founder — the same
+   Caveat voice as the page headings, no card, no form. Bewusste Ausnahme vom
+   Mono-Register: Display-Größe (24–32 px), trägt kein Ausfüllen/Wählen — die
+   Funktion liegt im Link, nicht in der Schrift. */
 .inquiryFounder {
   margin: 30px 0 0;
   font: 600 clamp(24px, 2.4vw, 32px) / 1.25 var(--font-caveat), cursive;
