@@ -99,14 +99,36 @@ export function steady(pts: number[][], wave = 1.1, jitter = 0.35): number[][] {
   return out;
 }
 
-/** Smooth path string through points (quadratic mid-point smoothing). */
+/** Smooth path string through points (quadratic mid-point smoothing).
+ *  Genuine corners stay sharp: where the turn exceeds CORNER_ANGLE the path
+ *  runs straight to the corner (L) instead of rounding it. Without this, a
+ *  five-point rectangle — as drawn for the skyline buildings — collapses into
+ *  a capsule, because the quadratic control points pull the curve across the
+ *  whole edge. Dense draftsman curves (arcs, segmented streets) turn only a
+ *  few degrees per point and keep the smoothing. */
+const CORNER_ANGLE = 0.6; // radians (~34°); real corners are ~90°, draftsman waviness stays below
 function toD(pts: number[][]): string {
   if (pts.length < 2) return "";
   let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
   for (let i = 1; i < pts.length - 1; i += 1) {
-    const mx = (pts[i][0] + pts[i + 1][0]) / 2;
-    const my = (pts[i][1] + pts[i + 1][1]) / 2;
-    d += `Q${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const next = pts[i + 1];
+    const ax = curr[0] - prev[0];
+    const ay = curr[1] - prev[1];
+    const bx = next[0] - curr[0];
+    const by = next[1] - curr[1];
+    const la = Math.hypot(ax, ay);
+    const lb = Math.hypot(bx, by);
+    const cos = la < 1e-6 || lb < 1e-6 ? 1 : (ax * bx + ay * by) / (la * lb);
+    const turn = Math.acos(Math.min(1, Math.max(-1, cos)));
+    if (turn > CORNER_ANGLE) {
+      d += `L${curr[0].toFixed(2)} ${curr[1].toFixed(2)}`;
+      continue;
+    }
+    const mx = (curr[0] + next[0]) / 2;
+    const my = (curr[1] + next[1]) / 2;
+    d += `Q${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
   }
   const l = pts[pts.length - 1];
   return `${d}L${l[0].toFixed(2)} ${l[1].toFixed(2)}`;
