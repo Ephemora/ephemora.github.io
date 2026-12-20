@@ -52,7 +52,9 @@
   flex-direction: column;
   justify-content: flex-start;
   overflow: hidden;
-  background: var(--hp-paper, #1a1915);
+  /* Keep the fixed paper and pencil layers visible through this chapter.
+     An opaque stage background would hide them and create a dark rectangle. */
+  background: transparent;
 }
 
 @media (min-width: 641px) and (max-height: 600px) {
