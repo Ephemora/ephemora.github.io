@@ -1,15 +1,17 @@
-import { products } from "@/lib/products";
+import { productById, products } from "@/lib/products";
 import { productUrl, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export function GET() {
-  const productIndex = products
+  /* TRACE hat eine eigene Route und ist bewusst nicht im products-Fünfer —
+     hier explizit aus productTruth ergänzt, im selben Format. */
+  const productIndex = [...products, productById.trace]
     .map((product) => `## ${product.name}
 - Canonical: ${productUrl(product.id)}
 - What it does: ${product.answer}
 - Status: ${product.status}
-- License: ${product.license}
+- License: ${product.license}${product.licenseUrl ? ` · ${product.licenseUrl}` : ""}
 - Audience: ${product.audience}
  - Product link: ${product.primarySource.label} · ${product.primarySource.href}`)
     .join("\n\n");
@@ -28,7 +30,7 @@ EPHEMØRA is a company in formation. It builds trust infrastructure for software
 
 ## Shared focus
 
-Each product works toward one of three jobs. Skyline and the learning side serve understanding the code. Cell, Ephemora Enterprise and Compute serve controlling execution. QuBurn serves recording outcomes, from approval records for quantum jobs to scoped controlled engagements.
+Each product works toward one of three jobs. Skyline and the learning side serve understanding the code. Cell, Ephemora Enterprise and Compute serve controlling execution. QuBurn serves recording outcomes, from approval records for quantum jobs to scoped controlled engagements. TRACE serves verifying the outcome: it watches live CVE feeds, correlates findings with the components you ship, and verifies each fix with a rescan.
 
 ## Products
 

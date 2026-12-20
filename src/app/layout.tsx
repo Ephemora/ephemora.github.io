@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter, Inter_Tight, IBM_Plex_Mono, Fraunces, Newsreader, Caveat } from "next/font/google";
+import { IBM_Plex_Mono, Newsreader, Caveat } from "next/font/google";
 import "./globals.css";
 import { SITE_BASE, siteUrl } from "@/lib/site";
 import { organizationJsonLd, serializeJsonLd } from "@/lib/jsonld";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], display: "swap" });
+/* Das Trio — die eine Schrifteinheit der Marke (DESIGN-LANGUAGE.md):
+   Caveat ist die Hand, die gezeichnet hat (Display),
+   Newsreader ist das, was das Blatt sagt (Prosa),
+   IBM Plex Mono ist das, was es gemessen hat (Label, Instrumente).
+   Alle übrigen Familien sind entfernt; der Fraunces-Ø lebt ausschließlich
+   als gezogenes SVG (scripts/build-brand.py), nie als Webfont. */
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", weight: ["400", "500"], subsets: ["latin"], display: "swap" });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"], display: "swap" });
-/* Home ("Trust Begins at Execution") editorial faces: Newsreader for display
-   serif, Caveat for the handwritten figure annotations. */
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], display: "swap" });
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], display: "swap" });
 
@@ -33,6 +33,8 @@ const contentSecurityPolicy = [
   // load. data: images cannot execute script, so this stays inert.
   "img-src 'self' data:",
   "font-src 'self'",
+  // Keine externen Connect-Ziele: GitHub-Verweise sind normale Navigation,
+  // es gibt keinen Download-Zähler oder anderen API-Abruf mehr.
   isProductionBuild ? "connect-src 'self'" : "connect-src 'self' ws://localhost:* ws://127.0.0.1:*",
   "media-src 'self'",
   "object-src 'none'",
@@ -41,7 +43,12 @@ const contentSecurityPolicy = [
   // stays correct if the site ever moves to a host that can send headers.
   "base-uri 'self'",
   "form-action 'none'",
-  "upgrade-insecure-requests",
+  // Bewusst KEIN upgrade-insecure-requests: WebKit nimmt für die Direktive
+  // keine Loopback-Ausnahme (Chromium schon) — auf jedem HTTP-Preview
+  // (127.0.0.1) upgraded Safari damit JEDES Subresource auf https und die
+  // Seite erscheint ohne CSS/JS/Schriften. Auf dem HTTPS-Deploy (GitHub
+  // Pages, serverseitige http→https-Umleitung) ist die Direktive redundant:
+  // alle Subressourcen sind same-origin und von den 'self'-Quellen gepinnt.
 ].join("; ");
 
 export const metadata: Metadata = {
@@ -81,7 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     /* suppressHydrationWarning: the bootstrap script below sets a `js` class
        on <html> before hydration to gate scroll-reveal styles behind JS
        availability. */
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${archivo.variable} ${inter.variable} ${interTight.variable} ${plexMono.variable} ${fraunces.variable} ${newsreader.variable} ${caveat.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${plexMono.variable} ${newsreader.variable} ${caveat.variable} h-full antialiased`}>
       <body className="min-h-full">
         {/* Static-host security policies (see const above). React hoists
             both into <head>; the build verification asserts they precede
@@ -95,6 +102,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             rendering" error on every client navigation into the home page.
             The html.js gate: reveal styles only apply once JS is present. */}
         <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
+        {/* Motion preference, pre-paint: der Motion-Toggle im Home-Header
+            schreibt "ephemora-motion" (localStorage + html[data-motion]).
+            Diesen Stand vor dem ersten Paint zu setzen hält die In-Page-
+            Systeme und die OS-Einstellung von Frame 0 an im Einklang — und
+            macht aus der bisher nur gelesenen Präferenz eine echte, über
+            Seiten hinweg geltende Kontrolle (UX-Review). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'try{if(localStorage.getItem("ephemora-motion")==="reduce")document.documentElement.dataset.motion="reduce"}catch(e){}',
+          }}
+        />
         {/* Intro gate, pre-paint: the overlay only plays for a first session
             visit that has JS, full motion and no ?intro=0 bypass (QA). The
             pathname guard keeps the gate home-only, matching its previous

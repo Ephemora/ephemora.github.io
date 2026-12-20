@@ -4,6 +4,7 @@
 import { ImageResponse } from "next/og";
 import { coverCopy, productById, products } from "@/lib/products";
 import { siteDisplay } from "@/lib/site";
+import { ogFonts, ogFontFamily } from "@/lib/og-fonts";
 
 export const dynamic = "force-static";
 export const alt = "EPHEMØRA — Software that knows when to leave.";
@@ -26,22 +27,22 @@ const statusGroups = [
   { label: "IN DEVELOPMENT", ids: ["compute"] },
 ] as const;
 
-// Corporate-Homepage-Tokens als Literale; ImageResponse lädt keine CSS-Module.
-const PAPER = "#e8ece7";
-const GRAPHITE = "#112632";
-const MUTED = "#52656d";
-const LINE = "#b6c2bc";
-const LIGHT = "#edf2ed";
-const LIGHT_MUTED = "#a9bbc0";
-const REGISTER_LINE = "#40545f";
+// Warm paper tokens as literals; ImageResponse does not inherit CSS modules.
+const PAPER = "#f1ead8";
+const GRAPHITE = "#25211a";
+const MUTED = "#5a5245";
+const LINE = "#cdc2a6";
+const LIGHT = "#ede5d2";
+const LIGHT_MUTED = "#b5ab92";
+const REGISTER_LINE = "#3e392e";
 const COBALT = "#315f7b";
-const AMBER = "#f0b45e";
-const SIGNAL = "#c43c2d";
-const SIGNAL_LIGHT = "#f08b78";
+const AMBER = "#d0936a";
+const SIGNAL = "#e8543f";
+const SIGNAL_LIGHT = "#ff796f";
 
-// Primär die Hausschriften; das gebündelte OG-Fallback bleibt vollständig lokal.
-const DISPLAY_FONT = '"Archivo", "geist", sans-serif';
-const MONO_FONT = '"IBM Plex Mono", "geist", monospace';
+// The same trio as the site, embedded from local files by og-fonts.ts.
+const DISPLAY_FONT = ogFontFamily.display;
+const MONO_FONT = ogFontFamily.mono;
 
 export default function Image() {
   return new ImageResponse(
@@ -70,10 +71,11 @@ export default function Image() {
           <div
             style={{
               display: "flex",
+              fontFamily: ogFontFamily.hand,
               fontSize: 32,
-              fontWeight: 700,
+              fontWeight: 600,
               lineHeight: 1,
-              letterSpacing: "-0.055em",
+              letterSpacing: 0,
               whiteSpace: "nowrap",
             }}
           >
@@ -222,6 +224,6 @@ export default function Image() {
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: ogFonts },
   );
 }

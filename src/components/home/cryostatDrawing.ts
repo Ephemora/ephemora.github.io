@@ -99,14 +99,36 @@ export function steady(pts: number[][], wave = 1.1, jitter = 0.35): number[][] {
   return out;
 }
 
-/** Smooth path string through points (quadratic mid-point smoothing). */
+/** Smooth path string through points (quadratic mid-point smoothing).
+ *  Genuine corners stay sharp: where the turn exceeds CORNER_ANGLE the path
+ *  runs straight to the corner (L) instead of rounding it. Without this, a
+ *  five-point rectangle — as drawn for the skyline buildings — collapses into
+ *  a capsule, because the quadratic control points pull the curve across the
+ *  whole edge. Dense draftsman curves (arcs, segmented streets) turn only a
+ *  few degrees per point and keep the smoothing. */
+const CORNER_ANGLE = 0.6; // radians (~34°); real corners are ~90°, draftsman waviness stays below
 function toD(pts: number[][]): string {
   if (pts.length < 2) return "";
   let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
   for (let i = 1; i < pts.length - 1; i += 1) {
-    const mx = (pts[i][0] + pts[i + 1][0]) / 2;
-    const my = (pts[i][1] + pts[i + 1][1]) / 2;
-    d += `Q${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const next = pts[i + 1];
+    const ax = curr[0] - prev[0];
+    const ay = curr[1] - prev[1];
+    const bx = next[0] - curr[0];
+    const by = next[1] - curr[1];
+    const la = Math.hypot(ax, ay);
+    const lb = Math.hypot(bx, by);
+    const cos = la < 1e-6 || lb < 1e-6 ? 1 : (ax * bx + ay * by) / (la * lb);
+    const turn = Math.acos(Math.min(1, Math.max(-1, cos)));
+    if (turn > CORNER_ANGLE) {
+      d += `L${curr[0].toFixed(2)} ${curr[1].toFixed(2)}`;
+      continue;
+    }
+    const mx = (curr[0] + next[0]) / 2;
+    const my = (curr[1] + next[1]) / 2;
+    d += `Q${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
   }
   const l = pts[pts.length - 1];
   return `${d}L${l[0].toFixed(2)} ${l[1].toFixed(2)}`;
@@ -125,7 +147,9 @@ function passes(pts: number[][], w: number, o: number): BuiltPass[] {
 }
 
 /* ---------------- handwriting ---------------- */
-/* Hand-authored single-stroke glyphs, box 0..7 × 0..11, baseline y=10. */
+/* Hand-authored single-stroke glyphs, box 0..7 × 0..11, baseline y=10.
+   e/f neu gezeichnet: das alte e las sich als „2" (Querstrich fehlte als Start),
+   das alte f hing mit dem Schaft unter die Grundlinie und las sich als „t". */
 const G: Record<string, number[][][]> = {
   "0": [[[3, 0], [5, 1], [6, 4], [6, 6], [5, 9], [3, 10], [1, 9], [0, 6], [0, 4], [1, 1], [3, 0]]],
   "1": [[[2, 3], [4, 0], [4, 10]], [[2, 10], [5, 10]]],
@@ -167,8 +191,8 @@ const G: Record<string, number[][][]> = {
   b: [[[1, 0], [1, 10]], [[1, 3], [3, 1], [5, 2], [5, 5], [3, 6], [1, 6]]],
   c: [[[5, 2], [3, 0], [1, 2], [1, 7], [3, 9], [5, 7]]],
   d: [[[5, 0], [5, 10]], [[5, 3], [3, 1], [1, 3], [1, 7], [3, 9], [5, 7]]],
-  e: [[[1, 4], [2, 2], [4, 1], [5, 3], [4, 5], [1, 6], [1, 8], [3, 9], [5, 8]]],
-  f: [[[4, 0], [4, 10]], [[0, 3], [6, 3]], [[4, 0], [2, 2], [2, 5]]],
+  e: [[[1, 5], [5, 5], [5.5, 3], [4, 1], [2, 0.5], [0.5, 3], [0.5, 6], [2, 9], [4, 10], [5.5, 8.5]]],
+  f: [[[2, 10], [2, 2], [3, 0], [4.5, 0.5], [5, 2.5]], [[0.5, 4], [5.5, 4]]],
   g: [[[6, 4], [5, 3], [3, 3], [2, 5], [3, 7], [5, 7], [6, 6], [6, 4]], [[4, 7], [4, 9], [5, 11], [3, 11], [2, 10]]],
   h: [[[1, 0], [1, 10]], [[1, 6], [2, 3], [4, 3], [5, 5], [5, 10]]],
   i: [[[3, 4], [3, 10]], [[3, 0.8], [3.2, 1.2]]],

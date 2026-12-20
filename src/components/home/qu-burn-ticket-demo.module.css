@@ -46,6 +46,7 @@
 
 /* Perforation: gestanzte Kerben an den Kartenrändern, gepunktete Trennlinie. */
 .perforation {
+  position: relative;
   margin: 20px calc(clamp(24px, 3.4vw, 36px) * -1) 4px;
   border-top: 1.5px dashed color-mix(in srgb, var(--page-pen) 62%, transparent);
 }

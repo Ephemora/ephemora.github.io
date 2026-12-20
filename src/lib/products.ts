@@ -1,3 +1,15 @@
+import {
+  TRACE_LICENSE_SUMMARY,
+  TRACE_LICENSE_URL,
+  TRACE_NAME,
+  TRACE_PRIVACY_SUMMARY,
+  TRACE_PRODUCT_STATUS,
+  TRACE_PRODUCT_VERSION,
+  TRACE_RELEASE_TAG,
+  TRACE_RELEASE_URL,
+  TRACE_REPOSITORY_URL,
+} from "./trace";
+
 /* Ephemora's approved product truth.
 
    Homepage aliases (plain/forWhom), detail pages, evidence records, and JSON-LD
@@ -5,7 +17,11 @@
    proof boundary are explicit so a prototype or schematic cannot accidentally
    be presented as released, benchmarked, or open source. */
 
-export type ProductId = "skyline" | "cell" | "ephe" | "proofgate" | "quburn" | "enterprise" | "compute";
+/* "trace" hat eine eigene statische Route (/world/trace) und ist bewusst
+   NICHT Teil von publicProductIds: Karten-Welt und nextProductId-Zyklus
+   bleiben unverändert. Auf der Startseite steht TRACE im Available-today-
+   Register (Hero) und im Produkt-Raster zwischen Skyline und Cell. */
+export type ProductId = "skyline" | "cell" | "ephe" | "proofgate" | "quburn" | "enterprise" | "compute" | "trace";
 export type ProductForm = "vault" | "flag" | "cards" | "ticket";
 export type ProductSchemaType = "SoftwareApplication" | "TechArticle" | "CreativeWork";
 export type ApprovedLicenseId = "BUSL-1.1" | "Apache-2.0";
@@ -21,8 +37,10 @@ export interface ProductTruth {
   seoTitle?: string;
   audience: string;
   status: string; // exact approved release/evidence status
+  softwareVersion?: string; // current product/source version, separate from download releases
   license: string; // reader-facing licensing statement
   licenseId?: ApprovedLicenseId;
+  licenseUrl?: string; // canonical license text when no SPDX URL is available
   /** Explicit source-access class. Categories are authored here, not derived
       from the license: no public product ships under an OSI license today. */
   access: "open-source" | "source-available" | "private-commercial";
@@ -300,6 +318,50 @@ ephemora-cell --help`,
     problem: "Choosing, preparing, and releasing computing resources takes time. Compute is being built around the job a team needs to run.",
     snippet: "",
     scrollCue: "Shape Compute with us ↓",
+  },
+  {
+    /* TRACE wird ausschließlich über die eigene Route /world/trace gerendert;
+       form ist für TRACE ein totes Erbfeld (letzter Consumer wäre die
+       [id]-OG-Grafik, die TRACE nie sieht). "vault" (lokaler Speicher) ist
+       die nächstliegende vorhandene Form — kein Wert wird davon abgeleitet. */
+    id: "trace",
+    name: TRACE_NAME,
+    form: "vault",
+    schemaType: "SoftwareApplication",
+    answer:
+      "A local-first vulnerability intelligence desktop app for macOS, Windows and Linux. Project data is stored locally; network access is limited to enabled sources and endpoints.",
+    audience: "For developers and teams that need to know which CVEs affect the software they ship.",
+    status: TRACE_PRODUCT_STATUS,
+    softwareVersion: TRACE_PRODUCT_VERSION,
+    license: TRACE_LICENSE_SUMMARY,
+    licenseUrl: TRACE_LICENSE_URL,
+    /* "source-available" ist die ehrlichste vorhandene Klasse: öffentliche
+       Releases und Quelle auf GitHub, aber die Lizenz ist nicht als
+       OSI-Open-Source verifiziert — "open-source" würde zu viel behaupten. */
+    access: "source-available",
+    primarySource: { label: `${TRACE_NAME} on GitHub`, href: TRACE_REPOSITORY_URL },
+    cta: { label: `View ${TRACE_RELEASE_TAG} on GitHub`, href: TRACE_RELEASE_URL },
+    proofBoundary:
+      "Verified means a fresh rescan confirms the fix, with evidence recorded before and after. It is not an independent security audit. Priority combines CVSS, EPSS, KEV and your asset context; it ranks findings for review and does not establish exploitability.",
+    applicationCategory: "DeveloperApplication",
+    featureList: [
+      "Every source. One feed.",
+      "Know what of yours is affected.",
+      "Fix first what matters first.",
+      "A fix isn't fixed until it's verified.",
+      "See the blast radius.",
+      "Evidence you can hand over.",
+      "Scriptable to the core.",
+    ],
+    tagline: "Local-first vulnerability intelligence with optional network endpoints.",
+    bullets: [
+      "Watches NVD, CISA KEV, EPSS, OSV and GitHub Advisories in one feed",
+      "Correlates findings with the components you actually ship",
+      TRACE_PRIVACY_SUMMARY,
+    ],
+    problem: "A feed of vulnerabilities only matters when you know what of yours is affected — and a fix is only fixed once a rescan confirms it.",
+    snippet: "",
+    scrollCue: "Follow the feed ↓",
   },
 ];
 

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { products } from "@/lib/products";
 import { siteDisplay } from "@/lib/site";
+import { ogFonts, ogFontFamily } from "@/lib/og-fonts";
 
 export const dynamic = "force-static";
 export const alt = "EPHEMØRA product card with the project name, summary and release status.";
@@ -11,15 +12,12 @@ export function generateStaticParams() {
   return products.map((product) => ({ id: product.id }));
 }
 
-const PAPER = "#E9E7E2";
-const CARBON = "#0A0C0F";
-const INK_SOFT = "#2A2E33";
-/* Haus-Signalrot (#c43c2d) — dasselbe Literal wie SIGNAL im Root-OG
-   (src/app/og/…:40). Beide Share-Bilder nebeneinander zeigen damit dasselbe
-   Rot. (Die frühere Definition --home-signal in home.module.css ist mit dem
-   toten Code entfernt; die Literale in den OG-Dateien sind kanonisch.) */
-const RED_INK = "#c43c2d";
-const RULE = "#5A6068";
+const PAPER = "#f1ead8";
+const CARBON = "#25211a";
+const INK_SOFT = "#5a5245";
+/* Warm ember for light OG paper, matching SIGNAL in the root OG image. */
+const RED_INK = "#e8543f";
+const RULE = "#cdc2a6";
 const accents = {
   vault: RED_INK,
   flag: "#2F6FED",
@@ -66,7 +64,7 @@ export default async function Image({
           background: PAPER,
           color: CARBON,
           padding: "58px 72px 48px",
-          fontFamily: "sans-serif",
+          fontFamily: ogFontFamily.display,
         }}
       >
         <div
@@ -80,10 +78,11 @@ export default async function Image({
           <div
             style={{
               display: "flex",
+              fontFamily: ogFontFamily.mono,
               fontSize: 24,
               letterSpacing: "0.2em",
               color: accent,
-              fontWeight: 700,
+              fontWeight: 500,
             }}
           >
             EPHEMØRA / {String(index + 1).padStart(2, "0")} OF {String(products.length).padStart(2, "0")}
@@ -154,6 +153,7 @@ export default async function Image({
             alignItems: "center",
             borderTop: `2px solid ${RULE}`,
             paddingTop: 24,
+            fontFamily: ogFontFamily.mono,
             fontSize: 21,
             letterSpacing: "0.1em",
             color: INK_SOFT,
@@ -164,6 +164,6 @@ export default async function Image({
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: ogFonts },
   );
 }

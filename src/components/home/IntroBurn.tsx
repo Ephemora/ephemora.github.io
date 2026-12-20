@@ -2,10 +2,14 @@
 
 /* Intro overlay "Der Brandakt": a sheet of claims the site will never make
    catches fire at a red boundary rule and burns away, revealing the homepage.
-   Plays once per browser session; skipped for reduced motion (OS setting or
-   the in-page motion toggle), ?intro=0, and when WebGL is unavailable. The
-   html.intro-live gate is set by an inline script in page.tsx before first
-   paint, so the overlay never flashes and never blocks a no-JS visit. */
+   The fire starts immediately after the fade-in (no hold — the claims stay
+   readable while they burn, at the far edge of the fire), and one positive
+   line survives it: "We keep the record." Plays once per browser session;
+   skipped for reduced motion (OS setting or the in-page motion toggle),
+   ?intro=0, and when WebGL is unavailable. The html.intro-live gate is set
+   by an inline script in layout.tsx before first paint, so the overlay never
+   flashes and never blocks a no-JS visit. The skip affordance is visible
+   from frame 0; after ~1 s any scroll intent (wheel, touch) counts as skip. */
 
 import { useEffect, useRef, useState } from "react";
 import { createIntroBurn, type BurnHandle } from "./burnSheet";
@@ -21,6 +25,10 @@ function markSeen() {
   }
 }
 
+/* Scroll intent counts as skip once the intro has had a second to land;
+   before that, settling the mouse or adjusting the grip must not kill it. */
+const INTENT_SKIP_MS = 1000;
+
 /* Stand down immediately: release scroll, record the session, unmount. */
 export default function IntroBurn() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -31,6 +39,7 @@ export default function IntroBurn() {
   useEffect(() => {
     const root = document.documentElement;
     const prevOverflow = document.body.style.overflow;
+    const bootedAt = performance.now();
     /* The gate script decides pre-paint whether the intro plays at all. */
     if (!root.classList.contains("intro-live")) {
       /* One microtask later: same visible result (the overlay renders
@@ -87,7 +96,7 @@ export default function IntroBurn() {
     const handFamily =
       (rootStyle.getPropertyValue("--font-caveat") || "").trim() || "Caveat, cursive";
     const bodyFamily =
-      (rootStyle.getPropertyValue("--font-inter") || "").trim() || "Inter, system-ui, sans-serif";
+      (rootStyle.getPropertyValue("--font-newsreader") || "").trim() || "Newsreader, Georgia, serif";
 
     const handle = createIntroBurn(canvas, {
       palette: {
@@ -114,10 +123,20 @@ export default function IntroBurn() {
       if (event.key === "Escape") handle.skip();
     };
     document.addEventListener("keydown", onKey);
+    /* Jeder Scroll-Intent ist eine Entscheidung: nach ~1 s beendet Rad-
+       oder Touch-Bewegung den Akt (UX-Review). Passiv gehalten — das
+       Overlay blockt das Scrollen ohnehin über den Body-Lock. */
+    const onIntent = () => {
+      if (performance.now() - bootedAt >= INTENT_SKIP_MS) handle.skip();
+    };
+    addEventListener("wheel", onIntent, { passive: true });
+    addEventListener("touchmove", onIntent, { passive: true });
     handle.start();
 
     return () => {
       document.removeEventListener("keydown", onKey);
+      removeEventListener("wheel", onIntent);
+      removeEventListener("touchmove", onIntent);
       window.clearTimeout(finishTimer);
       handleRef.current = null;
       handle.dispose();
@@ -145,9 +164,10 @@ export default function IntroBurn() {
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
       <p className={styles.srOnly}>
         Intro: a sheet of marketing claims Ephemora will never make catches fire at a red boundary
-        line and burns away, revealing the homepage.
+        line and burns away, revealing the homepage. One line survives the fire: &quot;We keep the
+        record.&quot;
       </p>
-      <button className={styles.skip} type="button" onClick={skip}>
+      <button className={styles.skip} type="button" onClick={skip} aria-label="Skip the intro">
         Skip intro
       </button>
     </div>

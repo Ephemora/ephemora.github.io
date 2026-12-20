@@ -27,28 +27,25 @@ type WorldTransitionContextValue = {
 };
 
 /* Exported for PortalLink (homepage/product pages). The provider itself is
-   mounted at template level (Teil II, step 11), so every route can portal. */
+   mounted at template level, so product routes can use the same portal. */
 export const WorldTransitionContext = createContext<WorldTransitionContextValue | null>(null);
 
 /* The provider remounts with the app template whenever the first route segment
    changes (/, /world/*, /playground). Carry the hand-off in module state so the
-   new instance can open the sheet it just covered. Portal transitions
-   additionally carry the ring origin (click point), the direction and — on the
-   way back to the map — the fold-anchor section id. */
+   new instance can open the portal it just covered, including its product and
+   click origin. */
 type PendingReveal = {
   from: string;
   world: string;
-  mode?: "portal";
-  dir?: "forward" | "back";
-  origin?: { x: number; y: number };
-  anchor?: string | null;
+  mode: "portal";
+  product: string;
+  origin: { x: number; y: number };
 };
 let pendingReveal: PendingReveal | null = null;
 
-/* One-shot fold anchor for the return portal (step 14): the arriving homepage
-   reads this and lands with the product's region crease in view. The provider
-   applies it before paint; TrustHomeScripts re-applies it once fonts settle
-   (section tops may shift when webfonts swap) and then clears it. */
+/* Anchor metrics shared with the homepage's scroll restoration. Ordinary Back
+   navigation now uses the route sheet; these values remain available to the
+   existing anchor journal without creating a second transition mode. */
 export const FOLD_ANCHOR_OFFSET = 0.58; /* anchorAt(): sectionTop − 0.58·innerHeight */
 /* Der Knick ruht knapp unter der Oberkante (~8 % der Viewport-Höhe). Damit ist
    die Bahn beim Ankommen praktisch ganz geöffnet (f ≈ 0.9, Region-Drucke über
@@ -119,6 +116,12 @@ function focusWorldTarget() {
 export function worldTransitionRecent(): boolean {
   const at = (window as unknown as Record<string, number | undefined>)[STAMP_KEY];
   return typeof at === "number" && Date.now() - at < 1600;
+}
+
+/* An ordinary navigation takes over the arbitration from a previous portal.
+   Without clearing this stamp, a quick Back click could skip its sheet reveal. */
+export function clearWorldTransitionRecent(): void {
+  delete (window as unknown as Record<string, number | undefined>)[STAMP_KEY];
 }
 
 /* Ankunfts-Choreografie (Lehre „ankommen statt Vorhang“): der Schalter
@@ -304,6 +307,21 @@ export function labelForPath(path: string): string {
   return slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 
+/* Product-world entries are the only navigations that use the ring portal.
+   Keep this as a pure href check: PortalLink also renders on the server, where
+   window.location is not available. BasePath prefixes and query/hash suffixes
+   are deliberately ignored. */
+export const PRODUCT_WORLD_IDS = ["skyline", "cell", "quburn", "enterprise", "compute", "trace"] as const;
+export type ProductWorldId = (typeof PRODUCT_WORLD_IDS)[number];
+
+export function productWorldIdFromHref(href: string): ProductWorldId | null {
+  const path = href.split(/[?#]/, 1)[0];
+  const match = path.match(/(?:^|\/)world\/(skyline|cell|quburn|enterprise|compute|trace)\/?$/);
+  return match && PRODUCT_WORLD_IDS.includes(match[1] as ProductWorldId)
+    ? (match[1] as ProductWorldId)
+    : null;
+}
+
 export function useWorldTransition() {
   const transition = useContext(WorldTransitionContext);
   if (!transition) throw new Error("useWorldTransition must be used inside WorldTransitionProvider");
@@ -315,7 +333,6 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [phase, setPhase] = useState<"idle" | "cover" | "reveal">("idle");
   const [world, setWorld] = useState("");
-  const [routeLeaving, setRouteLeaving] = useState(false);
   const origin = useRef<string | null>(null);
   const navigationRequested = useRef(false);
   const focusPending = useRef(false);
@@ -323,12 +340,7 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
   const closeTimeline = useRef<gsap.core.Timeline | null>(null);
   const revealTimeline = useRef<gsap.core.Timeline | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  /* Aktives Portal dieser Instanz (der Safety-Reveal muss denselben Modus
-     weiterspielen); null im Split-Fold-Modus. */
-  const portalCtx = useRef<{ origin: { x: number; y: number }; dir: "forward" | "back" } | null>(null);
-  /* Portal layers (Teil II): wash = leichte Entsättigung außerhalb des Rings,
-     ring = Kupfer-Kante, disc = Papierkreis mit Eck-Folds + Titelkarte,
-     flat = Reduced-Motion-Crossfade-Fläche. */
+  const portalCtx = useRef<{ origin: { x: number; y: number } } | null>(null);
   const washRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
@@ -346,74 +358,6 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
     revealTimeline.current = null;
   }, []);
 
-  const parts = useCallback(() => {
-    const root = overlayRef.current;
-    return {
-      left: root?.querySelector<HTMLElement>(".world-transition__panel--left") ?? null,
-      right: root?.querySelector<HTMLElement>(".world-transition__panel--right") ?? null,
-      seam: root?.querySelector<HTMLElement>(".world-transition__seam") ?? null,
-      label: root?.querySelector<HTMLElement>(".world-transition__label") ?? null,
-      rule: root?.querySelector<HTMLElement>(".world-transition__rule") ?? null,
-      seal: root?.querySelector<HTMLElement>(".world-transition__seal") ?? null,
-    };
-  }, []);
-
-  /* Paper folds shut first, then the ink hairline draws, then the destination
-     label and the single wax-red Ø stamp land. Kurzes Cover (Lehre 1:
-     „ankommen statt Vorhang“ — ~0,3 s statt 0,4 s; die Ankunft ist der
-     interessante Teil, nicht das Zudecken). */
-  const animateCover = useCallback((onComplete: () => void) => {
-    const { left, right, seam, label, rule, seal } = parts();
-    if (!left || !right) {
-      onComplete();
-      return null;
-    }
-    const tl = gsap.timeline({ onComplete });
-    tl.set(left, { xPercent: -112, skewX: -5 })
-      .set(right, { xPercent: 112, skewX: 5 })
-      .set(seam, { scaleY: 0, transformOrigin: "center center" })
-      .set(label, { opacity: 0, y: 10 })
-      .set(rule, { opacity: 0, scaleX: 0, transformOrigin: "left center" })
-      .set(seal, { opacity: 0, scale: 0.62, rotation: -22, transformOrigin: "center center" })
-      .to(left, { xPercent: 0, skewX: 0, duration: 0.24, ease: "power3.inOut" }, 0)
-      .to(right, { xPercent: 0, skewX: 0, duration: 0.24, ease: "power3.inOut" }, 0.015)
-      .to(seam, { scaleY: 1, duration: 0.16, ease: "power2.out" }, 0.06)
-      .to(label, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.08)
-      .to(rule, { opacity: 1, scaleX: 1, duration: 0.16, ease: "power2.out" }, 0.10)
-      .to(seal, { opacity: 1, scale: 1, rotation: -8, duration: 0.18, ease: "back.out(1.7)" }, 0.12);
-    return tl;
-  }, [parts]);
-
-  /* The new page is already behind a fully covering sheet when this runs —
-     reset the layers to "covered" so no uncovered frame can paint. */
-  const animateReveal = useCallback((onComplete: () => void) => {
-    const { left, right, seam, label, rule, seal } = parts();
-    if (!left || !right) {
-      onComplete();
-      return null;
-    }
-    const tl = gsap.timeline({ onComplete });
-    tl.set(left, { xPercent: 0, skewX: 0 })
-      .set(right, { xPercent: 0, skewX: 0 })
-      .set(seam, { scaleY: 1 })
-      .set(label, { opacity: 1, y: 0 })
-      .set(rule, { opacity: 1, scaleX: 1 })
-      .set(seal, { opacity: 1, scale: 1, rotation: -8 })
-      .to([label, seal, rule, seam].filter(Boolean), { opacity: 0, duration: 0.10, ease: "power1.out" }, 0)
-      .to(left, { xPercent: -112, skewX: 5, duration: 0.38, ease: "power3.inOut" }, 0.04)
-      .to(right, { xPercent: 112, skewX: -5, duration: 0.38, ease: "power3.inOut" }, 0.06);
-    return tl;
-  }, [parts]);
-
-  /* ---------- Portal (Teil II, P1): „Durch die Faltung" ----------
-     Ein Kupfer-Ring drückt sich vom Klickpunkt in das Blatt (clip-path
-     circle), zwei gegenüberliegende Ecken knicken ein (Pseudo-Layer,
-     transform-only), die Titelkarte des Records kündigt die nächste Seite
-     an. Der Rückweg läuft invertiert: der Ring zieht sich auf seinen
-     Ursprungspunkt zurück und gibt die Karte am Knick der Produktregion
-     frei. Nur clip-path/transform/opacity — kein Layout, keine Reads im
-     Tween (P3-12). */
-
   const setPortalClips = (x: number, y: number, r: number) => {
     ringRef.current?.style.setProperty("clip-path", `circle(${(r + 2.5).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`);
     discRef.current?.style.setProperty("clip-path", `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`);
@@ -424,28 +368,24 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
     if (foldBl) gsap.set(foldBl, hidden ? { opacity: 0, x: -34, y: 34 } : { opacity: 1, x: 0, y: 0 });
   };
 
-  /* Aktiviert die Portal-Ebene und hält die Split-Fold-Ruhezustände inline
-     abseits — nur der Timeline-Inhalt tauscht (P4), die Arbitrierung bleibt. */
-  const beginPortal = () => {
+  /* The portal owns the stage. Every non-product navigation is handled by the
+     route sheet in template; there is no second full-screen stage. */
+  const beginPortal = (product: string, nextPhase: "cover" | "reveal") => {
     const overlay = overlayRef.current;
-    if (overlay) overlay.dataset.portal = "on";
-    const { left, right, seam, label } = parts();
-    if (left) gsap.set(left, { xPercent: -112, skewX: -5 });
-    if (right) gsap.set(right, { xPercent: 112, skewX: 5 });
-    if (seam) gsap.set(seam, { scaleY: 0 });
-    if (label) gsap.set(label, { opacity: 0, y: 8 });
+    if (!overlay) return;
+    overlay.dataset.portal = "on";
+    overlay.dataset.product = product;
+    overlay.dataset.phase = nextPhase;
   };
 
   const endPortal = () => {
     const overlay = overlayRef.current;
     if (!overlay) return;
-    /* Reihenfolge ist entscheidend: setPhase("idle") rendert erst im nächsten
-       React-Frame. Solange würde der sichtbare Container (Kinder längst auf
-       Opacity 0) seinen Carbon-Grund zeigen — exakt ein gemalter Schwarzblitz
-       auf langsam gerasterten Viewports (mobil). Deshalb die Bühne synchron
-       verstecken, erst danach data-portal lösen. */
+    /* Hide synchronously before React commits idle; otherwise the dark stage
+       can paint for one frame after the portal layers have faded out. */
     overlay.dataset.phase = "idle";
     delete overlay.dataset.portal;
+    delete overlay.dataset.product;
   };
 
   const portalCoverForward = useCallback((origin: { x: number; y: number }, onComplete: () => void) => {
@@ -466,80 +406,30 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
     return tl;
   }, []);
 
-  const portalCoverBack = useCallback((origin: { x: number; y: number }, onComplete: () => void) => {
+  const portalReveal = useCallback((origin: { x: number; y: number }, onComplete: () => void) => {
     const R = coverRadius(origin.x, origin.y);
-    /* 1.12·R statt 1.45·R: die Kante bleibt voll deckend, aber die Kontraktion
-       wird an den Ecken lesbar, statt 0.3 s lang Unsichtbarkeit zu tweenen. */
-    const proxy = { r: R * 1.12 };
-    setPortalClips(origin.x, origin.y, proxy.r);
+    const proxy = { r: R };
+    setPortalClips(origin.x, origin.y, R);
     gsap.set(washRef.current, { opacity: 1 });
-    gsap.set(ringRef.current, { opacity: 1 });
-    gsap.set(discRef.current, { opacity: 1 });
-    gsap.set(slipRef.current, { opacity: 0, y: 12 });
-    pinFoldStates(foldTrRef.current, foldBlRef.current, true);
+    gsap.set(slipRef.current, { opacity: 1, y: 0 });
+    pinFoldStates(foldTrRef.current, foldBlRef.current, false);
     const tl = gsap.timeline({ onComplete });
-    tl.to(proxy, { r: R, duration: 0.30, ease: "power2.inOut", onUpdate: () => setPortalClips(origin.x, origin.y, proxy.r) }, 0)
-      .to(foldTrRef.current, { opacity: 1, x: 0, y: 0, duration: 0.18, ease: "power2.out" }, 0.08)
-      .to(foldBlRef.current, { opacity: 1, x: 0, y: 0, duration: 0.18, ease: "power2.out" }, 0.11)
-      .to(slipRef.current, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.12);
+    tl.to(slipRef.current, { opacity: 0, duration: 0.10, ease: "power1.out" }, 0)
+      .to(foldTrRef.current, { opacity: 0, x: 34, y: -34, duration: 0.14, ease: "power2.in" }, 0)
+      .to(foldBlRef.current, { opacity: 0, x: -34, y: 34, duration: 0.14, ease: "power2.in" }, 0.02)
+      .to(proxy, { r: R * 1.45 + 80, duration: 0.40, ease: "power2.out", onUpdate: () => setPortalClips(origin.x, origin.y, proxy.r) }, 0)
+      .to(ringRef.current, { opacity: 0, duration: 0.12, ease: "power1.in" }, 0.02)
+      .to(washRef.current, { opacity: 0, duration: 0.20, ease: "power1.in" }, 0.10)
+      .to(discRef.current, { opacity: 0, duration: 0.24, ease: "power1.out" }, 0.14);
     return tl;
   }, []);
 
-  const portalReveal = useCallback((origin: { x: number; y: number }, dir: "forward" | "back", onComplete: () => void) => {
-    const R = coverRadius(origin.x, origin.y);
+  /* Reduced Motion keeps only a short opacity crossfade: no ring, fold or
+     title-card motion. */
+  const portalCrossfade = useCallback((onComplete: () => void) => {
     const tl = gsap.timeline({ onComplete });
-    if (dir === "forward") {
-      /* Der Ring wächst über das Blickfeld hinaus, das Papier löst sich in
-         der angekommenen Seite auf (P1 Reveal). Der Kupfer-Ring verlischt
-         DABEI unter der noch deckenden Papierfläche — sonst bleibt seine
-         voll deckende Fläche als Kupfer-Wand stehen und die Seite poppt
-         erst beim Unmount der Portal-Ebene hart herein. */
-      const proxy = { r: R };
-      setPortalClips(origin.x, origin.y, R);
-      gsap.set(washRef.current, { opacity: 1 });
-      gsap.set(slipRef.current, { opacity: 1, y: 0 });
-      pinFoldStates(foldTrRef.current, foldBlRef.current, false);
-      tl.to(slipRef.current, { opacity: 0, duration: 0.10, ease: "power1.out" }, 0)
-        .to(foldTrRef.current, { opacity: 0, x: 34, y: -34, duration: 0.14, ease: "power2.in" }, 0)
-        .to(foldBlRef.current, { opacity: 0, x: -34, y: 34, duration: 0.14, ease: "power2.in" }, 0.02)
-        .to(proxy, { r: R * 1.45 + 80, duration: 0.40, ease: "power2.out", onUpdate: () => setPortalClips(origin.x, origin.y, proxy.r) }, 0)
-        .to(ringRef.current, { opacity: 0, duration: 0.12, ease: "power1.in" }, 0.02)
-        .to(washRef.current, { opacity: 0, duration: 0.20, ease: "power1.in" }, 0.10)
-        .to(discRef.current, { opacity: 0, duration: 0.24, ease: "power1.out" }, 0.14);
-    } else {
-      /* Invertiert: der Ring zieht sich auf den Ursprungspunkt zurück. Vor
-         dem Öffnen landet das Dokument exakt am Knick der Produktregion —
-         Zustand = reine Scroll-Funktion, daher deterministisch (P3-14). */
-      const anchorId = (window as unknown as { __ephemoraFoldAnchor?: { id: string; at: number } }).__ephemoraFoldAnchor?.id;
-      if (anchorId) {
-        const y = foldAnchorScrollY(anchorId);
-        if (y !== null) window.scrollTo({ top: y, behavior: "auto" });
-      }
-      const proxy = { r: R };
-      setPortalClips(origin.x, origin.y, R);
-      gsap.set(washRef.current, { opacity: 1 });
-      gsap.set(slipRef.current, { opacity: 1, y: 0 });
-      pinFoldStates(foldTrRef.current, foldBlRef.current, false);
-      tl.to(slipRef.current, { opacity: 0, duration: 0.08, ease: "power1.out" }, 0)
-        .to(foldTrRef.current, { opacity: 0, x: 34, y: -34, duration: 0.12, ease: "power2.in" }, 0)
-        .to(foldBlRef.current, { opacity: 0, x: -34, y: 34, duration: 0.12, ease: "power2.in" }, 0.02)
-        .to(proxy, { r: 0, duration: 0.42, ease: "power2.inOut", onUpdate: () => setPortalClips(origin.x, origin.y, proxy.r) }, 0.02)
-        .to(washRef.current, { opacity: 0, duration: 0.18, ease: "power1.out" }, 0.24);
-    }
-    return tl;
-  }, []);
-
-  /* Reduced Motion (P1): 150 ms Crossfade auf der Papierfläche — ohne Ring,
-     Fold oder Titelkarte; danach steht die Seite (D10). */
-  const portalCrossfade = useCallback((phase: "cover" | "reveal", onComplete: () => void) => {
-    const tl = gsap.timeline({ onComplete });
-    if (phase === "cover") {
-      gsap.set(flatRef.current, { opacity: 0 });
-      tl.to(flatRef.current, { opacity: 1, duration: 0.15, ease: "linear" });
-    } else {
-      gsap.set(flatRef.current, { opacity: 1 });
-      tl.to(flatRef.current, { opacity: 0, duration: 0.15, ease: "linear" });
-    }
+    gsap.set(flatRef.current, { opacity: 0 });
+    tl.to(flatRef.current, { opacity: 1, duration: 0.15, ease: "linear" });
     return tl;
   }, []);
 
@@ -558,63 +448,48 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
     pendingReveal = null;
     clearTimers();
     focusPending.current = true;
-    setPhase("reveal");
     const portal = portalCtx.current;
-    revealTimeline.current = portal
-      ? portalReveal(portal.origin, portal.dir, finalize)
-      : animateReveal(finalize);
-  }, [animateReveal, clearTimers, finalize, portalReveal]);
+    if (!portal) {
+      finalize();
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce") {
+      finalize();
+      return;
+    }
+    setPhase("reveal");
+    if (overlayRef.current) overlayRef.current.dataset.phase = "reveal";
+    revealTimeline.current = portalReveal(portal.origin, finalize);
+  }, [clearTimers, finalize, portalReveal]);
 
-  /* Only clear safety timeouts on unmount. Killing timelines here would also
-     fire during StrictMode's simulated remount in dev and strand a reveal. */
   useEffect(() => () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   }, []);
 
-  /* Remount case (first route segment changed, e.g. home → product or the
-     return portal): the incoming provider starts idle but owns the sheet that
-     is still covering the viewport. Open it here — with the same mode that
-     covered it. */
+  /* A root-template remount carries the covered portal across the route
+     boundary. Open it before paint with the same product and origin. */
   useLayoutEffect(() => {
     const pending = pendingReveal;
     if (!pending || pending.from === pathname || phase !== "idle") return;
     pendingReveal = null;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      /* Reduced back-portal: still land at the region fold, instantly. */
-      if (pending.mode === "portal" && pending.dir === "back" && pending.anchor) {
-        const y = foldAnchorScrollY(pending.anchor);
-        if (y !== null) window.scrollTo({ top: y, behavior: "auto" });
-      }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce") {
       requestAnimationFrame(focusWorldTarget);
       window.dispatchEvent(new CustomEvent("ephemora:world-transition", { detail: { active: false } }));
       return;
     }
-    if (pending.mode === "portal" && pending.origin) {
-      // One-shot cross-remount handoff: runs before paint, so the portal
-      // opens fully covering and cannot flash the arrived page.
-      portalCtx.current = { origin: pending.origin, dir: pending.dir ?? "forward" };
-      beginPortal();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setWorld(pending.world);
-      markArrivalChoreo();
-      setPhase("reveal");
-      revealTimeline.current = portalReveal(pending.origin, pending.dir ?? "forward", () => {
-        focusPending.current = true;
-        finalize();
-      });
-      return;
-    }
+    portalCtx.current = { origin: pending.origin };
+    beginPortal(pending.product, "reveal");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWorld(pending.world);
     markArrivalChoreo();
     setPhase("reveal");
-    revealTimeline.current = animateReveal(() => {
+    revealTimeline.current = portalReveal(pending.origin, () => {
       focusPending.current = true;
       finalize();
     });
-  }, [pathname, phase, animateReveal, finalize, portalReveal]);
+  }, [pathname, phase, finalize, portalReveal]);
 
-  /* Layout effect: run before paint so the destination never flashes bare. */
   useLayoutEffect(() => {
     if (phase === "cover" && origin.current !== null && pathname !== origin.current) {
       markArrivalChoreo();
@@ -647,196 +522,57 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
 
   const goToWorld = useCallback((href: string, nextWorld: string, opts?: { portal?: boolean; origin?: { x: number; y: number } }) => {
     if (phase !== "idle" || navigationRequested.current) return;
-    clearTimers();
+    const product = productWorldIdFromHref(href);
+    const portalOrigin = opts?.origin;
 
-    /* ---------- Portal mode (Teil II, P1) ---------- */
-    const portalOrigin = opts?.origin ?? null;
-    if (opts?.portal && portalOrigin) {
-      const back = !href.startsWith("/world/");
-      navigationRequested.current = true;
-      stampWorldNavigation();
-      recordNavPush(href);
-      beginScrollCalmWindow();
-      let anchorId: string | null = null;
-      if (back) {
-        try {
-          anchorId = new URL(href, window.location.href).hash.replace(/^#/, "") || null;
-        } catch {
-          anchorId = null;
-        }
-        if (anchorId) {
-          (window as unknown as { __ephemoraFoldAnchor?: { id: string; at: number } }).__ephemoraFoldAnchor = { id: anchorId, at: Date.now() };
-        }
-      }
-      /* Rückportale mit Anker landen an der Falz-Verankerung; ohne Anker und
-         alle Vorwärtsportale beginnen oben. */
-      pushScrollPending = back ? anchorId === null : true;
-      pendingReveal = {
-        from: pathname,
-        world: nextWorld,
-        mode: "portal",
-        dir: back ? "back" : "forward",
-        origin: portalOrigin,
-        anchor: anchorId,
-      };
-      portalCtx.current = { origin: portalOrigin, dir: back ? "back" : "forward" };
-      focusPending.current = true;
-      window.dispatchEvent(new CustomEvent("ephemora:world-transition", { detail: { active: true } }));
-      beginPortal();
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) {
-        flushSync(() => {
-          setWorld(nextWorld);
-          setPhase("cover");
-        });
-        closeTimeline.current = portalCrossfade("cover", () => {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => router.push(href, back ? { scroll: false } : { scroll: true }));
-          });
-        });
-      } else if (back) {
-        flushSync(() => {
-          setWorld(nextWorld);
-          setPhase("cover");
-        });
-        closeTimeline.current = portalCoverBack(portalOrigin, () => {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => router.push(href, { scroll: false }));
-          });
-        });
-      } else {
-        flushSync(() => {
-          setWorld(nextWorld);
-          setPhase("cover");
-        });
-        closeTimeline.current = portalCoverForward(portalOrigin, () => {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => router.push(href));
-          });
-        });
-      }
-      /* Safety net: if the route never resolves, open the sheet again rather
-         than trapping the visitor behind an inert, covered page. */
-      timers.current.push(setTimeout(() => {
-        if (overlayRef.current?.dataset.phase !== "cover") return;
-        reveal();
-      }, 2200));
-      return;
-    }
-
-    const routeSheet = !href.startsWith("/world/")
-      ? document.querySelector<HTMLElement>("[data-route-sheet]")
-      : null;
-    if (!routeSheet) {
-      document.querySelectorAll<HTMLElement>("[data-route-sheet]").forEach((sheet) => {
-        sheet.style.display = "none";
-      });
-    }
-    navigationRequested.current = true;
-    recordNavPush(href);
-    focusPending.current = true;
-    /* Ankerlose Wechsel beginnen oben; ein Ziel mit Hash scrollt zu seinem
-       Ankerelement. */
-    pushScrollPending = !href.includes("#");
-    if (href.startsWith("/world/")) {
-      pendingReveal = { from: pathname, world: nextWorld };
-    } else {
-      focusPending.current = false;
-    }
-    if (routeSheet) {
-      window.dispatchEvent(new CustomEvent("ephemora:route-sheet-cover", {
-        detail: { direction: "back", label: nextWorld },
-      }));
-    }
-    window.dispatchEvent(new CustomEvent("ephemora:world-transition", { detail: { active: true } }));
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    /* Ordinary internal links belong to the route sheet in template.tsx.
+       This fallback is only for a direct programmatic caller. */
+    if (!opts?.portal || !portalOrigin || !product) {
       beginScrollCalmWindow();
       router.push(href);
       return;
     }
 
-    if (routeSheet) {
-      const label = routeSheet.querySelector<HTMLElement>(".world-transition__route-label");
-      const rule = routeSheet.querySelector<HTMLElement>(".world-transition__route-rule");
-      const kicker = routeSheet.querySelector<HTMLElement>(".world-transition__route-kicker");
-      const seal = routeSheet.querySelector<HTMLElement>(".world-transition__route-seal");
-      if (label) label.textContent = nextWorld;
-      routeSheet.style.display = "block";
-      routeSheet.style.pointerEvents = "auto";
-      flushSync(() => {
-        setWorld(nextWorld);
-        setPhase("cover");
-        setRouteLeaving(true);
-      });
-      gsap.set(routeSheet, {
-        scaleY: 1,
-        yPercent: 101,
-        rotationX: 0,
-        opacity: 1,
-        transformOrigin: "bottom center",
-      });
-      gsap.set(label, { opacity: 0, y: 8 });
-      gsap.set(rule, { opacity: 0, scaleX: 0, transformOrigin: "left center" });
-      if (kicker) gsap.set(kicker, { opacity: 0, y: 6 });
-      if (seal) gsap.set(seal, { opacity: 0, scale: 0.62, rotation: -22, transformOrigin: "center center" });
-      closeTimeline.current = gsap.timeline({
-        onComplete: () => requestAnimationFrame(() => requestAnimationFrame(() => router.push(href))),
-      });
-      closeTimeline.current
-        .to(routeSheet, { yPercent: 0, duration: 0.24, ease: "power3.inOut" }, 0)
-        .to(kicker ?? [], { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.06)
-        .to(label, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.08)
-        .to(rule, { opacity: 1, scaleX: 1, duration: 0.16, ease: "power2.out" }, 0.10)
-        .to(seal ?? [], { opacity: 1, scale: 1, rotation: -8, duration: 0.18, ease: "back.out(1.7)" }, 0.12);
-      timers.current.push(setTimeout(() => {
-        if (!routeSheet.isConnected) return;
-        closeTimeline.current?.kill();
-        closeTimeline.current = gsap.timeline({
-          onComplete: () => {
-            routeSheet.style.display = "none";
-            routeSheet.style.pointerEvents = "none";
-            setRouteLeaving(false);
-            setPhase("idle");
-            navigationRequested.current = false;
-            window.dispatchEvent(new CustomEvent("ephemora:world-transition", { detail: { active: false } }));
-          },
-        }).to(routeSheet, { yPercent: 102, opacity: 0, duration: 0.44, ease: "power3.inOut" });
-      }, 2200));
-      return;
-    }
-
-    /* Product-family changes keep the split-fold treatment. Leaving the
-       product world uses the same single paper sheet as the home entry path. */
-    if (href.startsWith("/world/")) stampWorldNavigation();
+    clearTimers();
+    navigationRequested.current = true;
+    stampWorldNavigation();
+    recordNavPush(href);
     beginScrollCalmWindow();
+    pushScrollPending = true;
     origin.current = pathname;
+    pendingReveal = { from: pathname, world: nextWorld, mode: "portal", product, origin: portalOrigin };
+    portalCtx.current = { origin: portalOrigin };
+    focusPending.current = true;
+    window.dispatchEvent(new CustomEvent("ephemora:world-transition", { detail: { active: true } }));
+    beginPortal(product, "cover");
+
+    const reduced =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.motion === "reduce";
     flushSync(() => {
       setWorld(nextWorld);
       setPhase("cover");
     });
-    closeTimeline.current = animateCover(() => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => router.push(href));
-      });
-    });
-    /* Safety net: if the route never resolves, open the sheet again rather
-       than trapping the visitor behind an inert, covered page. */
+    closeTimeline.current = reduced
+      ? portalCrossfade(() => {
+          requestAnimationFrame(() => requestAnimationFrame(() => router.push(href)));
+        })
+      : portalCoverForward(portalOrigin, () => {
+          requestAnimationFrame(() => requestAnimationFrame(() => router.push(href)));
+        });
+
+    /* Never trap the visitor behind an inert overlay if routing fails. */
     timers.current.push(setTimeout(() => {
-      if (overlayRef.current?.dataset.phase !== "cover") return;
-      reveal();
+      if (overlayRef.current?.dataset.phase === "cover") reveal();
     }, 2200));
-  }, [animateCover, clearTimers, pathname, phase, portalCoverBack, portalCoverForward, portalCrossfade, reveal, router]);
+  }, [clearTimers, pathname, phase, portalCoverForward, portalCrossfade, reveal, router]);
 
   return (
     <WorldTransitionContext.Provider value={{ goToWorld }}>
       <div className="contents" data-world-phase={phase} inert={phase !== "idle"}>
         {children}
       </div>
-      <div ref={overlayRef} className="world-transition" data-phase={routeLeaving ? "idle" : phase} aria-hidden="true">
-        {/* Portal layers (Teil II): nur sichtbar, solange data-portal="on"
-            steht — der Split-Fold behält seine Ruhe zustände für Produkt-
-            familien-Übergänge (P4: nur Timeline-Inhalt getauscht). */}
+      <div ref={overlayRef} className="world-transition" data-phase={phase} aria-hidden="true">
         <div className="world-transition__portal">
           <div ref={washRef} className="world-transition__wash" />
           <div ref={ringRef} className="world-transition__ring" />
@@ -850,19 +586,6 @@ export function WorldTransitionProvider({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div ref={flatRef} className="world-transition__flat" />
-        </div>
-        <div className="world-transition__panel world-transition__panel--left">
-          <span className="world-transition__fold" />
-        </div>
-        <div className="world-transition__panel world-transition__panel--right">
-          <span className="world-transition__fold" />
-        </div>
-        <div className="world-transition__seam" />
-        <div className="world-transition__label">
-          <span>EPHEMØRA</span>
-          <strong>{world}</strong>
-          <span className="world-transition__rule" />
-          <span className="world-transition__seal" aria-hidden="true">Ø</span>
         </div>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
@@ -880,22 +603,35 @@ type WorldLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onClick"> & {
 
 export function WorldLink({ href, world, onClick, ...props }: WorldLinkProps) {
   const transition = useContext(WorldTransitionContext);
+  const product = productWorldIdFromHref(href);
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
     if (
       !transition ||
+      !product ||
       event.defaultPrevented ||
       event.button !== 0 ||
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
-      props.target === "_blank" ||
+      (props.target && props.target !== "_self") ||
+      props.download ||
       props["aria-current"] === "page"
     ) return;
+
+    /* Non-product links intentionally fall through to the document-level
+       route-sheet handler. Only product entries claim the click here. */
     event.preventDefault();
-    transition.goToWorld(href, world);
+    let origin: { x: number; y: number };
+    if (event.detail === 0 || (event.clientX === 0 && event.clientY === 0)) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    } else {
+      origin = { x: event.clientX, y: event.clientY };
+    }
+    transition.goToWorld(href, world, { portal: true, origin });
   };
 
-  return <Link {...props} href={href} onClick={handleClick} />;
+  return <Link {...props} href={href} onClick={handleClick} data-portal-link={product ? "" : undefined} prefetch={false} />;
 }

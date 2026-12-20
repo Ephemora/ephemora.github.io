@@ -61,12 +61,12 @@ export default function PlaygroundPage() {
         }}
       />
       <div className={styles.bar}>
-        <Link href="/" className={styles.brand} aria-label="EPHEMØRA home">
+        <Link prefetch={false} href="/" className={styles.brand} aria-label="EPHEMØRA home">
           EPHEM<span>Ø</span>RA
         </Link>
         <span className={styles.label}>Playground</span>
         <span className={styles.grow} />
-        <Link href="/" className={styles.exit}>
+        <Link prefetch={false} href="/" className={styles.exit}>
           <span aria-hidden="true">←</span> Website
         </Link>
       </div>
@@ -95,7 +95,7 @@ export default function PlaygroundPage() {
           <ul>
             {products.map((product) => (
               <li key={product.id}>
-                <Link href={productUrl(product.id)}>{product.name}</Link> · {product.status}
+                <Link prefetch={false} href={productUrl(product.id)}>{product.name}</Link> · {product.status}
               </li>
             ))}
           </ul>

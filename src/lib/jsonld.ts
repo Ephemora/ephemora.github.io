@@ -116,7 +116,12 @@ export function productJsonLd(product: ProductTruth) {
           provider: organization,
         }
       : { publisher: organization }),
-    ...(product.licenseId ? { license: SPDX_URL[product.licenseId] } : {}),
+    ...(product.licenseId
+      ? { license: SPDX_URL[product.licenseId] }
+      : product.licenseUrl
+        ? { license: product.licenseUrl }
+        : {}),
+    ...(product.softwareVersion ? { softwareVersion: product.softwareVersion } : {}),
     ...(product.softwareRequirements ? { softwareRequirements: product.softwareRequirements } : {}),
     ...(product.featureList ? { featureList: product.featureList } : {}),
     ...(product.downloadUrl ? { downloadUrl: product.downloadUrl } : {}),

@@ -1,12 +1,11 @@
-/* Skyline's developer route: five numbered plates in a row, an inked arrow
-   crossing each gap, then Forge set apart on a dashed pen. The section draws
-   with the page's own inks — the palette variables are scoped on .page, so
-   Caveat/Newsreader/Plex Mono and the dark paper scheme follow automatically
-   (the shared values mirror product-pages.module.css, which this component
-   deliberately does not touch). */
+/* Skyline's developer route: a compact five-step timeline beside a real
+   sample-city preview. The preview gives the route a visual destination and
+   keeps the narrow, stacked layout from leaving half the sheet empty. All
+   copy stays within the product truth; the preview is labelled illustrative.
+   Static by design — no animation or pretend interactivity. */
 
 .workflow {
-  width: min(100% - 48px, 1360px);
+  width: min(calc(100% - 48px), 1360px);
   margin-inline: auto;
   padding: clamp(64px, 10vw, 126px) 0;
   border-top: 1px solid var(--rule);
@@ -25,7 +24,21 @@
     linear-gradient(var(--rule), var(--rule)) left center / 100% 1px no-repeat;
 }
 
-.intro { max-width: 760px; margin-bottom: clamp(30px, 5vw, 58px); }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(40px, 6vw, 84px);
+  align-items: start;
+}
+
+.route {
+  min-width: 0;
+}
+
+.intro {
+  max-width: 620px;
+  margin-bottom: clamp(28px, 4vw, 42px);
+}
 
 .index {
   margin: 0 0 11px;
@@ -39,68 +52,166 @@
   margin: 0;
   color: var(--carbon);
   font: 600 clamp(42px, 5.2vw, 68px)/.96 var(--font-caveat), cursive;
-  letter-spacing: -.01em;
+  letter-spacing: 0;
   text-shadow: .3px .35px rgb(74 69 59 / .2), -.2px -.2px rgb(74 69 59 / .1);
 }
 
 .intro > p:last-child {
-  max-width: 62ch;
+  max-width: 54ch;
   margin: 16px 0 0;
   color: var(--muted);
   font: 400 clamp(18px, 1.4vw, 21px)/1.62 var(--font-newsreader), Georgia, serif;
 }
 
-/* The route: five plates in one row; each arrow lives on its step and sits
-   in the column gap to the left (the first step starts the route, so it
-   carries none). */
+/* Five numbered rows form one continuous route. The hairline connects the
+   steps without turning them into five separate cards. */
 .steps {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 34px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.step { position: relative; min-width: 0; }
+.step {
+  position: relative;
+  min-width: 0;
+}
 
-.stepArrow {
+.step::before {
+  content: "";
   position: absolute;
-  top: 50%;
-  left: 0;
-  transform: translate(-50%, -50%);
-  color: var(--accent);
-  font: 400 20px/1 var(--font-mono), monospace;
-  pointer-events: none;
+  top: 28px;
+  bottom: 0;
+  left: 13px;
+  width: 1px;
+  background: var(--page-pen);
+  opacity: .55;
+}
+
+.step:last-child::before {
+  display: none;
 }
 
 .stepCard {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 18px 16px 20px;
+  position: relative;
+  padding: 0 0 22px 42px;
+}
+
+.step:last-child .stepCard {
+  padding-bottom: 0;
+}
+
+.stepNumber {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  color: var(--accent-ink);
+  font: 500 13px/28px var(--font-mono), monospace;
+  letter-spacing: .06em;
+  text-align: center;
+}
+
+.stepTitle {
+  margin: 0 0 6px;
+  color: var(--carbon);
+  font: 600 20px/1.25 var(--font-newsreader), Georgia, serif;
+  letter-spacing: 0;
+}
+
+.stepCopy {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+  font: 400 15px/1.5 var(--font-newsreader), Georgia, serif;
+}
+
+/* The related preview is a real product image, not a decorative placeholder.
+   Its caption and detail rows explain how to read the route without claiming
+   a specific finding or code output. */
+.preview {
+  min-width: 0;
+  padding: 16px;
   border: 1px solid var(--page-pen);
   background-color: var(--paper-alpha);
   box-shadow: 1.5px 1px 0 rgb(74 69 59 / .2), -.6px -.4px 0 rgb(74 69 59 / .11);
 }
 
-.stepNumber {
-  color: var(--accent-ink);
-  font: 500 13px/1 var(--font-mono), monospace;
-  letter-spacing: .06em;
+.previewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
 }
 
-.stepTitle {
-  margin: 14px 0 8px;
+.previewTag {
+  color: var(--accent-ink);
+  font: 500 11px/1.35 var(--font-mono), monospace;
+  letter-spacing: .07em;
+}
+
+.previewState {
+  color: var(--muted);
+  font: 400 italic 13px/1.4 var(--font-newsreader), Georgia, serif;
+}
+
+.previewImage {
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+
+.previewImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.previewBody {
+  padding-top: 16px;
+}
+
+.previewTitle {
+  margin: 0;
   color: var(--carbon);
-  font: 600 clamp(24px, 2vw, 30px)/1.02 var(--font-caveat), cursive;
+  font: 600 24px/1.15 var(--font-newsreader), Georgia, serif;
   letter-spacing: 0;
 }
 
-.stepCopy {
-  margin: 0;
+.previewCopy {
+  margin: 8px 0 0;
   color: var(--muted);
-  font: 400 15.5px/1.55 var(--font-newsreader), Georgia, serif;
+  font: 400 15px/1.55 var(--font-newsreader), Georgia, serif;
+}
+
+.previewDetails {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.previewDetails > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+
+.previewDetails dt {
+  color: var(--accent-ink);
+  font: 500 11px/1.4 var(--font-mono), monospace;
+  letter-spacing: .07em;
+}
+
+.previewDetails dd {
+  margin: 0;
+  color: var(--carbon);
+  font: 400 14px/1.45 var(--font-newsreader), Georgia, serif;
 }
 
 /* Forge sits off the route: dashed pen instead of a plate frame, no card
@@ -137,24 +248,69 @@
   font: 400 17px/1.58 var(--font-newsreader), Georgia, serif;
 }
 
-/* Below five-across width the route turns and runs downward: the arrow
-   rotates into the row gap above each step. */
 @media (max-width: 1100px) {
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 38px;
-    max-width: 620px;
+  .layout {
+    gap: 40px;
   }
 
-  .stepArrow {
-    top: 0;
-    left: 30px;
-    transform: translate(-50%, -50%) rotate(90deg);
+  .intro h2 {
+    font-size: clamp(42px, 5.8vw, 62px);
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .intro,
+  .steps,
+  .preview {
+    width: min(100%, 680px);
   }
 }
 
 @media (max-width: 640px) {
-  .workflow { width: min(100% - 32px, 1360px); padding: 60px 0; }
-  .forge { margin-top: 30px; padding: 15px 14px 17px; }
-  .forgeCopy { font-size: 16px; }
+  .workflow {
+    width: min(calc(100% - 32px), 1360px);
+    padding: 60px 0;
+  }
+
+  .layout {
+    gap: 32px;
+  }
+
+  .intro h2 {
+    font-size: clamp(42px, 12vw, 58px);
+  }
+
+  .stepCard {
+    padding-left: 36px;
+  }
+
+  .step::before {
+    left: 12px;
+  }
+
+  .stepNumber {
+    width: 26px;
+  }
+
+  .preview {
+    padding: 12px;
+  }
+
+  .previewDetails > div {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .forge {
+    margin-top: 30px;
+    padding: 15px 14px 17px;
+  }
+
+  .forgeCopy {
+    font-size: 16px;
+  }
 }

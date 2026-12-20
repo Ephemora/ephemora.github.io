@@ -16,13 +16,13 @@ export function RecordPage({ active, label, title, lead, reviewed, children }: R
     <div className={styles.page}>
       <a className={styles.skipLink} href="#record-main">Skip to content</a>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="EPHEMØRA home">
+        <Link prefetch={false} href="/" className={styles.brand} aria-label="EPHEMØRA home">
           EPHEM<span>Ø</span>RA
         </Link>
         <nav className={styles.headerNav} aria-label="Record navigation">
-          <Link href="/">Home</Link>
-          <Link href="/licenses" aria-current={active === "licenses" ? "page" : undefined}>Licenses</Link>
-          <Link href="/privacy" aria-current={active === "privacy" ? "page" : undefined}>Privacy</Link>
+          <Link prefetch={false} href="/">Home</Link>
+          <Link prefetch={false} href="/licenses" aria-current={active === "licenses" ? "page" : undefined}>Licenses</Link>
+          <Link prefetch={false} href="/privacy" aria-current={active === "privacy" ? "page" : undefined}>Privacy</Link>
         </nav>
       </header>
 
@@ -41,10 +41,13 @@ export function RecordPage({ active, label, title, lead, reviewed, children }: R
       </main>
 
       <footer className={styles.footer}>
-        <p>EPHEMØRA · Company in formation</p>
+        <div className={styles.footerBrand}>
+          <span className={styles.footerWordmark}>EPHEMØRA</span>
+          <p>Company in formation</p>
+        </div>
         <nav aria-label="Legal and contact">
-          <Link href="/licenses">License record</Link>
-          <Link href="/privacy">Privacy</Link>
+          <Link prefetch={false} href="/licenses">License record</Link>
+          <Link prefetch={false} href="/privacy">Privacy</Link>
           <a href="mailto:ephem0ra@proton.me">ephem0ra@proton.me</a>
         </nav>
       </footer>

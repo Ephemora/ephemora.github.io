@@ -1,0 +1,81 @@
+.track {
+  width: 100%;
+}
+
+.stage {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px clamp(20px, 4vw, 64px);
+}
+
+.figure {
+  width: 100%;
+  margin: 0 auto;
+  color: var(--hp-pen, #cfc6ae);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 68svh;
+  overflow: visible;
+}
+
+.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.caption {
+  margin: 10px 0 0;
+  color: var(--hp-mut, #b5ab92);
+  font: italic 400 16px/1.4 var(--font-newsreader), Newsreader, serif;
+  text-align: center;
+}
+
+/* Without JavaScript or with reduced motion the chapter stays in normal
+   flow. JavaScript opts into the tall track and its sticky stage. */
+.track[data-diorama="pinned"] {
+  height: 220vh;
+  height: 220svh;
+}
+
+.track[data-diorama="pinned"] .stage {
+  position: sticky;
+  top: var(--diorama-header-h, 73px);
+  height: calc(100vh - var(--diorama-header-h, 73px));
+  height: calc(100svh - var(--diorama-header-h, 73px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  background: var(--hp-paper, #1a1915);
+}
+
+@media (min-width: 641px) and (max-height: 600px) {
+  .stage {
+    padding-block: 12px;
+  }
+
+  .svg {
+    height: min(60svh, 400px);
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    padding: 12px 20px;
+  }
+
+  .svg {
+    height: auto;
+    max-height: 68svh;
+  }
+
+  .caption {
+    font-size: 15px;
+  }
+}

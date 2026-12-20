@@ -8,7 +8,7 @@
   inset: 0;
   overflow: hidden;
   background: #04060a;
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-newsreader), Georgia, serif;
   color: #e8edf2;
   user-select: none;
 }
@@ -51,22 +51,22 @@
 
 .kicker {
   margin: 0 0 4px;
-  font: 500 10px/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.22em;
+  font: 500 11px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #7dd3fc;
 }
 
 .title {
   margin: 0;
-  font: 600 clamp(20px, 2.6vw, 30px)/1.08 var(--font-inter-tight), var(--font-inter), sans-serif;
-  letter-spacing: 0.015em;
+  font: 600 clamp(20px, 2.6vw, 30px)/1.08 var(--font-caveat), cursive;
+  letter-spacing: 0;
   color: #f4f7fa;
 }
 
 .subtitle {
   margin: 6px 0 0;
-  font: 400 12.5px/1.4 var(--font-inter), system-ui, sans-serif;
+  font: 400 13px/1.5 var(--font-newsreader), Georgia, serif;
   color: rgba(226, 234, 242, 0.72);
   max-width: 46ch;
 }
@@ -86,21 +86,21 @@
 
 .phaseKicker {
   margin: 0 0 3px;
-  font: 500 9.5px/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.24em;
+  font: 500 11px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.16em;
   color: #7dd3fc;
 }
 
 .phaseTitle {
   margin: 0;
-  font: 600 15px/1.2 var(--font-inter-tight), var(--font-inter), sans-serif;
-  letter-spacing: 0.02em;
+  font: 600 17px/1.2 var(--font-caveat), cursive;
+  letter-spacing: 0;
   color: #f4f7fa;
 }
 
 .phaseDesc {
   margin: 4px 0 0;
-  font: 400 12px/1.45 var(--font-inter), system-ui, sans-serif;
+  font: 400 13px/1.5 var(--font-newsreader), Georgia, serif;
   color: rgba(226, 234, 242, 0.8);
 }
 
@@ -114,7 +114,7 @@
   margin: 0;
   text-align: right;
   pointer-events: none;
-  font: 400 12px/1.55 var(--font-inter), system-ui, sans-serif;
+  font: 400 13px/1.55 var(--font-newsreader), Georgia, serif;
   color: rgba(216, 230, 240, 0.9);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 26px rgba(0, 0, 0, 0.6);
 }
@@ -151,7 +151,7 @@
 }
 
 .presetBtn:focus-visible {
-  outline: 2px solid #f43f5e;
+  outline: 2px solid #ff796f;
   outline-offset: 2px;
 }
 
@@ -250,28 +250,28 @@
 
 .infoKicker {
   margin: 0 0 6px;
-  font: 500 9.5px/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.2em;
+  font: 500 11px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #7dd3fc;
 }
 
 .infoPanel h2 {
   margin: 0 0 8px;
-  font: 600 15px/1.25 var(--font-inter-tight), var(--font-inter), sans-serif;
+  font: 600 17px/1.25 var(--font-caveat), cursive;
   color: #d9f1ff;
 }
 
 .infoBody {
   margin: 0;
-  font: 400 12.5px/1.55 var(--font-inter), system-ui, sans-serif;
+  font: 400 13px/1.55 var(--font-newsreader), Georgia, serif;
   color: rgba(214, 226, 236, 0.82);
 }
 
 .infoLabel {
   margin: 12px 0 3px;
-  font: 500 9.5px/1 var(--font-plex-mono), ui-monospace, monospace;
-  letter-spacing: 0.18em;
+  font: 500 11px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(125, 211, 252, 0.75);
   border-top: 1px solid rgba(125, 211, 252, 0.14);
@@ -292,7 +292,7 @@
 }
 
 .infoClose:hover { color: #fff; }
-.infoClose:focus-visible { outline: 2px solid #f43f5e; outline-offset: 1px; }
+.infoClose:focus-visible { outline: 2px solid #ff796f; outline-offset: 1px; }
 
 /* ---------- timeline ---------- */
 
@@ -325,7 +325,7 @@
 }
 
 .ctl:hover { border-color: rgba(125, 211, 252, 0.7); color: #fff; }
-.ctl:focus-visible { outline: 2px solid #f43f5e; outline-offset: 2px; }
+.ctl:focus-visible { outline: 2px solid #ff796f; outline-offset: 2px; }
 .ctl:disabled { opacity: 0.4; cursor: default; }
 
 .track {
@@ -366,7 +366,7 @@
 }
 
 .slider:focus-visible {
-  outline: 2px solid #f43f5e;
+  outline: 2px solid #ff796f;
 }
 
 .slider:disabled { opacity: 0.4; }
@@ -411,7 +411,7 @@
 }
 
 .tick:focus-visible {
-  outline: 2px solid #f43f5e;
+  outline: 2px solid #ff796f;
   outline-offset: 1px;
 }
 

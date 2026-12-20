@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { publicAssetPath } from "@/lib/site";
 import styles from "./product-pages.module.css";
@@ -64,20 +64,13 @@ const shots = [
   },
 ] as const;
 
-const facts = [
-  "0.4.13",
-  "163 Forge blocks",
-  "4,283 tests green",
-  "6 CI gates",
-  "10,000-file scan limit",
-  "Apache-2.0",
-];
-
 export default function SkylineShowcase() {
   const [open, setOpen] = useState<number | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLParagraphElement>(null);
   const count = shots.length;
 
   const close = useCallback(() => {
@@ -94,6 +87,94 @@ export default function SkylineShowcase() {
     },
     [count],
   );
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const counter = counterRef.current;
+    if (!track) return;
+
+    const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motionOff =
+      reduceQuery.matches || document.documentElement.dataset.motion === "reduce";
+    const stage = track.querySelector<HTMLElement>("[data-screen-stage]");
+    const plates = Array.from(track.querySelectorAll<HTMLElement>("[data-screen-plate]"));
+    if (motionOff || !stage || plates.length === 0) return;
+
+    const header = document.getElementsByTagName("header")[0];
+    track.dataset.screens = "pinned";
+    if (header) stage.style.setProperty("--screen-header-h", `${header.offsetHeight}px`);
+
+    /* One plate takes over during the first 62% of its zone, then rests
+       long enough to read. The next plate follows only after scrolling. */
+    const ZONE_TRAVEL = 0.62;
+    const ease = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+    let raf = 0;
+    let top = 0;
+    let range = 1;
+    let last = -1;
+
+    const measure = () => {
+      const bounds = track.getBoundingClientRect();
+      top = bounds.top + window.scrollY;
+      range = Math.max(1, bounds.height - window.innerHeight);
+    };
+
+    const write = (plate: HTMLElement, name: "cover" | "under", value: number) => {
+      const previous = Number(plate.dataset[name] ?? "NaN");
+      if (Number.isFinite(previous) && Math.abs(previous - value) < 0.0015) return;
+      plate.dataset[name] = value.toFixed(4);
+      plate.style.setProperty(`--${name}`, value.toFixed(4));
+    };
+
+    const update = () => {
+      raf = 0;
+      measure();
+      const n = plates.length;
+      const p = Math.min(1, Math.max(0, (window.scrollY - top) / range));
+      const covers = plates.map((_, i) =>
+        i === 0 ? 1 : ease(clamp01((p * n - i) / ZONE_TRAVEL)),
+      );
+      for (let i = 0; i < n; i += 1) {
+        write(plates[i], "cover", covers[i]);
+        const under = i + 1 < n ? covers[i + 1] : 0;
+        write(plates[i], "under", under);
+        const covered = under >= 0.999 ? "true" : "false";
+        if (plates[i].dataset.covered !== covered) plates[i].dataset.covered = covered;
+      }
+      const index = Math.min(n - 1, Math.floor(p * n));
+      if (index !== last) {
+        last = index;
+        plates.forEach((plate, i) => {
+          plate.dataset.active = String(i === index);
+        });
+        if (counter) {
+          counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+        }
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    const remeasure = () => {
+      measure();
+      schedule();
+    };
+
+    measure();
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", remeasure);
+    reduceQuery.addEventListener("change", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", remeasure);
+      reduceQuery.removeEventListener("change", schedule);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     if (open === null) return;
@@ -157,52 +238,75 @@ export default function SkylineShowcase() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open the live demo <span aria-hidden="true">↗</span>
+          <span className={plate.demoLabel}>
+            Open the live demo <span aria-hidden="true">↗</span>
+          </span>
           <small>one click, no install — the sample project</small>
         </a>
       </div>
 
-      <ul className={plate.grid} aria-label="Skyline and Forge screenshots">
-        {shots.map((item, index) => (
-          <li
-            key={item.id}
-            className={`${plate.item} ${index === 0 ? plate.itemLead : ""}`}
-          >
-            <button
-              type="button"
-              className={plate.open}
-              onClick={(event) => {
-                openerRef.current = event.currentTarget;
-                setOpen(index);
-              }}
-              aria-label={`Enlarge view: ${item.title}`}
-              aria-haspopup="dialog"
+      <div
+        className={styles.screenTrack}
+        data-screens="stack"
+        ref={trackRef}
+        style={{ "--screen-count": count } as CSSProperties}
+        role="region"
+        aria-label="Skyline and Forge screenshots"
+      >
+        <div className={styles.screenStage} data-screen-stage="">
+          <p className={styles.screenCounter} ref={counterRef} aria-hidden="true">
+            01 / {String(count).padStart(2, "0")}
+          </p>
+          {shots.map((item, index) => (
+            <figure
+              key={item.id}
+              className={styles.screenPlate}
+              data-screen-plate=""
+              data-active={index === 0 ? "true" : "false"}
+              style={{ zIndex: index + 1 } as CSSProperties}
             >
-              <Image
-                src={publicAssetPath(item.file)}
-                alt={item.alt}
-                width={1280}
-                height={720}
-                sizes="(max-width: 700px) 100vw, (max-width: 1100px) 92vw, 46vw"
-                unoptimized
-              />
-              <span className={plate.zoom} aria-hidden="true">
-                Enlarge
-              </span>
-            </button>
-            <div className={plate.plateCaption}>
-              <p className={plate.meta}>
-                <span className={plate.index}>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className={plate.group}>{item.group}</span>
-              </p>
-              <h3 className={plate.title}>{item.title}</h3>
-              <p className={plate.read}>{item.caption}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+              <div className={styles.plateFrame}>
+                <div className={styles.plateClip}>
+                  <button
+                    type="button"
+                    className={plate.open}
+                    onClick={(event) => {
+                      openerRef.current = event.currentTarget;
+                      setOpen(index);
+                    }}
+                    aria-label={`Enlarge view: ${item.title}`}
+                    aria-haspopup="dialog"
+                  >
+                    <Image
+                      className={styles.plateShot}
+                      src={publicAssetPath(item.file)}
+                      alt={item.alt}
+                      width={1280}
+                      height={720}
+                      sizes="(max-width: 760px) 100vw, 980px"
+                      unoptimized
+                      loading={index === 0 ? "eager" : "lazy"}
+                    />
+                    <span className={plate.zoom} aria-hidden="true">
+                      Enlarge
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <figcaption className={`${styles.plateCaption} ${plate.plateCaption}`}>
+                <p className={plate.meta}>
+                  <span className={plate.index}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className={plate.group}>{item.group}</span>
+                </p>
+                <h3 className={plate.title}>{item.title}</h3>
+                <p className={plate.read}>{item.caption}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
 
       <ul className={plate.callouts} aria-label="How to read the city">
         <li>
@@ -221,21 +325,6 @@ export default function SkylineShowcase() {
           <span className={plate.calloutRead}>red beacons to review</span>
         </li>
       </ul>
-
-      <p className={plate.facts} aria-label="Measured facts, 15 December 2026">
-        {facts.map((fact, index) => (
-          <span className={plate.fact} key={fact}>
-            {fact}
-            {index < facts.length - 1 && (
-              <span className={plate.factDot} aria-hidden="true">·</span>
-            )}
-          </span>
-        ))}
-      </p>
-      <p className={plate.factsNote}>
-        Measured 15 December 2026. The numbers the README states are pinned by
-        guard tests in CI — if sentence and code disagree, the suite fails.
-      </p>
 
       {open !== null &&
         shot !== null &&

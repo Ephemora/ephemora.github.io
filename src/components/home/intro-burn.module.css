@@ -34,9 +34,12 @@
   right: 16px;
   bottom: 16px;
   border: 1px solid var(--hp-ink, #25211a);
-  background: transparent;
+  /* Papier-Unterlage statt transparent: der Skip ist ab Frame 0 über jeder
+     Brandphase lesbar — auch wenn Glut oder Funken die Ecke erreichen. */
+  background: var(--hp-paper, #1a1915);
   color: var(--hp-ink, #25211a);
-  font: 500 13px/1 var(--font-inter), system-ui, sans-serif;
+  font: 500 13px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.07em;
   padding: 11px 14px;
   cursor: pointer;
 }

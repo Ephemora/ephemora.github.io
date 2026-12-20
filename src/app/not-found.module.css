@@ -1,0 +1,215 @@
+/* The error sheet belongs to the same dark-only paper world as the rest of
+   the site. Keeping the dark tokens unconditional avoids a light flash when
+   an unknown URL is opened on a dark-mode device. */
+.page {
+  color-scheme: dark;
+  min-height: 100svh;
+  background: var(--background) var(--paper-grain);
+  color: var(--foreground);
+  font-family: var(--font-newsreader), Georgia, serif;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(100% - 48px), 1320px);
+  min-height: 100svh;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: 24px 0;
+}
+
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--foreground);
+  font: 600 38px/1 var(--font-caveat), cursive;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: clamp(48px, 8vw, 112px);
+  align-items: center;
+  padding: clamp(64px, 9vw, 128px) 0;
+}
+
+.content {
+  max-width: 680px;
+}
+
+.kicker,
+.sketchLabel,
+.footer,
+.actions a {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.kicker {
+  margin: 0;
+  color: #d0936a;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.main h1 {
+  max-width: 720px;
+  margin: 26px 0 0;
+  color: var(--foreground);
+  font: 500 clamp(3rem, 7vw, 6.5rem)/0.98 var(--font-newsreader), Georgia, serif;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.copy {
+  max-width: 58ch;
+  margin: 28px 0 0;
+  color: #cfc6ae;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 38px;
+}
+
+.actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.primaryLink {
+  color: var(--foreground);
+  text-decoration-color: #ff796f;
+}
+
+.secondaryLink {
+  color: #b5ab92;
+  text-decoration-color: #3e392e;
+}
+
+.actions a:hover {
+  color: #ff796f;
+  text-decoration-color: currentColor;
+}
+
+.actions a:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid #ff796f;
+  outline-offset: 4px;
+}
+
+.sketch {
+  justify-self: end;
+  width: min(100%, 360px);
+  color: #b5ab92;
+}
+
+.sketch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sketchLabel {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px 32px;
+  border-top: 1px solid #3e392e;
+  padding: 24px 0;
+  color: #b5ab92;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+}
+
+.footer p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .main {
+    grid-template-columns: 1fr;
+    gap: 56px;
+    padding: 64px 0;
+  }
+
+  .sketch {
+    justify-self: start;
+    width: min(100%, 280px);
+  }
+}
+
+@media (max-width: 640px) {
+  .shell {
+    width: min(calc(100% - 32px), 1320px);
+  }
+
+  .header {
+    padding: 16px 0;
+  }
+
+  .brand {
+    font-size: 32px;
+  }
+
+  .main {
+    gap: 40px;
+    padding: 48px 0;
+  }
+
+  .main h1 {
+    margin-top: 22px;
+    font-size: clamp(3rem, 15vw, 4.5rem);
+  }
+
+  .copy {
+    margin-top: 22px;
+    font-size: 17px;
+  }
+
+  .actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 28px;
+  }
+
+  .footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+  }
+}

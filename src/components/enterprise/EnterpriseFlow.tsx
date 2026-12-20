@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PortalLink from "@/components/home/PortalLink";
 import styles from "./enterprise-flow.module.css";
 
 /* Enterprise-only sections on /world/enterprise, rendered by
@@ -113,7 +113,7 @@ export default function EnterpriseFlow() {
         </div>
         <p className={styles.compareNote}>
           A statement of what each offering is — not a benchmark, audit or security guarantee. Cell is
-          described on <Link href="/world/cell">its own page</Link>.
+          described on <PortalLink href="/world/cell" world="Cell">its own page</PortalLink>.
         </p>
       </section>
     </>
