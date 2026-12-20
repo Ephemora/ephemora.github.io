@@ -8,7 +8,13 @@ import MotionToggle from "@/components/home/MotionToggle";
 import HomeDiorama from "@/components/home/HomeDiorama";
 import PortalLink from "@/components/home/PortalLink";
 import { productById } from "@/lib/products";
-import { TRACE_PRODUCT_VERSION, TRACE_RELEASE_TAG, TRACE_RELEASE_URL } from "@/lib/trace";
+import {
+  TRACE_PRODUCT_VERSION,
+  TRACE_RELEASE_TAG,
+  TRACE_RELEASE_URL,
+  TRACE_SOURCE_TAG,
+  TRACE_SOURCE_URL,
+} from "@/lib/trace";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
 import { arrowForLink } from "@/lib/arrows";
@@ -273,16 +279,24 @@ export default function HomePage() {
             <div className={styles.heroBox}>
               <p className={styles.heroProduct}>{productById.trace.name}, your local vulnerability intelligence</p>
               <p className={styles.lead}>See which vulnerabilities affect your code and verify fixes with a rescan.</p>
-              {/* GitHub-Release als schlichter Textlink; keine lokale
-                  Download-Seite und kein primärer Button. */}
+              {/* Source and app-asset links stay separate: beta source is
+                  available, while published app assets belong to v0.1.0. */}
               <p className={styles.heroLinkRow}>
+                <a
+                  className={styles.heroGithubLink}
+                  href={TRACE_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Beta source {TRACE_SOURCE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span>
+                </a>
                 <a
                   className={styles.heroGithubLink}
                   href={TRACE_RELEASE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  GitHub release {TRACE_RELEASE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
+                  App assets {TRACE_RELEASE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
                 </a>
                 <a className={styles.btn} href="#products">Explore the products</a>
               </p>
@@ -300,7 +314,7 @@ export default function HomePage() {
                 <li data-available="">
                   <span className={styles.heroState} data-available="">Public beta</span>
                   <span>
-                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> {TRACE_PRODUCT_VERSION} — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. GitHub release: {TRACE_RELEASE_TAG}.
+                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> {TRACE_PRODUCT_VERSION} — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. Beta source: {TRACE_SOURCE_TAG}; app assets: {TRACE_RELEASE_TAG}.
                   </span>
                 </li>
                 <li data-available="">
