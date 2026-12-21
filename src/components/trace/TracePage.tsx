@@ -1,11 +1,23 @@
 import Link from "next/link";
-import DownloadCta, { TRACE_RELEASES_URL } from "@/components/download/DownloadCta";
-import DownloadCounter from "@/components/download/DownloadCounter";
 import PortalLink from "@/components/home/PortalLink";
 import ProductSketch from "@/components/home/ProductSketch";
 import TraceScreens from "@/components/trace/TraceScreens";
 import { productById } from "@/lib/products";
-import { publicAssetPath } from "@/lib/site";
+import { arrowForLink } from "@/lib/arrows";
+import {
+  TRACE_CONTACT_STATUS,
+  TRACE_NAME,
+  TRACE_PRIVACY_SUMMARY,
+  TRACE_PRODUCT_VERSION,
+  TRACE_SOURCE_COMMIT,
+  TRACE_SOURCE_URL,
+  TRACE_SOURCE_ARCHIVE_URL,
+  TRACE_LICENSE_URL,
+  TRACE_SECURITY_URL,
+  TRACE_SUPPORT_URL,
+  TRACE_RELEASE_TAG,
+  TRACE_RELEASE_URL,
+} from "@/lib/trace";
 import styles from "@/components/home/product-pages.module.css";
 import touch from "@/components/product-page-touch.module.css";
 
@@ -63,7 +75,7 @@ export default function TracePage() {
     <div className={`${styles.page} ${styles.trace}`}>
       <a className={styles.skipLink} href="#product-main">Skip to content</a>
       <header className={styles.header}>
-        <Link href="/" className={styles.wordmark} aria-label="EPHEMØRA home">EPHEM<span>Ø</span>RA</Link>
+        <Link prefetch={false} href="/" className={styles.wordmark} aria-label="EPHEMØRA home">EPHEM<span>Ø</span>RA</Link>
         <nav className={styles.navigation} aria-label="Product navigation">
           {/* TRACE liegt nicht auf der Startseiten-Karte — das Rück-Portal
               zeigt deshalb auf das Produkt-Raster (#products). */}
@@ -72,7 +84,17 @@ export default function TracePage() {
             <span aria-hidden="true" className={styles.navBackFull}>Back to the map</span>
           </PortalLink>
           <PortalLink href="/#philosophy" world="Ephemora">What connects them</PortalLink>
-          <a className={styles.navCta} href={publicAssetPath("download.html")}>Download TRACE <span aria-hidden="true">↗</span></a>
+          <a
+            className={styles.navCta}
+            href={TRACE_RELEASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Download ${TRACE_RELEASE_TAG} on GitHub`}
+          >
+            <span className={styles.navCtaFull}>Download {TRACE_RELEASE_TAG}</span>
+            <span aria-hidden="true" className={styles.navCtaShort}>GitHub</span>
+            <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
+          </a>
         </nav>
       </header>
 
@@ -90,15 +112,18 @@ export default function TracePage() {
                   statt main — wie auf allen Produktseiten. */}
               <h1 id="trace-title" tabIndex={-1} data-world-focus="">See your exposure. Fix what matters. Prove it&apos;s fixed.</h1>
               <p className={styles.lead}>
-                EPHEMORA TRACE is a local-first vulnerability intelligence desktop app. It watches live CVE sources,
-                correlates every finding with the components you actually ship, and verifies each fix with a rescan —
-                no account, no cloud, no telemetry.
+                {TRACE_NAME} {TRACE_PRODUCT_VERSION} is a local-first vulnerability intelligence desktop app for macOS, Windows and Linux.{" "}
+                {TRACE_PRIVACY_SUMMARY}
               </p>
               <div className={styles.heroActions}>
-                <DownloadCta className={styles.primaryButton} fallbackLabel="Download TRACE" />
-                <a className={styles.secondaryButton} href={TRACE_RELEASES_URL} target="_blank" rel="noopener noreferrer">View latest release</a>
+                <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+                <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
               </div>
-              <DownloadCounter className={styles.downloadCount} />
+              <p className={styles.releaseNote}>
+                Source {TRACE_PRODUCT_VERSION} ({TRACE_SOURCE_COMMIT.slice(0, 7)}) is available via{" "}
+                <a href={TRACE_SOURCE_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">source download</a>. App bundles:{" "}
+                <a href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">{TRACE_RELEASE_TAG}</a>.
+              </p>
             </div>
             <figure className={styles.heroPlate}>
               <div className={styles.plateFrame}>
@@ -114,10 +139,10 @@ export default function TracePage() {
             Die „|"-Trenner des Briefs sind die Gruppen-Grenzen; alle Texte
             wortgleich. */}
         <ul className={styles.trustBar} aria-label="TRACE at a glance">
-          <li className={styles.trustGroup}>No account · No cloud · No telemetry</li>
+          <li className={styles.trustGroup}>Local data · enabled network endpoints only</li>
           <li className={styles.trustGroup}>Feeds: NVD · CISA KEV · FIRST EPSS · OSV · GitHub Security Advisories</li>
           <li className={styles.trustGroup}>Exports: CycloneDX · SPDX · VEX · PDF · HTML</li>
-          <li className={styles.trustGroup}>macOS · Windows · Linux</li>
+          <li className={styles.trustGroup}>macOS arm64/x64 · Windows x64 · Linux x64</li>
         </ul>
 
         <section id="overview" className={styles.overview} aria-labelledby="trace-features-heading">
@@ -168,9 +193,9 @@ export default function TracePage() {
         </section>
 
         {/* Mittlere CTA (zweites der drei Vorkommen). */}
-        <section className={styles.midCta} aria-label="Download TRACE">
-          <DownloadCta className={styles.primaryButton} fallbackLabel="Download TRACE" />
-          <a className={styles.secondaryButton} href={TRACE_RELEASES_URL} target="_blank" rel="noopener noreferrer">View latest release</a>
+        <section className={styles.midCta} aria-label="TRACE on GitHub">
+          <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+          <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
         </section>
 
         {/* Screens als Scroll-Sequenz: vier Tafeln, eine je Bildschirm — die
@@ -198,7 +223,9 @@ export default function TracePage() {
               <dt>Generation</dt>
               <dd>Generated locally.</dd>
               <dt>License</dt>
-              <dd>{product.license}</dd>
+              <dd><a href={TRACE_LICENSE_URL} target="_blank" rel="noopener noreferrer">{product.license} <span aria-hidden="true">↗</span></a></dd>
+              <dt>Security / support</dt>
+              <dd><a href={TRACE_SECURITY_URL} target="_blank" rel="noopener noreferrer">Security policy</a> · <a href={TRACE_SUPPORT_URL} target="_blank" rel="noopener noreferrer">Support</a> · {TRACE_CONTACT_STATUS}</dd>
             </dl>
           </div>
         </section>
@@ -208,26 +235,29 @@ export default function TracePage() {
         <section className={styles.buildSection} aria-labelledby="trace-build-heading">
           <div className={styles.buildIntro}>
             <p className={styles.sectionIndex}>GET TRACE</p>
-            <h2 id="trace-build-heading">Run TRACE on your machine.</h2>
-            <p>The download page detects your platform; the latest release lives on GitHub.</p>
+            <h2 id="trace-build-heading">Download TRACE</h2>
+            <p>
+              Source code for {TRACE_PRODUCT_VERSION} is available, and the {TRACE_RELEASE_TAG}{" "}
+              release provides the app bundles.
+            </p>
           </div>
           <div className={styles.closingRow}>
-            <DownloadCta className={styles.primaryButton} fallbackLabel="Download TRACE" />
-            <a className={styles.secondaryButton} href={TRACE_RELEASES_URL} target="_blank" rel="noopener noreferrer">View latest release</a>
-            <Link className={styles.nextProduct} href="/world/skyline">
+            <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+            <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
+            <PortalLink className={styles.nextProduct} href="/world/skyline" world={productById.skyline.name}>
               <span>Next product</span>
               <strong>{productById.skyline.name}</strong>
               <p>{productById.skyline.tagline}</p>
               <i aria-hidden="true">→</i>
-            </Link>
+            </PortalLink>
           </div>
         </section>
       </main>
 
       <footer className={styles.footer}>
-        <Link href="/" className={styles.wordmark}>EPHEM<span>Ø</span>RA</Link>
+        <Link prefetch={false} href="/" className={styles.wordmark}>EPHEM<span>Ø</span>RA</Link>
         <span>Company in formation · {product.name}</span>
-        <nav aria-label="Legal links"><Link href="/licenses" className={touch.footLink}>Licenses</Link><Link href="/privacy" className={touch.footLink}>Privacy</Link><Link href="/" className={touch.footLink}>All products</Link></nav>
+        <nav aria-label="Legal links"><Link prefetch={false} href="/licenses" className={touch.footLink}>Licenses</Link><Link prefetch={false} href="/privacy" className={touch.footLink}>Privacy</Link><Link prefetch={false} href="/" className={touch.footLink}>All products</Link></nav>
       </footer>
     </div>
   );

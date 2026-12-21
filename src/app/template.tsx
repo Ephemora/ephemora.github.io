@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
-import { WorldTransitionProvider, worldTransitionRecent, beginScrollCalmWindow, labelForPath, recordNavPush, markPushScrollPending, consumePushScrollPending, journalScrollNow, resolvePopLanding, hashPopScrollTarget, markArrivalChoreo } from "@/components/WorldTransition";
+import { WorldTransitionProvider, worldTransitionRecent, clearWorldTransitionRecent, beginScrollCalmWindow, labelForPath, recordNavPush, markPushScrollPending, consumePushScrollPending, journalScrollNow, resolvePopLanding, hashPopScrollTarget, markArrivalChoreo } from "@/components/WorldTransition";
 
 /* Module state survives template remounts (client navigation re-instantiates
    the template but keeps this module alive). It carries the cover→reveal
@@ -24,6 +24,13 @@ function isFirstBoot(): boolean {
 }
 
 const tidy = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path);
+
+/* Legal records are reference documents: their incoming hero stays quiet,
+   while the shared route sheet still arbitrates every internal navigation. */
+const isRecordRoute = (path: string) => {
+  const clean = tidy(path);
+  return clean === "/licenses" || clean === "/privacy";
+};
 
 function focusRouteTarget() {
   const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]');
@@ -104,6 +111,9 @@ export default function Template({ children }: { children: React.ReactNode }) {
       if (base && (dest === base || dest.startsWith(`${base}/`))) dest = dest.slice(base.length) || "/";
       const target = `${dest}${url.search}${url.hash}`;
 
+      /* This handler owns ordinary sheet navigations. Clear a previous
+         portal stamp so a quick Back click cannot suppress the reveal. */
+      clearWorldTransitionRecent();
       direction = dest === "/" ? "back" : "forward";
       destinationLabel = labelForPath(dest);
       routeFocusPending = true;
@@ -119,7 +129,10 @@ export default function Template({ children }: { children: React.ReactNode }) {
       beginScrollCalmWindow();
       window.dispatchEvent(new CustomEvent("ephemora:world-transition", { detail: { active: true } }));
 
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      /* Reduced: OS-Flag oder In-Page-Präferenz (Motion-Toggle). */
+      const reduced =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.dataset.motion === "reduce";
       if (reduced || !sheet.current) {
         covering = false;
         router.push(target);
@@ -264,6 +277,8 @@ export default function Template({ children }: { children: React.ReactNode }) {
     covering = false;
     const el = sheet.current;
     if (!el) return;
+    const previousPath = lastRevealPath.current;
+    const recordNavigation = isRecordRoute(pathname) || (previousPath !== null && isRecordRoute(previousPath));
 
     /* Pop-Auflösung VOR dem Seed: bei Pops rendert Next die Zielseite, bevor
        Anwendungspopstates feuern — Richtung und Zielposition müssen hier am
@@ -292,8 +307,8 @@ export default function Template({ children }: { children: React.ReactNode }) {
     if (!initialBoot.current) {
       /* Ankunfts-Choreografie (Lehre 1): die Helden-Elemente der Zielseite
          drucken sich, WÄHREND das Blatt hebt. Vor jedem Reveal gesetzt —
-         das CSS gated Reduced Motion selbst. */
-      markArrivalChoreo();
+         das CSS gated Reduced Motion selbst. Record-Seiten bleiben stumm. */
+      if (!recordNavigation) markArrivalChoreo();
       /* Scroll-Vertrag der Ankunft — vor jedem Reveal/Skip-Zweig, damit auch
          Welt→Welt (Provider-Overlay aktiv, Sheet-Zweig darunter übersprungen)
          und Reduced-Motion-Landungen ihn bekommen:
@@ -309,8 +324,9 @@ export default function Template({ children }: { children: React.ReactNode }) {
     const skip =
       initialBoot.current ||
       providerActive ||
-      worldTransitionRecent() ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      (worldTransitionRecent() && !popLanding) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.motion === "reduce";
     if (skip) {
       el.style.display = "none";
       el.style.pointerEvents = "none";

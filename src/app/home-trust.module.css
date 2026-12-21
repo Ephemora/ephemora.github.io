@@ -156,37 +156,92 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--hp-paper-alpha);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--hp-line);
-}
-
-/* WebKit (Safari): der Blur liegt über dem fixen Falz-Canvas, das sich pro
-   Scroll-Frame neu zeichnet — WebKit re-blurt dann jede Frame neu und ist
-   dort drastisch teurer als Chromium (gemessen: p50 der Scroll-Frame-Gaps
-   46 → 27 ms ohne Header). Opakes Papier ersetzt die Tiefenwirkung. */
-:global(html[data-webkit="1"]) .header {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  /* Opakes Papier auf jeder Engine: kein Blur über dem neu zeichnenden
+     Falz-Canvas und kein schmutziges Durchscheinen auf Desktop. */
   background: var(--hp-paper);
+  border-bottom: 1px solid var(--hp-line);
 }
 .headerRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px 28px;
   padding-block: 14px;
 }
 .nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 26px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px clamp(14px, 1.8vw, 24px);
+}
+.nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--hp-ink);
+  white-space: nowrap;
+}
+/* The shared .nav-link thread, re-tinted for this sheet. The active zone and
+   the reading ruler use the same signal; hover stays in pencil. */
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  background: var(--hp-cu);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1), background-color 160ms ease;
+}
+.nav a:hover::after,
+.nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+.navDivider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 20px;
+  margin-inline: -8px;
+  background: var(--hp-line);
+}
+.nav a.navPlayground {
+  gap: 6px;
+  color: var(--hp-mut);
+}
+.nav a.navPlayground:hover,
+.nav a.navPlayground:focus-visible {
+  color: var(--hp-mark);
+}
+.nav a.navContact {
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--hp-pen);
+  background: transparent;
+  box-shadow: var(--hp-shadow-quiet);
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.nav a.navContact::after {
+  bottom: -5px;
+  height: 1px;
+}
+.nav a.navContact:hover,
+.nav a.navContact:focus-visible {
+  color: var(--hp-mark);
+  border-color: var(--hp-mark);
+  background: transparent;
 }
 .headerTools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+}
+.headerTools .motionBtn,
+.headerTools .menuBtn {
+  margin-bottom: 0;
 }
 
 .site button.btn {
@@ -195,19 +250,31 @@
   cursor: pointer;
 }
 /* ---------- sections ---------- */
-/* Gestreckte Bühnen: jede Section ist ein eigener Akt mit Luft über und
-   unter dem Inhalt, damit die Papier-Choreografie im Hintergrund Raum hat,
-   sich zu entfalten, während der Besucher scrollt. */
+/* Der Abstand liegt außerhalb der Section. Dadurch bleibt der native Anker
+   am Inhalt statt hinter einem großen inneren Bühnen-Padding; die Sections
+   müssen nicht jeweils einen ganzen Viewport füllen. */
 .section {
-  padding: clamp(160px, 24vw, 360px) 0;
-  min-height: 100vh;
+  padding: 0;
+  /* Top-only spacing keeps the gap between siblings deterministic and leaves
+     the native anchor on the content rather than inside a padded section. */
+  margin-block: 0;
+  min-height: auto;
   scroll-margin-top: 84px;
 }
+/* The dramaturgy is carried by the destination section's top margin:
+   compact portfolio → medium platform → tight process → deliberate pauses
+   before the evidence and contact chapters. */
+.sectionCompact { margin-top: clamp(64px, 8vw, 112px); }
+.sectionMedium { margin-top: clamp(80px, 10vw, 140px); }
+.sectionTight { margin-top: clamp(72px, 8vw, 112px); }
+.sectionOpen { margin-top: clamp(80px, 10vw, 140px); }
+.sectionPause { margin-top: clamp(112px, 14vw, 196px); }
 .hero {
-  min-height: calc(100vh - 80px);
+  /* Kompakt halten: das Diorama soll direkt unter der Überschrift beginnen,
+     nicht erst nach einem vollständigen Viewport. */
   display: flex;
-  align-items: center;
-  padding: 60px 0;
+  align-items: flex-start;
+  padding: 60px 0 0;
 }
 /* The wrap is a flex item here: fit-content sizing plus its own auto margins
    floated the copy mid-page. Pin it to the full row so the hero left-aligns
@@ -216,36 +283,13 @@
   width: 100%;
 }
 
+/* The headline gets the width of the sheet, not the narrow TRACE copy column. */
+.hero .heroBox {
+  max-width: 1100px;
+}
+
 .heroBox {
   max-width: 640px;
-}
-/* Erste Sekunde: Konstruktions-Skizze rechts (Graphit-Gerüst der späteren
-   Cryostat-Zeichnung). Das .wrap ist der Verankerungspunkt (position:
-   relative); rechts bündig mit der wrap-Außenkante. Mobil aus — dort
-   gehört die volle Breite dem Text. */
-.heroTeaser {
-  position: absolute;
-  top: 50%;
-  right: clamp(20px, 4vw, 56px);
-  transform: translateY(-50%);
-  /* Kollisionsfrei: Breite ≤ Viewport − 2·Padding − 640px Textspalte;
-     unter 901px ist der Teaser ohnehin ausgeblendet. */
-  width: min(420px, calc(100vw - 2 * clamp(20px, 4vw, 56px) - 640px));
-  color: var(--hp-pen);
-  opacity: 1;
-  pointer-events: none;
-}
-.heroTeaser svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 72vh;
-}
-@media (max-width: 900px) {
-  .heroTeaser {
-    display: none;
-  }
-
 }
 .heroBox > * {
   animation: heroIn 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -259,6 +303,13 @@
 .heroBox > :nth-child(4) {
   animation-delay: 0.45s;
 }
+.heroBox > :nth-child(5) {
+  animation-delay: 0.6s;
+}
+/* The title has its own per-letter handwriting sequence. */
+.heroBox > .title {
+  animation: none;
+}
 @keyframes heroIn {
   from {
     opacity: 0;
@@ -269,7 +320,7 @@
 .title {
   font: 400 clamp(46px, 7.2vw, 100px) / 1 var(--font-newsreader), Newsreader, serif;
   letter-spacing: 0;
-  margin: 18px 0 24px;
+  margin: 18px 0 12px;
 }
 .heading {
   font: 400 clamp(32px, 4.4vw, 58px) / 1.08 var(--font-newsreader), Newsreader, serif;
@@ -293,6 +344,31 @@
   color: var(--hp-mut);
   max-width: 60ch;
 }
+.heroDetails {
+  padding: clamp(48px, 8vh, 96px) 0 0;
+}
+.heroProduct {
+  margin: 0 0 10px;
+  color: var(--hp-ink);
+  font: 600 22px/1.25 var(--font-newsreader), Newsreader, serif;
+}
+.heroLinkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.heroLinkRow .heroGithubLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hp-ink);
+  font: 500 13px/1.2 var(--font-plex-mono), monospace;
+  text-decoration: underline;
+  text-decoration-color: var(--hp-cu);
+  text-underline-offset: 4px;
+}
+.heroLinkRow .heroGithubLink:hover { color: var(--hp-cu); }
 .cardTag {
   font: italic 400 19px var(--font-newsreader), serif;
   color: var(--hp-mut);
@@ -385,10 +461,44 @@
 
 /* ---------- why / markets ---------- */
 .whyItem {
-  border-top: 1px solid var(--hp-ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  background: transparent;
+}
+/* Der Record-Index steht über der Linie; die Institution bleibt ein ruhiger
+   Anker rechts. Die kompakte Beschriftung hält den Header einzeilig. */
+.whyRecord {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px clamp(8px, 1.2vw, 16px);
+  margin: 0 0 12px;
+  font: 500 10px/1.4 var(--font-plex-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hp-mut);
+}
+.whyRecordIndex,
+.whyInstitution {
+  white-space: nowrap;
+}
+.whyRecordIndex {
+  color: var(--hp-cu);
+}
+.whyInstitution {
+  margin-left: auto;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+.whyBody {
+  flex: 1;
+  border-top: 1px solid var(--hp-pen);
   padding-top: 20px;
 }
-.whyItem p {
+.whyBody p {
   color: var(--hp-mut);
 }
 /* Claim-first (UX-Review): die These in Tinte, der Beleg darunter in Mut —
@@ -399,6 +509,32 @@
   font-size: 16px;
   margin: 0 0 10px;
 }
+.whyCopy {
+  margin: 0;
+}
+/* Datum und externer Hinweis bilden einen eigenen, gestrichelten Fuß.
+   Der Flex-Fuß bleibt unten; die Source-Links stehen dadurch bündig. */
+.whySource {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--hp-line);
+}
+.whyDate {
+  margin: 0 0 8px;
+  font: 500 10px/1.4 var(--font-plex-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hp-mut);
+}
+.whyDate time {
+  color: var(--hp-cu);
+}
+.whySourceLink {
+  margin: 0;
+}
 .marketItem {
   border-top: 1px solid var(--hp-line);
   padding: 20px 0 0;
@@ -407,56 +543,108 @@
   color: var(--hp-mut);
   margin: 0;
 }
-.sourceLink {
-  border-bottom: 1px solid var(--hp-cu);
+.site .sourceLink {
+  border-bottom: 0;
+  color: var(--hp-ink);
   font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--hp-cu);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.site .sourceLink:hover {
+  color: var(--hp-cu);
+}
+/* In the narrow three-column range keep all three source links on one line. */
+@media (min-width: 901px) and (max-width: 1000px) {
+  .whySourceLink .sourceLink {
+    font-size: 13px;
+  }
 }
 
-/* ---------- reveal on scroll (gated behind JS, like the draft's html.js) ---------- */
+/* ---------- readable, one-shot reveals (gated behind JS) ---------- */
+/* Cards and other content blocks use the same quiet fade as standalone copy.
+   The 78% settle state is a final readable state, never a scroll-linked clip. */
 :global(html.js) [data-reveal] {
   opacity: 0;
-  transform: translateY(20px) rotate(-0.18deg);
-  transition: opacity 900ms cubic-bezier(0.2, 0.72, 0.2, 1), transform 1100ms cubic-bezier(0.2, 0.72, 0.2, 1);
+  transform: translateY(10px);
+  transition: opacity 420ms cubic-bezier(0.22, 0.68, 0.24, 1), transform 420ms cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+:global(html.js) [data-reveal][data-on]:not([data-revealed]) {
   will-change: opacity, transform;
 }
 :global(html.js) [data-reveal][data-on] {
   opacity: 1;
   transform: none;
 }
-/* The promotion above exists to keep the reveal transition off the main
-   thread. Once it has settled the element is static ink again, so the layer is
-   pure overhead - measured 24 of them held open at rest. Released by the
-   script's own settle timeout rather than by data-on alone: dropping
-   will-change while the 1100 ms transform is still running would demote the
-   element mid-flight, which is the exact hitch the promotion prevents. */
 :global(html.js) [data-reveal][data-revealed] {
+  opacity: 1;
+  transform: none;
+  transition: none;
   will-change: auto;
 }
-:global(html.js) [data-reveal-child] {
+
+/* Fließtext, Karten-Copy und Labels: kurz, ruhig und ohne Textmaske. */
+:global(html.js) [data-text-reveal="fade"] {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 700ms cubic-bezier(0.2, 0.72, 0.2, 1), transform 850ms cubic-bezier(0.2, 0.72, 0.2, 1);
-  transition-delay: var(--reveal-child-delay, 0ms);
+  transform: translateY(10px);
+  transition: opacity 420ms cubic-bezier(0.22, 0.68, 0.24, 1), transform 420ms cubic-bezier(0.22, 0.68, 0.24, 1);
 }
-:global(html.js) [data-reveal][data-on] > [data-reveal-child] {
+:global(html.js) a[data-text-reveal="fade"] {
+  display: inline-block;
+}
+:global(html.js) [data-text-reveal="fade"][data-text-on] {
   opacity: 1;
   transform: none;
 }
-:global(html.js) [data-write] {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 700ms cubic-bezier(0.2, 0.72, 0.2, 1), transform 850ms cubic-bezier(0.2, 0.72, 0.2, 1);
-  transition-delay: var(--reveal-child-delay, 0ms);
-}
-:global(html.js) [data-reveal][data-on][data-write],
-:global(html.js) [data-reveal][data-on] [data-write] {
+:global(html.js) [data-text-reveal="fade"][data-text-settled] {
   opacity: 1;
   transform: none;
+  transition: none;
+}
+/* Keyboard focus must never land on an invisible link or card. */
+:global(html.js) [data-reveal]:focus-within,
+:global(html.js) [data-text-reveal="fade"]:focus-within {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+/* h2: jede gemessene Textzeile bekommt einen eigenen Overflow-Mask.
+   Flex verhindert Margin-Kollaps zwischen den Schutzzonen und erhält das
+   ursprüngliche Zeilenraster. Nur die Zeile wandert 16px nach oben. */
+:global(html.js) [data-text-reveal="heading"]:has([data-text-line]) {
+  display: flex;
+  flex-direction: column;
+}
+:global(html.js) [data-text-reveal="heading"] [data-text-line] {
+  display: block;
+  overflow: hidden;
+  /* Keep ascenders and descenders visible at rest without changing rhythm. */
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+:global(html.js) [data-text-reveal="heading"] [data-text-line-inner] {
+  display: block;
+  transform: translateY(16px);
+  transition: transform 550ms cubic-bezier(0.22, 0.68, 0.24, 1);
+  transition-delay: var(--text-line-delay, 0ms);
+}
+:global(html.js) [data-text-reveal="heading"][data-text-on] [data-text-line-inner] {
+  transform: translateY(0);
+}
+:global(html.js) [data-text-reveal="heading"][data-text-settled] [data-text-line-inner] {
+  transform: none;
+  transition: none;
+}
+:global(html.js) [data-text-reveal="heading"][data-text-settled] [data-text-line] {
+  overflow: visible;
 }
 
 /* ---------- contact / footer ---------- */
 .contact {
-  padding-bottom: 220px;
+  padding-bottom: clamp(72px, 8vw, 112px);
   overflow: hidden;
 }
 .contact .btn {
@@ -478,6 +666,11 @@
   :global(html) {
     scroll-behavior: auto;
   }
+  /* Die Home-Regel hat durch :has() mehr Spezifität als das globale html;
+     ohne diesen zweiten Selektor bleibt Reduced Motion trotzdem smooth. */
+  :global(html:has([data-home])) {
+    scroll-behavior: auto;
+  }
 
 }
 
@@ -491,7 +684,7 @@
   bottom: -1px;
   height: 2px;
   width: 100%;
-  background: var(--hp-cu);
+  background: var(--hp-mark);
   transform: scaleX(0);
   transform-origin: left;
   z-index: 1;
@@ -596,17 +789,32 @@
   top: 6px;
 }
 .nav a[aria-current="true"] {
-  color: var(--hp-cu);
-  border-bottom: 1px solid var(--hp-cu);
+  color: var(--hp-mark);
+}
+.nav a[aria-current="true"]::after {
+  background: var(--hp-mark);
+  transform: scaleX(1);
+}
+.nav a.navContact[aria-current="true"] {
+  border-color: var(--hp-mark);
+}
+:global(html[data-motion="reduce"]) .nav a::after {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav a::after {
+    transition: none;
+  }
 }
 
 /* Motion-Schalter (UX-Review): schreibt "ephemora-motion". Gleiches
    Kontur-Register wie der Menü-Button, aber Text statt Icon — der Zustand
    (full/reduced) soll lesbar sein, nicht erraten. Aktiv (reduced) in
-   Kupfer wie die aria-current-Navmarke. */
+   Kupfer; die aria-current-Navmarke nutzt das Signalrot. */
 .motionBtn {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   border: 1px solid var(--hp-pen);
   background: none;
   color: var(--hp-ink);
@@ -630,7 +838,7 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .menuBtn {
     display: block;
   }
@@ -643,6 +851,7 @@
     background: var(--hp-paper);
     border-bottom: 1px solid var(--hp-line);
     flex-direction: column;
+    align-items: stretch;
     padding: 14px clamp(20px, 4vw, 56px) 18px;
     gap: 12px;
     z-index: 6;
@@ -653,7 +862,18 @@
   /* Tap-Targets: Menü-Links im aufgeklappten Dropdown auf ≥44px Höhe,
      damit die primäre Navigation per Daumen sicher treffbar ist. */
   .header[data-menu="open"] .nav a {
+    align-self: flex-start;
+    min-height: 44px;
     padding: 11px 2px;
+  }
+  .header[data-menu="open"] .navDivider {
+    width: auto;
+    height: 1px;
+    margin: 2px 0;
+  }
+  .header[data-menu="open"] .nav a.navContact {
+    justify-content: flex-start;
+    padding: 9px 12px;
   }
 
 }
@@ -761,27 +981,43 @@
 :global(html[data-motion="reduce"]) .heroBox > * {
   animation: none !important;
 }
+:global(html[data-motion="reduce"]) .titleLetter {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
 :global(html[data-motion="reduce"]) .phaseNote.swap {
   animation: none !important;
 }
 :global(html.js[data-motion="reduce"]) [data-reveal],
-:global(html.js[data-motion="reduce"]) [data-reveal-child],
-:global(html.js[data-motion="reduce"]) [data-write] {
+:global(html.js[data-motion="reduce"]) [data-text-reveal],
+:global(html.js[data-motion="reduce"]) [data-text-reveal] [data-text-line-inner] {
   opacity: 1 !important;
   transform: none !important;
   transition: none !important;
+}
+:global(html.js[data-motion="reduce"]) [data-text-reveal="heading"] [data-text-line] {
+  overflow: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .heroBox > * {
     animation: none;
   }
+  .titleLetter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
   :global(html.js) [data-reveal],
-  :global(html.js) [data-reveal-child],
-  :global(html.js) [data-write] {
+  :global(html.js) [data-text-reveal],
+  :global(html.js) [data-text-reveal] [data-text-line-inner] {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  :global(html.js) [data-text-reveal="heading"] [data-text-line] {
+    overflow: visible;
   }
 
 }
@@ -801,7 +1037,30 @@
 .title {
   font: 600 clamp(50px, 6.2vw, 86px) / 1.0 var(--font-caveat), cursive;
   letter-spacing: 0;
+  max-width: 100%;
+  text-wrap: balance;
   text-shadow: 0.4px 0.5px rgb(74 69 59 / 0.14);
+}
+.titleWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+.titleLetter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.1em);
+  transform-origin: 50% 100%;
+  animation: handwriteLetter 260ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--letter-delay, 0ms) forwards;
+}
+@keyframes handwriteLetter {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
 }
 .heading {
   font: 600 clamp(36px, 4.3vw, 56px) / 1.0 var(--font-caveat), cursive;
@@ -895,7 +1154,7 @@
   border-color: var(--hp-pen);
   background: transparent;
 }
-.whyItem {
+.whyBody {
   border-color: var(--hp-pen);
   /* Lichtregie: die Oberkante liegt im Licht der Quelle links oben,
      dort eine helle Böschungskante statt einer zweiten Schattenkante. */
@@ -1063,6 +1322,12 @@
   max-width: 52ch;
   margin: 8px 0 0;
 }
+.heroPlatform {
+  max-width: 52ch;
+  margin: 12px 0 0;
+  color: var(--hp-mut);
+  font: 400 14px/1.5 var(--font-plex-mono), monospace;
+}
 /* Schmale Screens: Badge über den Text stapeln, sonst bleibt für die
    Beschreibung nur ein schmaler Streifen. */
 @media (max-width: 640px) {
@@ -1099,16 +1364,17 @@
    (Founder-Zeile, Überschriften). Register wie .fieldLabel. */
 .inquiryLegend {
   font: 500 11px/1.4 var(--font-plex-mono), monospace;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-transform: none;
   color: var(--hp-cu);
   padding: 0;
   margin-bottom: 14px;
 }
 .inquiryGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  max-width: 820px;
 }
 .inquiryCard {
   display: block;
@@ -1280,33 +1546,74 @@ textarea.input {
   gap: 12px;
   flex-wrap: wrap;
 }
-.inquiryDirect {
-  margin: 24px 0 0;
-  font-size: 15px;
+.inquirySecondary {
+  margin-top: 28px;
+  border-top: 1px solid var(--hp-line);
+  padding-top: 16px;
+}
+.inquirySecondarySummary {
+  width: fit-content;
+  cursor: pointer;
+  font: 500 13px/1.45 var(--font-plex-mono), monospace;
+  letter-spacing: 0.04em;
   color: var(--hp-mut);
 }
-.inquiryDirect a {
-  color: var(--hp-ink);
-}
-.inquiryDirect a:hover {
+.inquirySecondarySummary::marker {
   color: var(--hp-cu);
 }
-/* The founders' route: quiet handwritten lines, one per founder — the same
-   Caveat voice as the page headings, no card, no form. Bewusste Ausnahme vom
-   Mono-Register: Display-Größe (24–32 px), trägt kein Ausfüllen/Wählen — die
-   Funktion liegt im Link, nicht in der Schrift. */
-.inquiryFounder {
-  margin: 30px 0 0;
-  font: 600 clamp(24px, 2.4vw, 32px) / 1.25 var(--font-caveat), cursive;
-  color: var(--hp-ink);
-}
-.inquiryFounder a {
+.inquirySecondarySummary:hover {
   color: var(--hp-cu);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
 }
-.inquiryFounder a:hover {
+.inquirySecondarySummary:focus-visible {
+  outline: 2px solid var(--hp-mark);
+  outline-offset: 4px;
+}
+.inquirySecondaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+.inquirySecondaryGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+.inquirySecondaryLabel {
+  font: 500 11px/1.45 var(--font-plex-mono), monospace;
+  letter-spacing: 0.04em;
+  color: var(--hp-mut);
+}
+.inquirySecondaryGroup a {
   color: var(--hp-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  text-underline-offset: 4px;
+}
+.inquirySecondaryGroup a:hover {
+  color: var(--hp-cu);
+}
+.inquirySecondaryNote {
+  max-width: 32ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hp-mut);
+}
+.inquirySecondaryGroup .copyBtn,
+.inquirySecondaryGroup .copyStatus {
+  margin-left: 0;
+}
+@media (max-width: 900px) {
+  .inquirySecondaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .inquirySecondaryGrid {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 1100px) {
   .inquiryGrid {
@@ -1330,7 +1637,7 @@ textarea.input {
 
 /* ---------- contact: footer ---------- */
 .footer {
-  margin-top: 76px;
+  margin-top: clamp(48px, 6vw, 76px);
   border-top: 1px solid var(--hp-line);
   padding-top: 30px;
 }
@@ -1341,8 +1648,7 @@ textarea.input {
   align-items: start;
 }
 .footerWordmark {
-  font-family: var(--font-caveat), cursive;
-  font-size: 30px;
+  font: 600 30px/1 var(--font-caveat), cursive;
   letter-spacing: 0;
   color: var(--hp-ink);
 }
@@ -1358,10 +1664,17 @@ textarea.input {
   gap: 9px;
   justify-items: start;
 }
+.footerHeading {
+  margin: 0 0 3px;
+  color: var(--hp-mut);
+  font: 500 10px/1.4 var(--font-plex-mono), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
 .footerNav a,
 .footerCol a {
-  font-size: 14.5px;
   color: var(--hp-mut);
+  font: 400 14.5px/1.5 var(--font-newsreader), serif;
 }
 .footerNav a:hover,
 .footerCol a:hover {
@@ -1370,8 +1683,9 @@ textarea.input {
 .footerColophon {
   display: block;
   margin-top: 28px;
-  font-size: 12.5px;
   color: var(--hp-mut);
+  font: 500 11px/1.5 var(--font-plex-mono), monospace;
+  letter-spacing: 0.06em;
 }
 @media (max-width: 900px) {
   .footerGrid {
@@ -1419,10 +1733,10 @@ textarea.input {
 .footerFiled {
   display: block;
   margin-top: 10px;
-  font-size: 13px;
-  line-height: 1.5;
+  max-width: 36ch;
   color: var(--hp-mut);
-  max-width: 34ch;
+  font: 400 11px/1.5 var(--font-plex-mono), monospace;
+  letter-spacing: 0.04em;
 }
 
 /* ---------- PERF ROUND 2: compositor-only paper breath ----------
@@ -1816,25 +2130,6 @@ textarea.input {
 
 }
 
-/* ---------------- Akzent-Buchstaben (das rote Ø) ---------------- */
-/* Der erste „o“-Buchstabe großer Überschriften dreht beim Vorbeiscrollen
-   in die Marken-Rot-Farbe des Wortmarks (EPHEMØRA). Der Zustand hängt rein
-   am Scroll (data-acc-on, gesetzt vom Skript); die Transition glättet nur
-   den Farbwechsel. Große Schrift — der Kontrast braucht hier 3:1, das Rot
-   trägt 4,39:1 auf dem Papier. */
-.writtenAcc {
-  transition: color 560ms cubic-bezier(0.22, 0.68, 0.24, 1);
-}
-.writtenAcc[data-acc-on] {
-  color: var(--hp-mark);
-}
-@media (prefers-reduced-motion: reduce) {
-  .writtenAcc {
-    transition: none;
-  }
-
-}
-
 /* ---------- Philosophy: die drei Phasen als Schiene ---------- */
 /* Verständnis-Diagramm zur Überschrift „Understand. Execute. Verify.":
    drei Tafeln mit Verbindungspfeilen im Bleistift-Stil, jede Tafel nennt,
@@ -1920,5 +2215,37 @@ textarea.input {
   text-transform: uppercase;
   color: var(--hp-cu);
   white-space: nowrap;
+}
+
+/* Keep the sticky bar on one line on narrow phones without removing the
+   motion preference control. The full label returns as soon as space allows. */
+@media (max-width: 640px) {
+  .headerRow {
+    gap: 10px 16px;
+  }
+  .headerTools {
+    gap: 8px;
+  }
+  .headerTools .motionBtn,
+  .headerTools .menuBtn {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 400px) {
+  .headerRow {
+    gap: 8px;
+    padding-inline: 16px;
+  }
+  .headerRow .wordmark {
+    font-size: 28px;
+  }
+  .headerTools .motionBtn {
+    padding: 8px 6px;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+  .headerTools .menuBtn {
+    flex: 0 0 44px;
+  }
 }
 

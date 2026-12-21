@@ -1,15 +1,15 @@
 "use client";
 
-/* Contact inquiry router: the reader picks a topic, the form adapts, and
-   submitting opens a pre-addressed email in the reader's own mail client.
+/* Contact inquiry router: the reader picks one of two starting points, the
+   form adapts, and submitting opens a pre-addressed email in the reader's own
+   mail client.
 
    The site is a static export with no backend, so the handoff is an honest
    mailto: — nothing is sent or stored by the website itself, and the
    confirmation panel keeps the same draft link as a visible fallback.
 
-   Markup note: no <p> elements here — the homepage writing pass flattens
-   those into per-character spans, which is wrong for form helper text and
-   validation messages. */
+   Markup note: keep form helper text and validation messages in their own
+   live regions; the homepage text reveals must not flatten or duplicate them. */
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "@/app/home-trust.module.css";
@@ -27,40 +27,16 @@ interface Category {
 
 const CATEGORIES: Category[] = [
   {
-    id: "design",
-    label: "Become a Design Partner",
-    who: "Help shape a product while it is being built. Bring a task you would like to explore together.",
-    subject: "Design partner",
-  },
-  {
-    id: "technology",
-    label: "Explore a Technology Partnership",
-    who: "See whether one of our products and your tools could work together.",
-    subject: "Technology partnership",
-  },
-  {
     id: "evaluation",
-    label: "Request a Technical Evaluation",
-    who: "Review what a product does, what it needs and what its current evidence can show.",
+    label: "Evaluate a product",
+    who: "Review a product, its requirements, or a technical fit.",
     subject: "Technical evaluation",
   },
   {
-    id: "introduction",
-    label: "Request a Confidential Introduction",
-    who: "For organizations evaluating Ephemora Enterprise. Every inquiry is handled individually.",
-    subject: "Enterprise introduction",
-  },
-  {
-    id: "pilot",
-    label: "Discuss a Pilot Project",
-    who: "Explore a small project with a clear goal and an agreed scope.",
-    subject: "Pilot project",
-  },
-  {
-    id: "strategic",
-    label: "Investment & Strategic Opportunities",
-    who: "Discuss EPHEMØRA, a product line or a possible strategic fit.",
-    subject: "Investment or strategic opportunity",
+    id: "partnership",
+    label: "Start a partnership",
+    who: "Explore a pilot, design collaboration, or strategic opportunity.",
+    subject: "Partnership",
   },
 ];
 
@@ -76,30 +52,56 @@ const PRODUCT_OPTIONS = [
   { value: "multiple", label: "More than one / not sure" },
 ];
 
+/* Old product-page links keep working, but now land on one of the two
+   primary paths instead of reopening the former six-way classification. */
 const INTENT_ALIASES: Record<string, string> = {
-  design: "design",
-  "design-partner": "design",
-  "become-a-design-partner": "design",
-  technology: "technology",
-  "technology-partnership": "technology",
-  "explore-a-technology-partnership": "technology",
   evaluation: "evaluation",
   "technical-evaluation": "evaluation",
   "request-a-technical-evaluation": "evaluation",
-  introduction: "introduction",
-  "enterprise-introduction": "introduction",
-  "confidential-introduction": "introduction",
-  "private-introduction": "introduction",
-  "request-a-confidential-introduction": "introduction",
-  pilot: "pilot",
-  "pilot-project": "pilot",
-  "discuss-a-pilot-project": "pilot",
-  strategic: "strategic",
-  "investment-strategic": "strategic",
-  "investment-strategic-opportunities": "strategic",
-  "investment-and-strategic-opportunities": "strategic",
+  partnership: "partnership",
+  design: "partnership",
+  "design-partner": "partnership",
+  "become-a-design-partner": "partnership",
+  technology: "partnership",
+  "technology-partnership": "partnership",
+  "explore-a-technology-partnership": "partnership",
+  introduction: "partnership",
+  "enterprise-introduction": "partnership",
+  "confidential-introduction": "partnership",
+  "private-introduction": "partnership",
+  "request-a-confidential-introduction": "partnership",
+  pilot: "partnership",
+  "pilot-project": "partnership",
+  "discuss-a-pilot-project": "partnership",
+  strategic: "partnership",
+  "investment-strategic": "partnership",
+  "investment-strategic-opportunities": "partnership",
+  "investment-and-strategic-opportunities": "partnership",
   community: COMMUNITY_ID,
   "join-the-community": COMMUNITY_ID,
+};
+
+/* Keep the useful context of old product-page links in the email itself.
+   These are not shown as additional router choices. */
+const LEGACY_SUBJECTS: Record<string, string> = {
+  design: "Design partner",
+  "design-partner": "Design partner",
+  "become-a-design-partner": "Design partner",
+  technology: "Technology partnership",
+  "technology-partnership": "Technology partnership",
+  "explore-a-technology-partnership": "Technology partnership",
+  introduction: "Enterprise introduction",
+  "enterprise-introduction": "Enterprise introduction",
+  "confidential-introduction": "Enterprise introduction",
+  "private-introduction": "Enterprise introduction",
+  "request-a-confidential-introduction": "Enterprise introduction",
+  pilot: "Pilot project",
+  "pilot-project": "Pilot project",
+  "discuss-a-pilot-project": "Pilot project",
+  strategic: "Investment or strategic opportunity",
+  "investment-strategic": "Investment or strategic opportunity",
+  "investment-strategic-opportunities": "Investment or strategic opportunity",
+  "investment-and-strategic-opportunities": "Investment or strategic opportunity",
 };
 
 function normalizeParam(value: string): string {
@@ -135,9 +137,11 @@ type Values = Record<string, string>;
 
 export default function ContactRouter() {
   const [catId, setCatId] = useState<string | null>(null);
+  const [requestSubject, setRequestSubject] = useState<string | null>(null);
   const [values, setValues] = useState<Values>({});
   const [errors, setErrors] = useState<Values>({});
   const [handoff, setHandoff] = useState<string | null>(null);
+  const [secondaryOpen, setSecondaryOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const sentHeading = useRef<HTMLHeadingElement>(null);
 
@@ -146,12 +150,18 @@ export default function ContactRouter() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const intent = resolveIntent(params.get("intent"));
+    const rawIntent = params.get("intent");
+    const intent = resolveIntent(rawIntent);
+    const legacySubject = rawIntent ? LEGACY_SUBJECTS[normalizeParam(rawIntent)] : null;
     const product = resolveProduct(params.get("product"));
     /* Seed one microtask after mount: identical prefill, but no synchronous
        setState inside the effect body (cascading-render lint rule). */
     queueMicrotask(() => {
-      if (intent) setCatId(intent);
+      if (intent) {
+        setCatId(intent);
+        setRequestSubject(legacySubject ?? null);
+        setSecondaryOpen(intent === COMMUNITY_ID);
+      }
       if (product) setValues((current) => ({ ...current, product }));
     });
   }, []);
@@ -169,6 +179,8 @@ export default function ContactRouter() {
 
   const select = (id: string) => {
     setCatId(id);
+    setRequestSubject(null);
+    setSecondaryOpen(false);
     setHandoff(null);
     setErrors({});
   };
@@ -180,15 +192,15 @@ export default function ContactRouter() {
     if (!values.fullName?.trim()) next.fullName = "Please add your name.";
     if (!values.email?.trim()) next.email = "Please add your email address.";
     else if (!EMAIL_PATTERN.test(values.email.trim())) next.email = "This does not look like an email address.";
-    if (!values.product) next.product = "Choose a product or select “More than one / not sure.”";
     if (!values.message?.trim()) next.message = "Please add a short message.";
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
 
-    const product = PRODUCT_OPTIONS.find((option) => option.value === values.product)?.label ?? "More than one / not sure";
+    const product = PRODUCT_OPTIONS.find((option) => option.value === values.product)?.label ?? "";
+    const topic = requestSubject ?? cat.subject;
     const lines = [
-      "Topic: " + cat.label,
-      "Product: " + product,
+      "Topic: " + topic,
+      product ? "Product: " + product : "",
       "Name: " + values.fullName.trim(),
       "Email: " + values.email.trim(),
       values.organization?.trim() ? "Organization: " + values.organization.trim() : "",
@@ -199,18 +211,19 @@ export default function ContactRouter() {
     ]
       .filter((l) => l !== "")
       .join("\n");
+    const subject = ["EPHEMØRA", topic, product].filter(Boolean).join(" — ");
     const href =
       "mailto:" +
       CONTACT_EMAIL +
       "?subject=" +
-      encodeURIComponent("EPHEMØRA — " + cat.subject + " — " + product) +
+      encodeURIComponent(subject) +
       "&body=" +
       encodeURIComponent(lines);
     setHandoff(href);
     window.location.assign(href);
   };
 
-  const field = (id: string, label: string, opts?: { autoComplete?: string; type?: string; select?: { value: string; label: string }[] }) => {
+  const field = (id: string, label: string, opts?: { autoComplete?: string; type?: string; select?: { value: string; label: string }[]; selectPlaceholder?: string }) => {
     const invalid = Boolean(errors[id]);
     const describedBy = invalid ? `err-${id}` : undefined;
     return (
@@ -225,7 +238,7 @@ export default function ContactRouter() {
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
           >
-            <option value="">Select…</option>
+            <option value="">{opts.selectPlaceholder ?? "Select…"}</option>
             {opts.select.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
@@ -252,10 +265,10 @@ export default function ContactRouter() {
   return (
     <div className={styles.inquiry}>
       <p className={styles.inquiryCtaLine}>
-        <strong>Build with EPHEMØRA.</strong> Choose the conversation you want to have. Your product and topic will be included in the email draft.
+        <strong>Build with EPHEMØRA.</strong> Choose one starting point. You can add a product later; it is optional.
       </p>
       <fieldset className={styles.inquiryFieldset}>
-        <legend className={styles.inquiryLegend}>Choose an opportunity</legend>
+        <legend className={styles.inquiryLegend}>What would you like to do?</legend>
         <div className={styles.inquiryGrid} data-reveal="">
           {CATEGORIES.map((c) => (
             <label key={c.id} className={`${styles.inquiryCard} ${catId === c.id ? styles.inquiryCardOn : ""}`}>
@@ -271,22 +284,11 @@ export default function ContactRouter() {
               <span className={styles.inquiryWho}>{c.who}</span>
             </label>
           ))}
-          <a
-            href={COMMUNITY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${styles.inquiryCard} ${communitySelected ? styles.inquiryCardOn : ""} text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hp-cu)]`}
-            aria-label="Join the Community. Open Skyline’s public GitHub project. This link does not sign you up."
-          >
-            <span className={styles.inquiryLabel}>Join the Community</span>
-            <span className={styles.inquiryWho}>Explore Skyline’s public project on GitHub. Opening the repository does not sign you up for anything.</span>
-            <span className={styles.inquiryWho}>Open Skyline on GitHub ↗</span>
-          </a>
         </div>
       </fieldset>
 
       <div aria-live="polite" className={styles.inquiryHint}>
-        {cat && !handoff ? `${cat.label} selected. Choose or change the product below.` : communitySelected ? "Skyline’s GitHub project opens directly; this option does not create a membership or email subscription." : ""}
+        {cat && !handoff ? `${cat.label} selected. Add your details below; the product is optional.` : communitySelected ? "Skyline’s public project is available below under Other ways to connect." : ""}
       </div>
 
       {cat && !handoff && (
@@ -297,7 +299,7 @@ export default function ContactRouter() {
             {field("email", "Email address *", { autoComplete: "email", type: "email" })}
           </div>
           <div className={styles.fieldRow}>
-            {field("product", "Product of interest *", { select: PRODUCT_OPTIONS })}
+            {field("product", "Product (optional)", { select: PRODUCT_OPTIONS, selectPlaceholder: "Not sure / prefer to discuss" })}
             {field("organization", "Organization", { autoComplete: "organization" })}
           </div>
           <div className={styles.fieldRow}>
@@ -339,49 +341,69 @@ export default function ContactRouter() {
         </div>
       )}
 
-      <p className={styles.inquiryDirect}>
-        Prefer email directly? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-        <button
-          type="button"
-          className={styles.copyBtn}
-          onClick={() => {
-            navigator.clipboard?.writeText(CONTACT_EMAIL).then(
-              () => {
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 2000);
-              },
-              () => {
-                /* clipboard unavailable (permissions): the address stays selectable */
-              },
-            );
-          }}
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
-        <span role="status" className={styles.copyStatus}>{copied ? "Address copied to the clipboard" : ""}</span>
-      </p>
-
-      <p className={styles.inquiryFounder}>
-        Built together, from the first sketch — talk with us:
-        <br />
-        <a
-          href="https://www.linkedin.com/in/michael-soppa/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Talk with Michael Soppa, founder, on LinkedIn. This link opens LinkedIn in a new tab."
-        >
-          Michael Soppa · Founder ↗
-        </a>
-        <br />
-        <a
-          href="https://www.linkedin.com/in/michael-bemler-713b83348/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Talk with Michael Bemler, co-founder, on LinkedIn. This link opens LinkedIn in a new tab."
-        >
-          Michael Bemler · Co-Founder ↗
-        </a>
-      </p>
+      <details
+        className={styles.inquirySecondary}
+        open={secondaryOpen}
+        onToggle={(event) => setSecondaryOpen(event.currentTarget.open)}
+      >
+        <summary className={styles.inquirySecondarySummary}>Other ways to connect</summary>
+        <div className={styles.inquirySecondaryGrid}>
+          <div className={styles.inquirySecondaryGroup}>
+            <span className={styles.inquirySecondaryLabel}>Community</span>
+            <a
+              href={COMMUNITY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Explore Skyline’s public GitHub project. This link opens GitHub in a new tab."
+            >
+              Skyline on GitHub ↗
+            </a>
+            <span className={styles.inquirySecondaryNote}>Explore the public project. Opening it does not sign you up.</span>
+          </div>
+          <div className={styles.inquirySecondaryGroup}>
+            <span className={styles.inquirySecondaryLabel}>Email directly</span>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <button
+              type="button"
+              className={styles.copyBtn}
+              aria-label="Copy email address"
+              onClick={() => {
+                navigator.clipboard?.writeText(CONTACT_EMAIL).then(
+                  () => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2000);
+                  },
+                  () => {
+                    /* clipboard unavailable (permissions): the address stays selectable */
+                  },
+                );
+              }}
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+            <span role="status" className={styles.copyStatus}>{copied ? "Address copied to the clipboard" : ""}</span>
+          </div>
+          <div className={styles.inquirySecondaryGroup}>
+            <span className={styles.inquirySecondaryLabel}>Founders</span>
+            <a
+              href="https://www.linkedin.com/in/michael-soppa/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Talk with Michael Soppa, founder, on LinkedIn. This link opens LinkedIn in a new tab."
+            >
+              Michael Soppa · Founder ↗
+            </a>
+            <a
+              href="https://www.linkedin.com/in/michael-bemler-713b83348/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Talk with Michael Bemler, co-founder, on LinkedIn. This link opens LinkedIn in a new tab."
+            >
+              Michael Bemler · Co-Founder ↗
+            </a>
+          </div>
+        </div>
+      </details>
     </div>
   );
 }

@@ -17,9 +17,18 @@
 
 import { useEffect } from "react";
 import styles from "@/app/home-trust.module.css";
-import { buildCryostat, type BuiltStroke } from "./cryostatDrawing";
+import type { BuiltStroke } from "./cryostatDrawing";
 import { buildProductFig, buildPhilosophyDiagram, buildPipelineFig } from "./homePieces";
-import { FoldStage, type StageTheme } from "./foldStage";
+import { PENCIL_MARKUP, PENCIL_ROTATION, PENCIL_SCREEN_SCALE } from "./pencil";
+import {
+  FILING_LABEL,
+  FILING_LABEL_BASELINE_OFFSET,
+  FILING_LABEL_TRACKING,
+  FILING_LABEL_X,
+  FoldStage,
+  measureTrackedText,
+  type StageTheme,
+} from "./foldStage";
 import { regionPlans } from "./mapRegions";
 import {
   buildFoldModel,
@@ -31,6 +40,7 @@ import {
   type ScrollStop,
 } from "@/lib/foldMap";
 import { FOLD_ANCHOR_LIFT, FOLD_ANCHOR_MAX_AGE_MS, FOLD_ANCHOR_OFFSET } from "@/components/WorldTransition";
+import { setupTextReveals } from "./textReveals";
 
 interface Mounted {
   g: SVGGElement;
@@ -58,6 +68,8 @@ interface MountOpts {
   skipConstruction?: boolean;
   /** Stroke colour (currentColor by default). */
   color?: string;
+  /** Minimum final width in viewBox units for large, scaled-down plates. */
+  minStrokeWidth?: number;
 }
 
 function mountStrokes(svg: SVGElement, strokes: BuiltStroke[], opts: MountOpts = {}): Mounted[] {
@@ -67,6 +79,9 @@ function mountStrokes(svg: SVGElement, strokes: BuiltStroke[], opts: MountOpts =
     if (opts.skipConstruction && st.kind === "construction") continue;
     const g = document.createElementNS(NS, "g") as SVGGElement;
     const passes = opts.singlePass ? st.passes.slice(0, 1) : st.passes;
+    const minWidthScale = opts.minStrokeWidth && passes[0]?.w
+      ? Math.max(1, opts.minStrokeWidth / passes[0].w)
+      : 1;
     let main: SVGPathElement | null = null;
     const lates: SVGPathElement[] = [];
     const lateBase: number[] = [];
@@ -75,7 +90,7 @@ function mountStrokes(svg: SVGElement, strokes: BuiltStroke[], opts: MountOpts =
       e.setAttribute("d", p.d);
       e.setAttribute("fill", "none");
       e.setAttribute("stroke", opts.color ?? "currentColor");
-      e.setAttribute("stroke-width", String(p.w));
+      e.setAttribute("stroke-width", String(p.w * minWidthScale));
       e.setAttribute("stroke-linecap", "round");
       e.setAttribute("opacity", String(p.o));
       e.dataset.baseOpacity = String(p.o);
@@ -133,10 +148,18 @@ interface Segment {
 }
 
 /* Phase gap: the hand pauses (and lifts) briefly between phases. */
-const GAP_WEIGHT = 120;
+const GAP_WEIGHT = 160;
 
-/* Pen lift: a short dwell added after each non-construction stroke. */
-const PEN_LIFT = 26;
+/* Pen lift: a short dwell added after each non-construction stroke. The
+   slightly longer dwell keeps the macro drawing from feeling like a flicker
+   of disconnected lines when the reader scrolls at a normal pace. */
+const PEN_LIFT = 48;
+
+/* Scroll catch-up is deliberately calmer than the browser's scroll itself.
+   The hand needs time to finish a stroke: a fast wheel notch must not complete
+   a whole figure in a few frames. This slower catch-up keeps the drawing
+   visibly behind the reader's scroll and settles gently instead of jumping. */
+const INK_CATCH_UP_MS = 320;
 
 /* Assign per-stroke windows in a shared 0..1 timeline, inserting a pause
    before each phase change. Returns the segments plus the time at which
@@ -193,6 +216,8 @@ function applyProgress(
   constructionFadeEnd: number = Infinity,
 ): Mounted | null {
   let active: Mounted | null = null;
+  let lastLanded: Mounted | null = null;
+  let nextStroke: Mounted | null = null;
   const constructionFade = p > constructionEnd
     ? smoothstep(constructionEnd, constructionFadeEnd, p)
     : 0;
@@ -208,6 +233,8 @@ function applyProgress(
     if (k > 0 && k < 1) active = m;
 
     const complete = k >= 1;
+    if (complete) lastLanded = m;
+    else if (k <= 0 && !nextStroke) nextStroke = m;
     if (complete !== m.done) {
       m.done = complete;
       if (complete) m.g.setAttribute("data-done", "true");
@@ -229,7 +256,10 @@ function applyProgress(
       m.ink = ink;
     }
   }
-  return active;
+  /* During a pen lift or phase gap, keep the hand at the last landed point
+     (or at the next stroke's start before the first line). This avoids a
+     pencil blink between every pair of strokes. */
+  return active ?? lastLanded ?? nextStroke;
 }
 
 /* Draw-once animation for figures (product cards, diagram, closing piece).
@@ -239,15 +269,19 @@ function applyProgress(
    don't feel rushed. */
 function drawOnce(mounted: Mounted[], durationMs?: number, onDone?: () => void) {
   const { segments, constructionEnd, constructionFadeEnd } = sequence(mounted);
+  /* A standalone construction sketch must stay visible after it finishes.
+     The fade-back is only meaningful when a later structure phase follows. */
+  const fadeConstruction = mounted.some((m) => m.kind !== "construction");
+  const fadeEnd = fadeConstruction ? constructionFadeEnd : Infinity;
   const dur = durationMs ?? Math.min(2400, 650 + mounted.length * 55);
   const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
   const t0 = performance.now();
   const step = (now: number) => {
     const raw = Math.min(1, (now - t0) / dur);
-    applyProgress(segments, ease(raw), constructionEnd, constructionFadeEnd);
+    applyProgress(segments, ease(raw), constructionEnd, fadeEnd);
     if (raw < 1) requestAnimationFrame(step);
     else {
-      applyProgress(segments, 1, constructionEnd, constructionFadeEnd);
+      applyProgress(segments, 1, constructionEnd, fadeEnd);
       onDone?.();
     }
   };
@@ -268,11 +302,10 @@ export default function TrustHomeScripts() {
     const cleanups: (() => void)[] = [];
 
     /* Apple-WebKit-Erkennung (Safari + alle iOS-Browser sind WebKit-pflichtig;
-       Chrome/Firefox herausgefiltert). Wird als Attribut für das CSS (Header-
-       Blur-Abschaltung) gesetzt und unten als Engine-Guard benutzt: gemessen
-       in WebKit 26 — 30–50 ms Frame-Gaps pro Scroll-Frame vs. 17 ms in Chrome,
-       weil Blur über dem neu zeichnenden Canvas + Vollflächen-Rasterung +
-       JS-Glide dort drastisch teurer sind. */
+       Chrome/Firefox herausgefiltert). WEBKIT bleibt als Engine-Guard für
+       Pointer-/Render-Entscheidungen relevant; data-webkit bleibt ein
+       Engine-Marker für Styles. Der Header selbst nutzt auf allen Engines
+       opakes Papier ohne Blur. */
     const WEBKIT =
       /AppleWebKit/.test(navigator.userAgent) &&
       !/Chrom(e|ium)|Edg\//.test(navigator.userAgent);
@@ -300,7 +333,7 @@ export default function TrustHomeScripts() {
        Eine Taktquelle (D5): der Loop unten treibt Fortschrittsbalken, Falt-
        zustand, Tinte, Staub und Route. Zustand = reine Funktion des Scroll-
        fortschritts (Spec Abschnitt 4): Faltung = p exakt, Tinte = p mit
-       hartem Catch-up-Cap (≤ 180 ms, kein offener Glide). */
+       ruhigem Catch-up (feste Zeitkonstante, natives Scrollen). */
     const qc = document.getElementById("qc") as SVGGElement | null;
     const bgs = document.getElementById("bg") as SVGSVGElement | null;
     const pgE = document.getElementById("pg");
@@ -314,21 +347,9 @@ export default function TrustHomeScripts() {
     let tgt = { p: 0 };
     let shown = 0;
     let render: (p: number, moving: boolean, t: number) => void = () => {};
-    /* Hero-Teaser (Erste Sekunde): Zustand früh deklariert — render() wird
-       schon vor dem Teaser-Mount unten gerufen und darf hier nicht in die
-       TDZ laufen. Das Fade sitzt in render(), der Mount weiter unten. */
-    let teaserHost: HTMLElement | null = null;
-    let teaserDrawn = false;
-    let teaserLastOp = -1;
-    /* Position the document actually took for the wheel glide's last step. A
-       scroll event landing exactly there is the page's own motion, not reader
-       input, so it must not push the bound above: measured, the glide outlives
-       the last notch by ~0.6 s and that delay alone put the rest past the
-       acceptance window. -1 is a position the document can never hold. */
-    let glideLandedAt = -1;
     /* Scrollable range of the document, read once and kept. While the frame
        loop has dirtied layout, every scrollHeight or getBoundingClientRect read
-       in a scroll or wheel handler forces a fresh layout: measured 10.2 layouts
+       in a scroll or pointer handler forces a fresh layout: measured 10.2 layouts
        per wheel notch. Refreshed only where layout can actually change —
        setup, resize, load, fonts. */
     let docMaxScroll = 0;
@@ -354,14 +375,10 @@ export default function TrustHomeScripts() {
       relayoutMap();
     };
     refreshDocMetrics();
-    /* Registered outside the figure block: the wheel glide reads the same
-       range and mounts on its own conditions. */
-    const onDocResize = () => refreshDocMetrics();
-    addEventListener("resize", onDocResize);
-    document.fonts?.ready.then(refreshDocMetrics);
+    /* Resize and font relayouts are owned by setupTextReveals below. Keeping
+       them here as well would run the expensive fold measurement twice. */
     addEventListener("load", refreshDocMetrics, { once: true });
     cleanups.push(() => {
-      removeEventListener("resize", onDocResize);
       removeEventListener("load", refreshDocMetrics);
     });
     if (qc && bgs && pgE && phE) {
@@ -375,6 +392,7 @@ export default function TrustHomeScripts() {
         vb: [number, number];
         mounted: Mounted[];
         seq: ReturnType<typeof sequence>;
+        active: Mounted | null;
         wrap: HTMLDivElement;
         inner: HTMLDivElement;
         svg: SVGSVGElement;
@@ -437,10 +455,10 @@ export default function TrustHomeScripts() {
           inkLayer?.appendChild(wrap);
           const figStrokes = fig.strokes();
           const mounted = isQc
-            ? mountStrokes(qc, figStrokes, { singlePass: LOW, skipConstruction: LOW })
-            : mountStrokes(svg, figStrokes, { singlePass: LOW });
+            ? mountStrokes(qc, figStrokes, { singlePass: LOW, skipConstruction: LOW, minStrokeWidth: 0.8 })
+            : mountStrokes(svg, figStrokes, { singlePass: LOW, minStrokeWidth: 0.8 });
           const seq = sequence(mounted);
-          prints.push({ lane: plan.lane, figIndex, vb: fig.vb, mounted, seq, wrap, inner, svg, labelEl: label, labelH: 0, pLo: 0, pHi: 1, docY: 0, x: 0, w: 0, lastD: -1, lastVis: "", lastTf: "", lastOp: "", lastWC: "auto", wDrawn: 0, wrapH: 0, kx: 1, ky: 1, tfx: 0, tfy: 0, tfs: 1, visHidden: false, culled: false, noRoom: false });
+          prints.push({ lane: plan.lane, figIndex, vb: fig.vb, mounted, seq, active: null, wrap, inner, svg, labelEl: label, labelH: 0, pLo: 0, pHi: 1, docY: 0, x: 0, w: 0, lastD: -1, lastVis: "", lastTf: "", lastOp: "", lastWC: "auto", wDrawn: 0, wrapH: 0, kx: 1, ky: 1, tfx: 0, tfy: 0, tfs: 1, visHidden: false, culled: false, noRoom: false });
         });
       }
 
@@ -749,6 +767,50 @@ export default function TrustHomeScripts() {
           else s.el.style.top = `${Math.round(bigStampY)}px`;
         }
       };
+      /* Die Filing-Zeile liegt im Canvas und hat daher keine DOM-Box. Für
+         die Kollisionsprüfung messen wir ihre Breite mit derselben Canvas-
+         Schrift und Tracking wie der Renderer. */
+      const measureFilingLabelWidth = () => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        if (!ctx) return 160; /* konservativ: im Zweifelsfall ausblenden */
+        const stack = getComputedStyle(document.documentElement)
+          .getPropertyValue("--font-plex-mono")
+          .trim();
+        ctx.font = `500 11px ${stack || "monospace"}`;
+        return measureTrackedText(ctx, FILING_LABEL, FILING_LABEL_TRACKING);
+      };
+      /* Element-Boxen sind zu breit für Inline-Text und zu schmal für
+         überlaufende Glyphen. Range-Rechtecke beschreiben die tatsächlich
+         gerenderten Textzeilen einschließlich ihrer Zeilenumbrüche. */
+      const filingTextRects = () => {
+        const out: Array<{ left: number; right: number; top: number; bottom: number }> = [];
+        const main = document.querySelector("main");
+        if (!main) return out;
+        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node) {
+          const parent = node.parentElement;
+          const text = node.textContent ?? "";
+          if (parent && text.trim() && !parent.closest("script, style, noscript, template")) {
+            const style = getComputedStyle(parent);
+            if (style.display !== "none" && style.visibility !== "hidden") {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              for (const r of range.getClientRects()) {
+                if (r.width < 1 || r.height < 1) continue;
+                out.push({
+                  left: r.left,
+                  right: r.right,
+                  top: r.top + scrollY,
+                  bottom: r.bottom + scrollY,
+                });
+              }
+            }
+          }
+          node = walker.nextNode();
+        }
+        return out;
+      };
       relayoutMap = () => {
         const tops = sectionTops();
         const maxScroll = M.max(1, docMaxScroll);
@@ -757,26 +819,26 @@ export default function TrustHomeScripts() {
         model = buildFoldModel(tops, stops, maxScroll, innerHeight);
         stage?.setTheme(readTheme());
         /* Deckel-Filing (Doppelrule + „FILED 2026", Canvas, Deckelrand
-           −54/−40/−34): nur zeichnen, wenn der Textband-Bereich frei von
-           Content ist. Mobil fällt der Deckelrand mitten in den Hero — dort
-           bleibt nur die Falzlinie (h1 einbezogen, den measureBlockers nicht
-           kennt). Gemessen wird die echte Überlappungsbreite (Zeile
-           ~20..122 px): auf Desktop streift die Zeile nur die linke
-           H1-Boxkante — das ist die beabsichtigte Randlage, keine
-           Kollision. */
+           −54/−40/−34): nur zeichnen, wenn die tatsächliche Textzeile und
+           ihre Glyphen genug Abstand zum Content haben. Eine berührende
+           Randlage ist keine freie Randlage: Sie liest sich sonst als ein
+           zusammenhängender Satz wie „FILED 2026preserve …“. */
         const filingClear = (() => {
-          const bandTop = model.lanes[0].bottom - 66;
-          const bandBottom = model.lanes[0].bottom - 26;
-          const lineLeft = 18;
-          const lineRight = 122;
-          for (const el of document.querySelectorAll("main h1, main h2, main h3, main p, main a, main li, main article")) {
-            const r = el.getBoundingClientRect();
-            if (r.width < 40 || r.height < 10) continue;
-            if (r.bottom + scrollY <= bandTop || r.top + scrollY >= bandBottom) continue;
-            const overlap = M.min(lineRight, r.x + r.width) - M.max(lineLeft, r.x);
-            if (overlap > 24) return false;
-          }
-          return true;
+          const baseline = model.lanes[0].bottom - FILING_LABEL_BASELINE_OFFSET;
+          const label = {
+            left: FILING_LABEL_X,
+            right: FILING_LABEL_X + measureFilingLabelWidth(),
+            top: baseline - 12,
+            bottom: baseline + 4,
+          };
+          const clearanceX = 16;
+          const clearanceY = 4;
+          return !filingTextRects().some((r) =>
+            r.left < label.right + clearanceX &&
+            r.right > label.left - clearanceX &&
+            r.top < label.bottom + clearanceY &&
+            r.bottom > label.top - clearanceY,
+          );
         })();
         stage?.setModel({
           width: innerWidth,
@@ -817,8 +879,7 @@ export default function TrustHomeScripts() {
       pc.setAttribute("stroke", "#3B352B");
       pc.setAttribute("stroke-width", "0.55");
       pc.setAttribute("style", "opacity:0;transition:opacity .5s");
-      pc.innerHTML =
-        '<path d="M-3.2-11H3.2V-64H-3.2Z" fill="#D9B45A"/><path d="M-3.2-11 0 0 3.2-11Z" fill="#E8D3A8"/><path d="M-1.2-4 0 0 1.2-4Z" fill="#3B352B"/><path d="M-3.2-70H3.2V-64H-3.2Z" fill="#A9A9A0"/><path d="M-3.2-70V-74Q0-77 3.2-74V-70Z" fill="#C46A5A"/>';
+      pc.innerHTML = PENCIL_MARKUP;
       /* Its own layer, not a child of #bg: the per-frame transform below is
          the page's dominant layout source, and a transform attribute on a <g>
          inside #bg costs one layout event per frame where the same write on a
@@ -863,6 +924,15 @@ export default function TrustHomeScripts() {
       let lastPrintsShown = -1;
       let lastHooks = { p: -1, shown: -1 };
       const activePen: { mounted: Mounted | null; print: PrintRec | null } = { mounted: null, print: null };
+      let penVisible = false;
+      const setPenVisible = (visible: boolean) => {
+        if (penVisible === visible) return;
+        penVisible = visible;
+        /* Fade in gently, but never leave a floating pencil during the
+           half-second fade after its drawing has disappeared. */
+        pc.style.transition = visible ? "opacity 160ms" : "none";
+        pc.style.opacity = visible ? "1" : "0";
+      };
 
       /* Test-Hooks (Verifikation): p, shown und f_1..f_6 als reine Werte. */
       const publishHooks = (p: number, shownV: number, f: number[], reduce: boolean) => {
@@ -917,16 +987,37 @@ export default function TrustHomeScripts() {
         const dRounded = M.round(d * 2000) / 2000;
         if (dRounded !== pr.lastD) {
           pr.lastD = dRounded;
-          const act = applyProgress(pr.seq.segments, dRounded, pr.seq.constructionEnd, pr.seq.constructionFadeEnd);
-          if (act && dRounded > 0.004 && dRounded < 0.996) {
+          /* Keep the active stroke between dash rounding steps. Otherwise the
+             pencil disappears on frames where scroll advances but dRounded
+             does not, which makes the macro motion look like a flicker. */
+          pr.active = applyProgress(pr.seq.segments, dRounded, pr.seq.constructionEnd, pr.seq.constructionFadeEnd);
+        }
+        const act = pr.active;
+        const fSh = reduce ? 1 : fLanes[pr.lane - 1] ?? 0;
+        const reveal = printReveal(fSh);
+        /* A print without a collision-free band must not remain as a ghost
+           over a card or another drawing. Hide the complete print; the pencil
+           will use the next visible print instead of drawing on empty paper. */
+        pr.visHidden = pr.noRoom || reveal.opacity < 0.02;
+        if (act && dRounded > 0.004 && dRounded < 0.996 && !pr.visHidden) {
+          const viewportY = pr.docY - y;
+          const intersects = viewportY < innerHeight && viewportY + pr.wrapH > 0;
+          const distance = M.abs(viewportY + pr.wrapH / 2 - innerHeight / 2);
+          const current = activePen.print;
+          const currentDistance = current
+            ? M.abs(current.docY - y + current.wrapH / 2 - innerHeight / 2)
+            : Infinity;
+          /* Several lanes can scrub at once. Keep the nearest visible print
+             instead of letting a later, off-screen print steal the pencil. */
+          if (intersects && (!current || distance < currentDistance)) {
             activePen.mounted = act;
             activePen.print = pr;
           }
         }
-        const fSh = reduce ? 1 : fLanes[pr.lane - 1] ?? 0;
-        const reveal = printReveal(fSh);
-        pr.visHidden = reveal.opacity < 0.02;
-        const vis = pr.noRoom || pr.visHidden ? "hidden" : "visible";
+        /* noRoom hides the complete print, including its drawing. A crowded
+           decorative print must never overlap the content it was meant to
+           annotate; content and finished card figures always win. */
+        const vis = pr.visHidden ? "hidden" : "visible";
         if (vis !== pr.lastVis) {
           pr.lastVis = vis;
           pr.wrap.style.visibility = vis;
@@ -1027,18 +1118,6 @@ export default function TrustHomeScripts() {
         }
         /* Stempel: Einmal-Animation, danach statisch gesetzt (D7). */
         updateStamps();
-        /* Hero-Teaser: bleibt in der ersten Sekunde stehen und weicht dem
-           ersten Falz — Opacity 1→0 zwischen p 0.05 und 0.11 (reine
-           Opacity, kein Layout). */
-        if (teaserHost && teaserDrawn) {
-          /* Reduce: statisch gezeichnet und sichtbar lassen (der initiale
-             render(1) würde p=1 melden und den Teaser sonst sofort töten). */
-          const op = reduce ? 1 : Math.round((1 - smoothstep(0.05, 0.11, p)) * 1000) / 1000;
-          if (op !== teaserLastOp) {
-            teaserLastOp = op;
-            teaserHost.style.opacity = String(op);
-          }
-        }
         /* The top bar tracks reading progress directly (scrollY over the
            document) — never the ink's catch-up. The phase note stays the
            drawing's own indicator. */
@@ -1055,7 +1134,7 @@ export default function TrustHomeScripts() {
         /* visHidden: ein geculter Print (Visibility hidden außerhalb ±900px)
            darf den Stift nie sichtbar halten — sonst zeichnet er sichtbar
            in leeres Papier, während das Papier weitergescrollt ist. */
-        if (act && prAct && !reduce && !prAct.visHidden) {
+        if (act && prAct && !reduce && !prAct.visHidden && !prAct.culled) {
           const k = M.max(0, M.min(1, (prAct.lastD - act.start) / Math.max(1e-6, act.end - act.start)));
           const q = act.main.getPointAtLength(act.L * k);
           /* Die Spitze reitet exakt auf dem Tintenende. Früher glitt sie bei
@@ -1088,8 +1167,8 @@ export default function TrustHomeScripts() {
           const ctm = penCtm;
           penSvg.style.transform =
             `translate(${(ctm.a * penX + ctm.c * penY + ctm.e).toFixed(1)}px,` +
-            `${(ctm.b * penX + ctm.d * penY + ctm.f).toFixed(1)}px) scale(${M.hypot(ctm.a, ctm.b)})` +
-            ` rotate(${(38 + wobble).toFixed(1)}deg)`;
+            `${(ctm.b * penX + ctm.d * penY + ctm.f).toFixed(1)}px) scale(${PENCIL_SCREEN_SCALE})` +
+            ` rotate(${(PENCIL_ROTATION + wobble).toFixed(1)}deg)`;
           /* Rand-Lift: Die Spitze reitet nur, solange sie im sichtbaren
              Bereich liegt. Zieht die Tinte den unsichtbaren Teil einer
              Zeichnung (der Print ist teils unter dem Screen-Rand), hängt
@@ -1098,9 +1177,9 @@ export default function TrustHomeScripts() {
           const sx = ctm.a * penX + ctm.c * penY + ctm.e;
           const sy = ctm.b * penX + ctm.d * penY + ctm.f;
           const onSheet = sy > -6 && sy < innerHeight - 10 && sx > -6 && sx < innerWidth + 6;
-          pc.style.opacity = moving && onSheet ? "1" : "0";
+          setPenVisible(moving && onSheet);
         } else {
-          pc.style.opacity = "0";
+          setPenVisible(false);
         }
         /* #ph benennt die Phase weiter — Schwellen aus demselben p
            (Choreografie Abschnitt 5, „#ph bleibt"). */
@@ -1123,7 +1202,7 @@ export default function TrustHomeScripts() {
          below within the fixed budget, at the pace of a hand. */
       const onScroll = () => {
         tgt = targetOf();
-        /* PERF: no synchronous render here. During the wheel glide a scroll
+        /* PERF: no synchronous render here. During native scrolling a scroll
            event fires every frame; the frame loop picks it up on its next
            rAF — a one-frame delay at the catch-up rate is invisible. */
         kickLoop();
@@ -1287,6 +1366,10 @@ export default function TrustHomeScripts() {
       };
       const showInvite = () => {
         idleTimer = 0;
+        /* A visible invitation already owns its measured position. Scroll
+           events may re-arm the timer, but must not rewrite the same styles
+           and invalidate style layout again while the reader is resting. */
+        if (invite.hasAttribute("data-on")) return;
         if (!canInk() || inkDrawing || editableActive() || penMode) return;
         if (introLive()) {
           /* Intro steht noch: kurz später wieder versuchen (Fade + Abbau
@@ -1556,437 +1639,13 @@ export default function TrustHomeScripts() {
       pgE?.style.setProperty("transform", "scaleX(0)");
     }
 
-    /* ---------------- the calm scroll ---------------- */
-    /* Wheel input glides instead of snapping: one notch adds a slightly
-       smaller distance that the page then eases toward, so the drawing and
-       the writing ride at the pace of a hand, not a flick. Touch, keyboard,
-       scrollbar drags, anchor jumps and reduced motion stay native.
-       WebKit (Safari) nimmt am Glide bewusst nicht teil: Safari scrollt
-       kompositorisiert auf dem eigenen Momentum — mit preventDefault +
-       rAF-scrollTo wäre JEDE Scroll-Bewegung an den Main-Thread gebunden,
-       der in WebKit pro Frame 30–50 ms braucht (gemessen) → sichtbares
-       Hacken. Nativ gleitet Safaris Trackpad ohnehin; Scrub, Falz und
-       Tinte hängen am scroll-Event und funktionieren identisch. */
-    if (matchMedia("(pointer: fine)").matches && !WEBKIT) {
-      let wheelTarget = scrollY;
-      let wheelRaf = 0;
-      let wheelOn = false;
-      let lastSetY = scrollY;
-      let wheelLastT = 0;
-      const canScrollNatively = (target: EventTarget | null, deltaY: number) => {
-        let el = target instanceof Element ? target : null;
-        while (el && el !== document.body && el !== document.documentElement) {
-          if (el.matches("textarea, select, [contenteditable]:not([contenteditable='false']), [data-native-scroll]")) {
-            return true;
-          }
-          if (el instanceof HTMLElement) {
-            const overflowY = getComputedStyle(el).overflowY;
-            if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") && el.scrollHeight > el.clientHeight) {
-              const canMoveUp = deltaY < 0 && el.scrollTop > 0.5;
-              const canMoveDown = deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 0.5;
-              if (canMoveUp || canMoveDown) return true;
-            }
-          }
-          el = el.parentElement;
-        }
-        return false;
-      };
-      const wheelStep = (t: number) => {
-        if (motionReduce()) {
-          wheelOn = false;
-          wheelTarget = scrollY;
-          return;
-        }
-        /* dt-normalised exponential glide: identical feel on 60 Hz and
-           120 Hz displays. */
-        const wdt = wheelLastT ? M.min(64, M.max(1, t - wheelLastT)) : 16.7;
-        wheelLastT = t;
-        const dy = wheelTarget - scrollY;
-        if (M.abs(dy) < 0.5) {
-          scrollTo({ top: wheelTarget, behavior: "instant" });
-          glideLandedAt = scrollY;
-          wheelOn = false;
-          return;
-        }
-        const wasY = scrollY;
-        lastSetY = scrollY + dy * (1 - M.exp(-wdt / 185));
-        scrollTo({ top: lastSetY, behavior: "instant" });
-        /* A display can only express whole (or half) pixels, so a step below
-           its scroll quantum moves the document not at all — measured: asking
-           for 100.4316 leaves scrollY at 100 forever. The gap would then never
-           drop under the exit test and the glide would run at 60 fps for as
-           long as the page is open. Land on the target instead of stalling. */
-        if (M.abs(scrollY - wasY) < 1e-6) {
-          lastSetY = wheelTarget;
-          scrollTo({ top: lastSetY, behavior: "instant" });
-          wheelOn = false;
-        }
-        /* Read back, not the requested value: the document quantizes the step,
-           so only what it took can match the scroll event that follows. */
-        glideLandedAt = scrollY;
-        if (wheelOn) wheelRaf = requestAnimationFrame(wheelStep);
-      };
-      const onWheel = (e: WheelEvent) => {
-        /* ctrl+wheel is pinch-zoom; horizontal deltas scroll natively. */
-        if (e.ctrlKey || e.deltaY === 0 || motionReduce()) return;
-        /* Editable and overflow regions keep their own native wheel behavior.
-           Stop any page glide first, so it cannot move the document underneath. */
-        if (canScrollNatively(e.target, e.deltaY)) {
-          if (wheelOn) cancelAnimationFrame(wheelRaf);
-          wheelOn = false;
-          wheelTarget = scrollY;
-          lastSetY = scrollY;
-          return;
-        }
-        e.preventDefault();
-        /* A fresh gesture starts from wherever the page actually is, so
-           keyboard or scrollbar moves before it are never fought. */
-        if (!wheelOn) wheelTarget = scrollY;
-        const raw = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-        wheelTarget = M.max(0, M.min(docMaxScroll, wheelTarget + raw * 0.75));
-        if (!wheelOn) {
-          wheelOn = true;
-          wheelLastT = 0;
-          wheelRaf = requestAnimationFrame(wheelStep);
-        }
-      };
-      /* Anything that moves the page outside the glide (keyboard, scrollbar,
-         anchor links) hands control straight back to the reader. */
-      const onWheelScroll = () => {
-        if (wheelOn && M.abs(scrollY - lastSetY) > 2) {
-          cancelAnimationFrame(wheelRaf);
-          wheelOn = false;
-          wheelTarget = scrollY;
-        } else if (!wheelOn) {
-          wheelTarget = scrollY;
-        }
-      };
-      addEventListener("wheel", onWheel, { passive: false });
-      addEventListener("scroll", onWheelScroll, { passive: true });
-      cleanups.push(() => {
-        removeEventListener("wheel", onWheel);
-        removeEventListener("scroll", onWheelScroll);
-        if (wheelOn) cancelAnimationFrame(wheelRaf);
-      });
-    }
+    /* ---------------- native scrolling ---------------- */
+    /* Never cancel wheel events here. Trackpads and mouse wheels keep their
+       native momentum, and nested scroll regions keep their own gesture.
+       The pencil still eases toward scroll progress in the frame loop below;
+       that is drawing catch-up, not a second scroll controller. */
 
     /* ---------------- figure engine (IO + hover replay) ---------------- */
-    /* Text schreibt sich beim Scrollen — aber pro Block als EIN Element: der
-       ganze Satz sitzt in einem aria-hidden Ink-Span, dessen clip-path-Inset
-       die Tinte als Funktion des Scrollfortschritts freigibt (Einzeiler von
-       links wie mit der Hand, mehrzeilige Blöcke Zeile für Zeile von oben;
-       scrub up schreibt zurück). Vorher trug fast jeder Buchstabe einen
-       eigenen <span data-ch> — Tausende Knoten und ebenso viele Opacity-
-       Writes pro Frame, ein Layout-/Paint-Risiko auf Low-End-Geräten. Nur
-       die vom Annealing auserwählten Akzent-Buchstaben bleiben eigene Spans.
-       Elemente mit inline Markup (Links mit Pfeilen, gemischte Faces) können
-       nicht flachgebaut werden und nutzen den Legacy-Pfad (data-write /
-       data-reveal, ganzer Block). */
-    type Written = { el: HTMLElement; ink: HTMLElement; axis: "x" | "y"; start: number; end: number; lastP: number; masked: boolean };
-    const written: Written[] = [];
-    let disposeWritten = false;
-
-    /* Akzent-Buchstaben (das rote Ø des Wortmarks) — verstreut per simu-
-       liertem Quanten-Annealing (die klassische Emulation des D-Wave-Ver-
-       fahrens): Kandidaten sind die Buchstaben der großen Überschriften.
-       Die Energie bestraft Klumpen (zwei rote Buchstaben nahe beieinander
-       auf dem Blatt), doppelte Buchstaben und Abweichung von der ver-
-       streuten h3-Dichte — das Grundzustands-Muster liest sich Kreuz und
-       Quer. Deterministisch geseedet (kein Math.random): stabil über
-       Remounts und Reloads, reversibel im Scroll. */
-    const mulberry32 = (seed: number) => () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    interface AccCandidate {
-      el: HTMLElement;
-      isH3: boolean;
-      top: number;
-      letters: Array<{ ch: string; i: number }>;
-      on: boolean;
-      picks: number[]; /* Indizes in letters — lange Headlines tragen zwei */
-      maxPicks: number;
-    }
-    const accents: Array<{ el: HTMLElement; at: number; on: boolean }> = [];
-    const accCandidates: AccCandidate[] = [];
-    /* Kandidaten kommen aus dem reinen Satztext — die Planung braucht keine
-       Buchstaben-Spans im DOM, daher kann sie VOR dem Aufbau laufen. */
-    const collectAccent = (el: HTMLElement, text: string): AccCandidate | null => {
-      if (!el.matches("h1, h2, h3")) return null;
-      const letters = [...text]
-        .map((ch, i) => ({ ch, i }))
-        .filter((c) => c.i > 0 && /[a-zäöüß]/.test(c.ch)); /* Satzanfang bleibt Tinte */
-      if (letters.length < 3) return null;
-      const maxPicks = el.matches("h3") ? 1 : letters.length >= 22 ? 2 : 1;
-      const cand: AccCandidate = { el, isH3: el.tagName === "H3", top: 0, letters, on: !el.matches("h3"), picks: [], maxPicks };
-      accCandidates.push(cand);
-      return cand;
-    };
-    const planAccents = () => {
-      if (!accCandidates.length) return;
-      for (const c of accCandidates) {
-        /* Vor dem Aufbau gemessen: der Wipe beim Neubau ändert das Layout
-           nicht (dieselben Glyphen), die Blatt-Position bleibt gültig. */
-        c.top = c.el.getBoundingClientRect().top + scrollY;
-      }
-      const rnd = mulberry32(0x51a7);
-      for (const c of accCandidates) {
-        const set: number[] = [];
-        for (let guard = 0; set.length < c.maxPicks && guard < 40; guard += 1) {
-          const idx = Math.floor(rnd() * c.letters.length);
-          if (!set.includes(idx)) set.push(idx);
-        }
-        c.picks = set;
-        if (c.isH3) c.on = rnd() < 0.5;
-      }
-      const target = Math.round(accCandidates.filter((c) => c.isH3).length / 2);
-      const energy = () => {
-        const on = accCandidates.filter((c) => c.on);
-        let e = 0;
-        for (let i = 0; i < on.length; i += 1) {
-          const A = on[i];
-          for (let j = i + 1; j < on.length; j += 1) {
-            const B = on[j];
-            const d = Math.abs(A.top - B.top);
-            if (d < 420) e += (1 - d / 420) * 2.2; /* Klumpen auf dem Blatt */
-            for (const pa of A.picks) {
-              for (const pb of B.picks) {
-                if (A.letters[pa].ch === B.letters[pb].ch) e += 0.9; /* gleicher Buchstabe */
-              }
-            }
-          }
-          /* Zwei Buchstaben in einer Überschrift: nur mit Abstand (hart). */
-          if (A.picks.length === 2 && Math.abs(A.picks[0] - A.picks[1]) < 8) e += 2;
-        }
-        const h3on = on.filter((c) => c.isH3).length;
-        return e + Math.abs(h3on - target) * 1.4; /* verstreute Dichte */
-      };
-      /* Boltzmann-Schritte über Einschluss-Bits (h3) und Buchstaben-Indizes,
-         Temperatur geometrisch 1 → 0.01. */
-      let cur = energy();
-      let temp = 1;
-      for (let step = 0; step < 600; step += 1) {
-        temp = M.max(0.01, temp * 0.987);
-        const c = accCandidates[Math.floor(rnd() * accCandidates.length)];
-        const wasOn = c.on;
-        const wasPicks = c.picks;
-        if (c.isH3 && rnd() < 0.5) c.on = !c.on;
-        else {
-          const k = c.picks.length === 2 && rnd() < 0.5 ? 1 : 0;
-          let np = (c.picks[k] + 1 + Math.floor(rnd() * 3)) % c.letters.length;
-          for (let guard = 0; c.picks.length === 2 && Math.abs(np - c.picks[1 - k]) < 8 && guard < 12; guard += 1) {
-            np = (np + 1) % c.letters.length;
-          }
-          const next = c.picks.slice();
-          next[k] = np;
-          c.picks = next;
-        }
-        const dE = energy() - cur;
-        if (dE <= 0 || rnd() < Math.exp(-dE / temp)) cur += dE;
-        else {
-          c.on = wasOn;
-          c.picks = wasPicks;
-        }
-      }
-    };
-
-    /* Erst text sammeln, dann global annealen, dann aufbauen: die Wahl der
-       Akzent-Buchstaben hängt an der Blatt-Verteilung aller Überschriften. */
-    const stash: Array<{ el: HTMLElement; text: string; cand: AccCandidate | null }> = [];
-    document.querySelectorAll<HTMLElement>("main section:not(#top) h1, main section:not(#top) h2, main section:not(#top) h3, main section:not(#top) p, main section:not(#top) a, main h1").forEach((el) => {
-      /* data-no-write: funktionale Anmerkungen (z. B. der Diagramm-Scroll-
-         Hinweis) lesen sich sofort und nehmen nicht an der Schreibuhr teil. */
-      const isTextBlock = el.matches("h1, h2, h3, p") && !el.classList.contains("srOnly") && !el.hasAttribute("data-no-write");
-      const isStandaloneLink = el.tagName === "A" && !el.closest("p") && !el.querySelector("h1, h2, h3, p");
-      if (!(isTextBlock || isStandaloneLink)) return;
-
-      /* StrictMode remount: the first pass already built the ink span — the
-         clean sentence lives in the sr node, so the rebuild starts from it
-         (el.textContent would hold the sentence twice). */
-      const sr = el.querySelector<HTMLElement>("[data-sr]");
-      const text = sr?.textContent ?? el.textContent ?? "";
-      if (!text.trim() || (!sr && el.children.length > 0) || motionReduce()) {
-        /* Legacy path: uncover left-to-right like pencil writing as the
-           reveal enters view. The clip-path mask must sit INSIDE a reveal
-           container: IntersectionObserver respects clip-path, so an element
-           that carries the mask itself reports zero intersection and would
-           stay invisible forever — those reveal with opacity instead.
-           Ancestors only: closest() includes the element itself, and a
-           StrictMode remount would otherwise find the attribute this pass
-           set on the first run and clip it after all. */
-        if (el.parentElement?.closest("[data-reveal]")) el.setAttribute("data-write", "");
-        else el.setAttribute("data-reveal", "");
-        return;
-      }
-
-      stash.push({ el, text, cand: isTextBlock ? collectAccent(el, text) : null });
-    });
-    /* Erst wenn alle Kandidaten beisammen sind: das Annealing wählt global. */
-    planAccents();
-    /* Aufbau nach dem Annealing: erst jetzt stehen die Akzent-Indizes fest,
-       und nur sie werden zu eigenen Spans im sonst flachen Block. */
-    for (const { el, text, cand } of stash) {
-      el.dataset.written = "true";
-      /* Screen readers get the sentence whole; the ink span is aria-hidden. */
-      el.setAttribute("aria-label", text.replace(/\s+/g, " ").trim());
-      const srNode = document.createElement("span");
-      srNode.setAttribute("data-sr", "");
-      srNode.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;";
-      srNode.textContent = text.replace(/\s+/g, " ");
-      el.textContent = "";
-      el.appendChild(srNode);
-      const picks = new Set<number>();
-      if (cand?.on) for (const p of cand.picks) picks.add(cand.letters[p].i);
-      const ink = document.createElement("span");
-      ink.setAttribute("aria-hidden", "true");
-      ink.setAttribute("data-ink", "");
-      /* Fließtext läuft als zusammenhängende Textknoten; an jeder Akzent-
-         Stelle wird der Run geschnitten und ein Span eingesetzt. */
-      let run = "";
-      let i = -1;
-      const flush = () => {
-        if (run) {
-          ink.appendChild(document.createTextNode(run));
-          run = "";
-        }
-      };
-      for (const ch of text) {
-        i += 1;
-        if (picks.has(i)) {
-          flush();
-          const span = document.createElement("span");
-          span.textContent = ch;
-          span.setAttribute("data-acc", "");
-          span.classList.add(styles.writtenAcc);
-          ink.appendChild(span);
-          accents.push({ el: span, at: 0, on: false });
-        } else {
-          run += ch;
-        }
-      }
-      flush();
-      el.appendChild(ink);
-      written.push({ el, ink, axis: "x", start: 0, end: 0, lastP: -1, masked: false });
-    }
-
-    /* Each element writes across its own scroll window: ink starts when the
-       element's top crosses the lower viewport and settles by mid-screen. */
-    const measureWritten = () => {
-      /* The ink spans above change the document height, so the cached range
-         is re-read here rather than trusted from setup. */
-      refreshDocMetrics();
-      const maxScroll = docMaxScroll;
-      for (const w of written) {
-        const top = w.el.getBoundingClientRect().top + scrollY;
-        /* Windows never run past the end of the document: the closing lines
-           (footer links, colophon) would otherwise keep writing toward a
-           scroll position that does not exist and never finish. */
-        /* K4 „Schreib-Wende": Setup und Punchline hängen an der Falz-
-           Dramaturgie. Das Fenster beginnt, sobald der Block unter den
-           Falz-Leseflur rückt (1.05 vh), und endet knapp HINTER dem eigenen
-           Falz-Anker (0.52 vh) — die Headline ist fertig, wenn ihre Falz-
-           ebene offen ist, statt mid-word am Anker zu verharren. */
-        w.start = top - innerHeight * 1.05;
-        w.end = M.min(maxScroll, M.max(w.start + 80, top - innerHeight * 0.52));
-        /* Einzeiler schreiben seitlich (in Stift-Richtung), mehrzeilige
-           Blöcke geben ihre Zeilen von oben frei — neu entschieden pro
-           Messung, weil Umbruch und Fonts nachziehen können. */
-        const cs = getComputedStyle(w.el);
-        const lineH = Number.parseFloat(cs.lineHeight) || Number.parseFloat(cs.fontSize) * 1.6;
-        w.axis = w.el.offsetHeight <= lineH * 1.6 ? "x" : "y";
-      }
-      /* K4 „Schreib-Wende" — Akzente: der rote Buchstabe ist der Punkt hinter
-         dem Satz, nicht der Tippfehler im Wort. Er flippt erst beim
-         Blockabschluss (Ende des eigenen Schreibfensters) — die Punchline
-         ist komplett geschrieben, DANN setzt die Prüf-marke. Rückwärts
-         scrollen dreht ihn mit zurück (reine Funktion von shownY). */
-      const endByBlock = new Map<HTMLElement, number>();
-      for (const w of written) endByBlock.set(w.el, w.end);
-      for (const a of accents) {
-        const host = a.el.closest<HTMLElement>("[data-written]");
-        const hostEnd = host ? endByBlock.get(host) : undefined;
-        a.at = hostEnd !== undefined
-          ? hostEnd
-          : a.el.getBoundingClientRect().top + scrollY - innerHeight * 0.6;
-      }
-    };
-    /* Weiche Schreibfront (Verfeinerung): wo mask-image existiert, löst eine
-       12-px-Feder an der Front den harten Inset-Clip ab (dokumentiertes
-       Restrisiko der DOM-Diät). Reine Funktion von p — scrub-treu und
-       reversibel; im Ruhzustand (p ≥ 1) räumt sie sich wie der Clip ab.
-       Ohne mask-Support bleibt der bewährte harte Clip. */
-    const inkMaskOk = typeof CSS !== "undefined" && CSS.supports("mask-image", "linear-gradient(#000, rgba(0,0,0,0))");
-    const renderWritten = (y: number) => {
-      for (const w of written) {
-        const p = y >= w.end ? 1 : y <= w.start ? 0 : (y - w.start) / (w.end - w.start);
-        if (p === w.lastP) continue;
-        w.lastP = p;
-        const st = w.ink.style as CSSStyleDeclaration & { webkitMaskImage: string };
-        if (inkMaskOk && p > 0 && p < 1) {
-          /* Schreiben: die Front (in Stift-Richtung) trägt die Feder. */
-          const pct = M.round(p * 1000) / 10;
-          const m = w.axis === "x"
-            ? `linear-gradient(90deg, #000 calc(${pct}% - 12px), rgba(0,0,0,0) ${pct}%)`
-            : `linear-gradient(180deg, #000 calc(${pct}% - 12px), rgba(0,0,0,0) ${pct}%)`;
-          if (w.masked !== true) {
-            w.masked = true;
-            w.ink.style.clipPath = "none"; /* kein Clip-Kontext neben der Maske */
-          }
-          st.webkitMaskImage = m;
-          w.ink.style.maskImage = m;
-        } else {
-          /* Fertig/verdeckt/Fallback: harte Front wie bisher, kein Masken-
-             kontext im Ruhzustand. */
-          if (w.masked !== false) {
-            w.masked = false;
-            st.webkitMaskImage = "none";
-            w.ink.style.maskImage = "none";
-          }
-          const inv = M.round((1 - p) * 1000) / 10;
-          w.ink.style.clipPath = p >= 1
-            ? "none"
-            : w.axis === "x"
-              ? `inset(0 ${inv}% 0 0)`
-              : `inset(0 0 ${inv}% 0)`;
-        }
-      }
-      /* Akzent-Buchstaben folgen derselben Scroll-Uhr. */
-      for (const a of accents) {
-        const on = y >= a.at;
-        if (on !== a.on) {
-          a.on = on;
-          if (on) a.el.setAttribute("data-acc-on", "");
-          else a.el.removeAttribute("data-acc-on");
-        }
-      }
-    };
-    measureWritten();
-    /* The eased scroll the ink follows — starts caught up with the reader. */
-    let shownY = scrollY;
-    renderWritten(shownY);
-    /* Scroll feeds the shared frame loop; the ink eases there, like the hand. */
-    const onScrollWritten = () => kickLoop();
-    addEventListener("scroll", onScrollWritten, { passive: true });
-
-    const onResizeWritten = () => {
-      measureWritten();
-      renderWritten(shownY);
-    };
-    addEventListener("resize", onResizeWritten);
-    cleanups.push(() => {
-      removeEventListener("scroll", onScrollWritten);
-      removeEventListener("resize", onResizeWritten);
-      disposeWritten = true;
-    });
-    document.fonts?.ready.then(() => {
-      if (disposeWritten) return;
-      measureWritten();
-      renderWritten(shownY);
-      settleFoldAnchor();
-    });
-
     /* Rückportal (Teil II, Schritt 14): der Provider setzt den Knick-Anker
        bereits vor dem First Paint; sobald das Layout final ist (Fonts!),
        zieht diese Einmal-Korrektur nach und räumt das Flag weg. Der
@@ -2013,20 +1672,33 @@ export default function TrustHomeScripts() {
     };
     settleFoldAnchor();
 
-    document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((item) => {
-      Array.from(item.children).forEach((child, index) => {
-        if (!(child instanceof HTMLElement) || child.tagName === "SVG") return;
-        /* Character-written hosts own their ink; the block stagger would
-           double-animate them. */
-        if (child.hasAttribute("data-written")) return;
-        child.setAttribute("data-reveal-child", "");
-        child.style.setProperty("--reveal-child-delay", `${M.min(index * 85, 340)}ms`);
-      });
+    /* ---------------- readable text reveals ---------------- */
+    /* Text never follows the scroll writer. The helper owns its observers and
+       restores the original DOM on StrictMode cleanup; pencil drawings keep
+       their own drawOnce/Stift-Scrub engine below. */
+    const disposeTextReveals = setupTextReveals({
+      motionReduce,
+      onLayout: refreshDocMetrics,
+      onFontsReady: settleFoldAnchor,
+      srOnlyClass: styles.srOnly,
     });
+    cleanups.push(disposeTextReveals);
 
-    /* One observer for both figures and scroll reveals. Intersecting targets
-       are sorted top-to-bottom so a batch entering the viewport reveals in
-       reading order with a small stagger, instead of all at once. */
+    /* Figures keep their own draw-once observer. Text and content blocks are
+       owned by setupTextReveals above, so no target has two reveal systems. */
+    const figMounts = new Map<SVGSVGElement, Mounted[]>();
+    const pendingFigures = new Set<SVGSVGElement>();
+
+    function revealFigure(el: SVGSVGElement) {
+      if (!pendingFigures.has(el)) return;
+      const mounted = figMounts.get(el);
+      if (!mounted) return;
+      pendingFigures.delete(el);
+      io.unobserve(el);
+      drawOnce(mounted, motionReduce() ? 1 : undefined);
+      el.setAttribute("data-on", "true");
+    }
+
     const io = new IntersectionObserver(
       (es) => {
         const hits = es
@@ -2036,39 +1708,23 @@ export default function TrustHomeScripts() {
               a.boundingClientRect.top - b.boundingClientRect.top ||
               a.boundingClientRect.left - b.boundingClientRect.left,
           );
-        hits.forEach((e, i) => {
-          const el = e.target as SVGSVGElement;
-          const mounted = figMounts.get(el);
-          if (mounted) {
-            io.unobserve(el);
-            drawOnce(mounted, motionReduce() ? 1 : undefined);
-            el.setAttribute("data-on", "true");
-          } else if (el.hasAttribute("data-reveal")) {
-            io.unobserve(el);
-            el.style.transitionDelay = `${M.min(i * 80, 400)}ms`;
-            el.setAttribute("data-on", "true");
-            const tid = setTimeout(() => {
-              el.style.transitionDelay = "";
-              /* Release the composited layer once the reveal has settled.
-                 1600 ms covers the worst case: 400 ms stagger plus the
-                 1100 ms transform transition. */
-              el.setAttribute("data-revealed", "");
-            }, 1600);
-            cleanups.push(() => clearTimeout(tid));
-          }
-        });
+        hits.forEach((e) => revealFigure(e.target as SVGSVGElement));
       },
       { threshold: 0.18, rootMargin: "0px 0px -6% 0px" },
     );
-    const figMounts = new Map<SVGSVGElement, Mounted[]>();
 
     const mountFigure = (el: SVGSVGElement, strokes: BuiltStroke[]) => {
       el.textContent = "";
       const mounted = mountStrokes(el, strokes, { singlePass: LOW });
       figMounts.set(el, mounted);
+      pendingFigures.add(el);
       io.observe(el);
       const replay = () => {
         if (motionReduce()) return;
+        if (pendingFigures.has(el)) {
+          revealFigure(el);
+          return;
+        }
         for (const m of mounted) {
           m.done = false;
           m.g.removeAttribute("data-done");
@@ -2111,56 +1767,32 @@ export default function TrustHomeScripts() {
       mountFigure(el, buildProductFig(el.dataset.fig ?? "cell"));
     });
 
-    /* Scroll reveals for content blocks (cards, columns, papers). */
-    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
-
     const diag = document.getElementById("philosophyDiagram") as SVGSVGElement | null;
     if (diag) mountFigure(diag, buildPhilosophyDiagram());
     const pipeline = document.getElementById("pipelineDiagram") as SVGSVGElement | null;
     if (pipeline) mountFigure(pipeline, buildPipelineFig());
-    cleanups.push(() => io.disconnect());
 
-    /* Erste Sekunde: der Hero-Teaser zeichnet das Konstruktions-Gerüst der
-       Cryostat-Zeichnung — das leichte Graphit-Gerüst, nicht die fertige
-       Figur, die in Bahn 4 auf ihren Auftritt wartet. Gestartet wird nach
-       der Übergabe des Intro-Brandakts (html.intro-live endet); ohne Intro
-       sofort. Nur Desktop-Budget: LOW-Geräte spielen den Teaser nicht. */
-    {
-      const host = document.querySelector<HTMLElement>("[data-hero-teaser]");
-      const svg = host?.querySelector("svg") ?? null;
-      if (host && svg && !LOW) {
-        const drawTeaser = () => {
-          if (teaserDrawn) return;
-          teaserDrawn = true;
-          svg.textContent = ""; /* StrictMode-Remount: keine Doppelstriche. */
-          const mountedTeaser = mountStrokes(svg, buildCryostat().slice(0, 8));
-          const seq = sequence(mountedTeaser);
-          if (motionReduce()) {
-            applyProgress(seq.segments, 1, seq.constructionEnd, seq.constructionFadeEnd);
-            return;
-          }
-          drawOnce(mountedTeaser, 2200);
-        };
-        if (!htmlEl.classList.contains("intro-live")) {
-          drawTeaser();
-        } else {
-          let kick = 0;
-          const mo = new MutationObserver(() => {
-            if (!htmlEl.classList.contains("intro-live")) {
-              mo.disconnect();
-              /* Eine Atemlänge nach der Übergabe hebt die Hand an. */
-              kick = window.setTimeout(drawTeaser, 240);
-            }
-          });
-          mo.observe(htmlEl, { attributes: true, attributeFilter: ["class"] });
-          cleanups.push(() => {
-            mo.disconnect();
-            if (kick) clearTimeout(kick);
-          });
+    /* IntersectionObserver can miss a figure during a fast scroll or anchor
+       jump. Once its reading line has been passed, finish it as well, so a
+       skipped figure is never left blank when the reader comes back. */
+    let figureScrollRaf = 0;
+    const revealSkippedFigures = () => {
+      if (!pendingFigures.size || figureScrollRaf) return;
+      figureScrollRaf = requestAnimationFrame(() => {
+        figureScrollRaf = 0;
+        for (const el of [...pendingFigures]) {
+          if (el.getBoundingClientRect().top < innerHeight * 0.94) revealFigure(el);
         }
-        teaserHost = host;
-      }
-    }
+      });
+    };
+    addEventListener("scroll", revealSkippedFigures, { passive: true });
+    revealSkippedFigures();
+    cleanups.push(() => {
+      removeEventListener("scroll", revealSkippedFigures);
+      if (figureScrollRaf) cancelAnimationFrame(figureScrollRaf);
+      pendingFigures.clear();
+      io.disconnect();
+    });
 
     /* Lazy frame loop: only runs while the hand is catching up with the
        scroll (or a replay is in flight). Idle pages cost no frames. */
@@ -2208,25 +1840,12 @@ export default function TrustHomeScripts() {
       }
       settleActive = anySettle;
       settleSettled = settleEnded;
-      /* Zeichen-Tinte folgt dem Scroll mit derselben Kurve (tau 38 ms). Ohne
-         diesen Schritt blieben alle Spans unter der ersten Bildschirmhöhe bei
-         der beim Mount gesetzten Deckkraft 0 stehen. */
-      let inkMoving = false;
-      const dy = scrollY - shownY;
-      if (M.abs(dy) > 0.5) {
-        shownY += dy * (1 - M.exp(-dt / 38));
-        renderWritten(shownY);
-        inkMoving = true;
-      } else if (shownY !== scrollY) {
-        shownY = scrollY;
-        renderWritten(shownY);
-      }
-      /* Faltung: die Tinte jagt den Scrollfortschritt mit fester Rate —
-         |shown − p| fällt binnen ≤ 180 ms unter 0.01 (Spec 6, A4: kein
-         offener Glide mehr), danach landet sie exakt auf p. */
+      /* Faltung: die Tinte folgt dem Scrollfortschritt mit einer ruhigeren
+         Zeitkonstante. So bleibt die Macro-Zeichnung sichtbar, statt nach
+         jedem Wheel-Notch in einem Blitz zu enden. */
       const d = tgt.p - shown;
       if (M.abs(d) > 0.001) {
-        shown += d * (1 - M.exp(-dt / 38));
+        shown += d * (1 - M.exp(-dt / INK_CATCH_UP_MS));
         if (M.abs(tgt.p - shown) <= 0.0012) shown = tgt.p;
         render(shown, true, t);
       } else if (shown !== tgt.p) {
@@ -2240,8 +1859,6 @@ export default function TrustHomeScripts() {
         render(shown, false, t); /* verflachende Cursor-Falten halten die Uhr wach */
       } else if (stage !== null && (stage.inkAlive || stage.inkNeedsFrame)) {
         render(shown, false, t); /* Freihand-Tinte: frische Punkte, Fade-Ausklang */
-      } else if (inkMoving) {
-        /* Tinte holt den Scroll ein — die Uhr bleibt wach bis zum Landen. */
       } else {
         /* Stop the loop once fold, ink and dust all reach their targets. */
         stopLoop();

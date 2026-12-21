@@ -1,20 +1,21 @@
 import { ImageResponse } from "next/og";
 import { productById } from "@/lib/products";
 import { siteDisplay } from "@/lib/site";
+import { ogFonts, ogFontFamily } from "@/lib/og-fonts";
 
 /* Colocated build-time OG card for TRACE (eigene Route, nicht über [id]) —
    gleiche Tafel wie src/app/world/[id]/opengraph-image.tsx, aber statisch und
    mit TRACE-Branding: statt der Fünfer-Nummer trägt das Feld das "T". */
 
 export const dynamic = "force-static";
-export const alt = "EPHEMORA TRACE product card with the summary and release status.";
+export const alt = "TRACE by Ephemora — know what affects your software";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const PAPER = "#E9E7E2";
-const CARBON = "#0A0C0F";
-const INK_SOFT = "#2A2E33";
-const RULE = "#5A6068";
+const PAPER = "#f1ead8";
+const CARBON = "#25211a";
+const INK_SOFT = "#5a5245";
+const RULE = "#cdc2a6";
 /* Diamine Green (Wada Nr. 242, globals.css --c-sage-deep) — die zweite Tinte
    in ihrer Rolle auf hellem Papier. Dieselbe Familie, die auf der Seite selbst
    den "verified"-Akzent trägt. */
@@ -35,7 +36,7 @@ export default function Image() {
           background: PAPER,
           color: CARBON,
           padding: "58px 72px 48px",
-          fontFamily: "sans-serif",
+          fontFamily: ogFontFamily.display,
         }}
       >
         <div
@@ -49,13 +50,14 @@ export default function Image() {
           <div
             style={{
               display: "flex",
+              fontFamily: ogFontFamily.mono,
               fontSize: 24,
               letterSpacing: "0.2em",
               color: SAGE_DEEP,
-              fontWeight: 700,
+              fontWeight: 500,
             }}
           >
-            EPHEMØRA / TRACE
+            TRACE by Ephemora
           </div>
           <div
             style={{
@@ -123,6 +125,7 @@ export default function Image() {
             alignItems: "center",
             borderTop: `2px solid ${RULE}`,
             paddingTop: 24,
+            fontFamily: ogFontFamily.mono,
             fontSize: 21,
             letterSpacing: "0.1em",
             color: INK_SOFT,
@@ -133,6 +136,6 @@ export default function Image() {
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: ogFonts },
   );
 }

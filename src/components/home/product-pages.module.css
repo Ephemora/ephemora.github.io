@@ -43,6 +43,11 @@
 /* Rück-Portal: volles Label am Desktop, kompaktes „← Map" erst mobil. */
 .navBackFull { display: inline; }
 .navBackShort { display: none; }
+/* Der längere TRACE-Anzeigename bekommt auf schmalen Screens eine kompakte
+   sichtbare CTA-Beschriftung; der Link behält den vollständigen Namen als
+   barrierefreien Namen. */
+.navCtaFull { display: inline; }
+.navCtaShort { display: none; }
 
 .navCta {
   display: inline-flex;
@@ -218,6 +223,8 @@
   .navBack { padding: 4px 6px; white-space: nowrap; }
   .navBackFull { display: none; }
   .navBackShort { display: inline; }
+  .navCtaFull { display: none; }
+  .navCtaShort { display: inline; }
   .navCta { gap: 5px; padding: 9px 8px; white-space: nowrap; font-size: 10px; }
   /* Hero-Rhythmus mobil: der Streifen über dem Hero frisst schon ~230 px —
      die primäre Aktion muss trotzdem in die erste Sekunde kommen (Vorbild
@@ -294,6 +301,9 @@
    is what it says, Plex Mono is what it measured. */
 .page a { color: inherit; }
 .page a:hover { color: var(--accent-ink); }
+/* The filled primary plate needs dark ink; a generic link rule must not
+   inherit the page's light text color over it. */
+.page .primaryButton { color: var(--paper-raised); }
 .header {
   position: sticky;
   top: 0;
@@ -383,11 +393,9 @@
   padding: 11px 18px;
   border: 1px solid var(--page-pen);
   box-shadow: 1px 1px 0 rgb(74 69 59 / .22), -.5px -.4px 0 rgb(74 69 59 / .12);
-  color: var(--carbon);
   font: 500 13px/1.2 var(--font-mono), monospace;
   letter-spacing: .07em;
 }
-.primaryButton { background: transparent; }
 .primaryButton span { color: var(--page-mark); }
 .primaryButton:hover,
 .secondaryButton:hover { border-color: var(--accent-ink); background: var(--accent-soft); color: var(--carbon); }
@@ -529,8 +537,21 @@
   text-decoration-style: solid;
   text-decoration-color: var(--accent-ink);
 }
-.footer { color: var(--muted); font: 400 12px/1.4 var(--font-mono), monospace; letter-spacing: .07em; }
-.footer nav { color: var(--muted); }
+.footer {
+  color: var(--muted);
+  font: 500 11px/1.5 var(--font-mono), monospace;
+  letter-spacing: 0.08em;
+}
+.footer .wordmark { font-size: 30px; }
+.footer nav {
+  color: var(--muted);
+  font: 500 11px/1.5 var(--font-mono), monospace;
+  letter-spacing: 0.08em;
+}
+.footer nav a {
+  font: 400 14.5px/1.5 var(--font-newsreader), serif;
+  letter-spacing: 0;
+}
 
 /* Each section closes on a drafting-margin mark: a short hairline with a
    registration tick at its left end — the same margin language as the
@@ -718,7 +739,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  aspect-ratio: 900 / 620;
+  aspect-ratio: 200 / 140;
   pointer-events: none;
 }
 
@@ -735,25 +756,16 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(.18px .18px rgb(74 69 59 / .16));
 }
-
-[data-kind="correction"] .storyStroke { stroke: color-mix(in srgb, var(--page-pen) 68%, var(--accent-ink)); }
 
 .storyPen {
   opacity: 0;
-  filter: drop-shadow(.6px 1px 1px rgb(37 33 26 / .25));
+  pointer-events: none;
 }
 
 .storyPen path {
-  fill: #c99a63;
-  stroke: var(--carbon);
-  stroke-width: 1.1;
   stroke-linejoin: round;
 }
-
-.storyPen path:nth-child(2) { fill: none; stroke-width: .8; }
-.storyPen path:last-child { fill: var(--carbon); stroke: var(--carbon); }
 
 .storyCaption {
   margin: 0;
@@ -769,12 +781,12 @@
   .storyGrid { display: flex; flex-direction: column; gap: 0; }
   .storyFigure {
     order: -1;
-    /* Pinned below the sticky header (82px up to 640px, 67px below): the
-       measured header heights plus a small paper gap, so the plate never
-       slides underneath the bar at any scroll position. */
-    top: 92px;
+    /* Small screens scroll the plate with the beats. Keeping it sticky
+       would cover the next beat while it passes underneath. */
+    position: static;
+    top: auto;
     align-self: stretch;
-    aspect-ratio: 900 / 620;
+    aspect-ratio: 200 / 140;
     margin-bottom: 18px;
     padding: 8px 0 4px;
     background: var(--paper);
@@ -788,11 +800,6 @@
   .storyBeat h3 { font-size: clamp(24px, 7vw, 30px); }
   .storyBeat p { max-width: 44ch; font-size: 19px; }
   .storyCaption { font-size: 11px; }
-
-}
-
-@media (max-width: 640px) {
-  .storyFigure { top: 78px; }
 
 }
 
@@ -1044,6 +1051,12 @@
   visibility: hidden;
 }
 
+/* Während des Deck-Wechsels bleibt nur die aktive Caption lesbar. Die
+   darunterliegenden Tafeln dürfen als Tiefe sichtbar sein, ihre Texte nicht. */
+.screenTrack[data-screens="pinned"] .screenPlate:not([data-active="true"]) .plateCaption {
+  visibility: hidden;
+}
+
 /* Flug-Schatten: während die Tafel schwebt, liegt er am stärksten; beim
    Ankommen legt er sich auf ein ruhiges Basismaß — die Stapel-Tiefe. */
 .screenTrack[data-screens="pinned"] .plateFrame {
@@ -1051,6 +1064,13 @@
     1.5px 1px 0 rgb(74 69 59 / .2),
     -.6px -.4px 0 rgb(74 69 59 / .11),
     0 -9px 26px rgb(26 25 21 / calc(0.12 + 0.16 * (1 - var(--cover, 1))));
+}
+
+/* Auf kurzen Viewports die Tafel höhenabhängig verkleinern. So bleibt das
+   gesamte Screenshot innerhalb der Bühne statt an ihrer Kante abgeschnitten. */
+.screenTrack[data-screens="pinned"] .screenPlate .plateFrame {
+  width: min(100%, 980px, calc(150vh - var(--screen-header-h, 72px) - 240px));
+  width: min(100%, 980px, calc(150svh - var(--screen-header-h, 72px) - 240px));
 }
 
 /* Der Schrittzähler läuft nur im gepinnten Modus mit (kleines Mono-Register
@@ -1068,21 +1088,14 @@
   letter-spacing: .16em;
 }
 
-/* Download-Zähler (GitHub download_count, live): die Zahl ist Messwert —
-   trägt Carbon (volle Sache) auf dem Blatt, der Zusatz das gedämpfte Grau;
-   die Cobalt-Kante markiert die Datenquelle, ohne in den Text zu greifen. */
-.downloadCount {
+/* Ruhiger Release-Hinweis: Produktversion und GitHub-Release bleiben getrennt. */
+.releaseNote {
   margin: 14px 0 0;
   padding-left: 12px;
   border-left: 2px solid var(--c-cobalt, #2f6fed);
   color: var(--muted);
   font: 400 13px/1.5 var(--font-mono), monospace;
   letter-spacing: .07em;
-}
-
-.downloadCount strong {
-  color: var(--carbon);
-  font-weight: 600;
 }
 
 @media (max-width: 900px) {
@@ -1107,18 +1120,14 @@
 
 }
 
-/* Echte Screenshots (aus dem App-Repo, docs/images/) in derselben Platte wie
-   die Zeichnungen: 3:2 wie geliefert, cover rundet nur aufs Pixel aus. */
+/* Echte Screenshots in ihrem nativen Seitenverhältnis: keine erzwungene
+   3:2-Fläche, kein cover-Cropping und kein inneres Zoomen. Die width/height-
+   Attribute von next/image reservieren weiterhin das korrekte Layout-Verhältnis. */
 .plateClip { overflow: hidden; }
 .plateShot {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  /* Innerer Gegendzug: während die Platte hochfährt, sinkt der Shot im Rahmen
-     ein kleines Stück nach — Tiefe ohne Kit, im Default (--cover unset) ruht
-     das Bild. Der Standvorhalt 1.045 lässt Raum für die Fahrt. Ebenso in EINEM
-     transform statt Einzel-Properties (Browser-Reichweite, siehe oben). */
-  transform: translate3d(0, calc((1 - var(--cover, 1)) * 1.8%), 0) scale(1.045);
+  aspect-ratio: auto;
+  object-fit: contain;
 }

@@ -111,9 +111,10 @@ SVG pack remains the canonical mark for icons, OG images and print.
   padding below.
 - **Node:** circles live only on the architecture rail (drawStroke diagrams) —
   never as decoration in text sections.
-- **Arrows:** inline SVG for text links; `↗` for external targets (documented
-  rotation of the same glyph); `↓` as the mono scroll cue; `←` reserved for the
-  back portal. No other arrow characters in chrome.
+- **Arrows:** `↓` marks a same-page scroll anchor, `→` an internal page
+  navigation, and `↗` an external service (including `mailto:`/`tel:`). `←`
+  remains reserved for the back portal. Inline SVG is preferred for text-link
+  arrows; a glyph must never contradict the link destination.
 
 ## Three motion tempi
 1. **Paper moves heavy** — `ease-in-out`, 0.5–0.9 s. Sheets, panels, cards,
@@ -135,6 +136,12 @@ their markup disappears. Every font decision names its voice: `var(--font-caveat
 `var(--font-newsreader)`, `var(--font-plex-mono)` or the `--font-mono` token —
 `--font-sans`, `--font-display` and `--font-serif` deliberately do not exist as
 tokens; a voice that is needed is named.
+
+The static export does emit RSC payload files, but automatic Next `Link`
+prefetches produced aborted requests on the GitHub Pages export. Internal
+`Link` components therefore use `prefetch={false}`; click navigation and the
+custom transition layer remain client-side. Canonical URLs use
+`ephemora.github.io` exclusively through `src/lib/site.ts`.
 
 ## Copy
 Active voice, plain nouns, sentence case. Name what a tool does and what it does

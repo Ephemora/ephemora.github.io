@@ -28,7 +28,7 @@ import styles from "@/components/home/product-pages.module.css";
      ProductScrollStory. Erst nach der achten Tafel gibt der Track die Seite
      wieder frei. */
 
-/* Quellen: erster Akt aus dem App-Repo (EPHEMORA TRACE, docs/images/, Stand
+/* Quellen: erster Akt aus dem App-Repo (TRACE by Ephemora, docs/images/, Stand
    17.12.), zweiter Akt die dunklen Aufnahmen vom selben Tag — beide Sätze 1:1
    unter public/product/trace/, gleiche Namen wie dort, damit ein späteres
    Nachziehen neuer Shots diff-stabil bleibt. */

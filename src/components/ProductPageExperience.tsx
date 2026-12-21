@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { productById, products, type ProductId } from "@/lib/products";
+import { arrowForLink } from "@/lib/arrows";
 import { publicAssetPath } from "@/lib/site";
 import SkylineShowcase from "@/components/home/SkylineShowcase";
 import ProductScrollStory from "@/components/home/ProductScrollStory";
@@ -200,14 +201,14 @@ export function ProductPageExperience({ id }: { id: PublicProductId }) {
     <div className={`${styles.page} ${styles[id]}`}>
       <a className={styles.skipLink} href="#product-main">Skip to content</a>
       <header className={styles.header}>
-        <Link href="/" className={styles.wordmark} aria-label="EPHEMØRA home">EPHEM<span>Ø</span>RA</Link>
+        <Link prefetch={false} href="/" className={styles.wordmark} aria-label="EPHEMØRA home">EPHEM<span>Ø</span>RA</Link>
         <nav className={styles.navigation} aria-label="Product navigation">
           <PortalLink href={`/#${foldSection[id]}`} world="Ephemora" className={styles.navBack} aria-label="Back to the map">
             <span aria-hidden="true" className={styles.navBackShort}>←</span>
             <span aria-hidden="true" className={styles.navBackFull}>Back to the map</span>
           </PortalLink>
           <PortalLink href="/#philosophy" world="Ephemora">What connects them</PortalLink>
-          <Link className={styles.navCta} href={`/?product=${id}&intent=${story.intent}#contact`}>Build with EPHEMØRA <span aria-hidden="true">↗</span></Link>
+          <Link prefetch={false} className={styles.navCta} href={`/?product=${id}&intent=${story.intent}#contact`}>Build with EPHEMØRA <span aria-hidden="true">{arrowForLink(contactHref(id, story.intent))}</span></Link>
         </nav>
       </header>
 
@@ -228,9 +229,9 @@ export function ProductPageExperience({ id }: { id: PublicProductId }) {
               <p className={styles.lead}>{story.intro}</p>
               <div className={styles.heroActions}>
                 <a className={styles.primaryButton} href={story.primary.href} target={story.primary.external ? "_blank" : undefined} rel={story.primary.external ? "noopener noreferrer" : undefined}>
-                  {story.primary.label}<span aria-hidden="true">↗</span>
+                  {story.primary.label}<span aria-hidden="true">{arrowForLink(story.primary.href, story.primary.external)}</span>
                 </a>
-                {story.secondary && <a className={styles.secondaryButton} href={story.secondary.href} target={story.secondary.external ? "_blank" : undefined} rel={story.secondary.external ? "noopener noreferrer" : undefined}>{story.secondary.label}</a>}
+                {story.secondary && <a className={styles.secondaryButton} href={story.secondary.href} target={story.secondary.external ? "_blank" : undefined} rel={story.secondary.external ? "noopener noreferrer" : undefined}>{story.secondary.label}<span aria-hidden="true">{arrowForLink(story.secondary.href, story.secondary.external)}</span></a>}
               </div>
             </div>
             <figure className={styles.heroPlate}>
@@ -303,23 +304,23 @@ export function ProductPageExperience({ id }: { id: PublicProductId }) {
             <p>{story.buildCopy ?? `One conversation is enough. We’ll include ${product.name} in the inquiry so you don’t have to start from scratch.`}</p>
           </div>
           <div className={styles.closingRow}>
-            <Link className={styles.primaryButton} href={contactHref(id, story.intent)}>
-              {story.buildCta ?? "Start the conversation"} <span aria-hidden="true">↗</span>
+            <Link prefetch={false} className={styles.primaryButton} href={contactHref(id, story.intent)}>
+              {story.buildCta ?? "Start the conversation"} <span aria-hidden="true">{arrowForLink(contactHref(id, story.intent))}</span>
             </Link>
-            <Link className={styles.nextProduct} href={`/world/${nextProductId[id]}`}>
+            <PortalLink className={styles.nextProduct} href={`/world/${nextProductId[id]}`} world={productById[nextProductId[id]].name}>
               <span>Next product</span>
               <strong>{productById[nextProductId[id]].name}</strong>
               <p>{productById[nextProductId[id]].tagline}</p>
               <i aria-hidden="true">→</i>
-            </Link>
+            </PortalLink>
           </div>
         </section>
       </main>
 
       <footer className={styles.footer}>
-        <Link href="/" className={styles.wordmark}>EPHEM<span>Ø</span>RA</Link>
+        <Link prefetch={false} href="/" className={styles.wordmark}>EPHEM<span>Ø</span>RA</Link>
         <span>Company in formation · {product.name}</span>
-        <nav aria-label="Legal links"><Link href="/licenses" className={touch.footLink}>Licenses</Link><Link href="/privacy" className={touch.footLink}>Privacy</Link><Link href="/" className={touch.footLink}>All products</Link></nav>
+        <nav aria-label="Legal links"><Link prefetch={false} href="/licenses" className={touch.footLink}>Licenses</Link><Link prefetch={false} href="/privacy" className={touch.footLink}>Privacy</Link><Link prefetch={false} href="/" className={touch.footLink}>All products</Link></nav>
       </footer>
     </div>
   );

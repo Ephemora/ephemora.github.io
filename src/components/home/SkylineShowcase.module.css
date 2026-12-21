@@ -36,34 +36,23 @@
   white-space: nowrap;
 }
 
+.demoLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
 .demoLink small {
   font: 400 11px/1.4 var(--font-mono), monospace;
   letter-spacing: .02em;
   color: var(--muted);
+  white-space: normal;
 }
 
 .demoLink:hover small,
 .demoLink:focus-visible small {
   color: var(--accent-ink);
-}
-
-/* The grid: the demo city opens as a wide plate, four views follow two-up. */
-.grid {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 16px;
-}
-
-.item {
-  margin: 0;
-  min-width: 0;
-}
-
-.itemLead {
-  grid-column: 1 / -1;
 }
 
 /* A plate: the image sits in an etched frame; the caption block below reads
@@ -197,36 +186,6 @@
   color: var(--ink);
 }
 
-/* The measured facts: one mono rail, dated, with the guard-test note. */
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  margin: 22px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-  font: 500 12px/1.6 var(--font-mono), monospace;
-  letter-spacing: .05em;
-  color: var(--ink);
-}
-
-.fact {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.factDot {
-  color: var(--accent);
-}
-
-.factsNote {
-  margin: 6px 0 0;
-  font: 400 12px/1.6 var(--font-body), Georgia, serif;
-  color: var(--muted);
-}
-
 /* The lightbox: a solid ink sheet over everything, the plate centred with
    its gallery label beneath. Fixed positioning through a portal — page-level
    reveal transforms can never re-anchor it. */
@@ -336,10 +295,6 @@
 }
 
 @media (max-width: 700px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
   .galleryHead {
     flex-direction: column;
     align-items: stretch;

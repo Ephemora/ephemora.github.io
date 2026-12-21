@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import IntroBurn from "@/components/home/IntroBurn";
 import TrustHomeScripts from "@/components/home/TrustHomeScripts";
 import ContactRouter from "@/components/home/ContactRouter";
-import DownloadCta from "@/components/download/DownloadCta";
+import MotionToggle from "@/components/home/MotionToggle";
+import HomeDiorama from "@/components/home/HomeDiorama";
 import PortalLink from "@/components/home/PortalLink";
 import { productById } from "@/lib/products";
+import {
+  TRACE_PRODUCT_VERSION,
+  TRACE_RELEASE_TAG,
+  TRACE_RELEASE_URL,
+  TRACE_SOURCE_TAG,
+  TRACE_SOURCE_URL,
+} from "@/lib/trace";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
+import { arrowForLink } from "@/lib/arrows";
 import styles from "./home-trust.module.css";
 
 /* Home — "Trust Begins at Execution", second generation after review.
@@ -18,12 +27,12 @@ import styles from "./home-trust.module.css";
 export const metadata: Metadata = {
   title: "EPHEMØRA · Trust infrastructure for software that acts",
   description:
-    "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE (desktop), Cell (PyPI) and Skyline (open source) are available today.",
+    "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE by Ephemora (desktop), Cell (PyPI) and Skyline (open source) are available today.",
   alternates: { canonical: siteUrl() },
   openGraph: {
     title: "EPHEMØRA · Trust infrastructure for software that acts",
     description:
-      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE (desktop), Cell (PyPI) and Skyline (open source) are available today.",
+      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE by Ephemora (desktop), Cell (PyPI) and Skyline (open source) are available today.",
     siteName: "EPHEMØRA",
     type: "website",
     locale: "en_US",
@@ -34,11 +43,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EPHEMØRA · Trust infrastructure for software that acts",
     description:
-      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE (desktop), Cell (PyPI) and Skyline (open source) are available today.",
+      "EPHEMØRA builds tools that run software inside defined limits and keep a checkable record of what it did. TRACE by Ephemora (desktop), Cell (PyPI) and Skyline (open source) are available today.",
     images: [{ url: siteUrl("og/opengraph-image"), width: 1200, height: 630, alt: "EPHEMØRA · Trust Begins at Execution" }],
   },
 };
 
+const heroTitle = "Trust begins at execution.";
 const homeProductIds = ["skyline", "trace", "cell", "quburn", "enterprise", "compute"] as const;
 const homeProducts = homeProductIds.map((id) => ({ id, product: productById[id] }));
 
@@ -67,31 +77,64 @@ const philosophyPhases = [
   },
 ];
 
-const philosophyItems = [
-  { phase: "01 · Understand", heading: "Explore", sub: "See software as a city and learn by building", product: "Skyline", href: "/world/skyline" },
-  { phase: "02 · Execute", heading: "Run", sub: "Set clear limits around a program", product: "Cell", href: "/world/cell" },
-  { phase: "02 · Execute", heading: "Scope", sub: "Shape an engagement around real work", product: "Ephemora Enterprise", href: "/world/enterprise" },
-  { phase: "02 · Execute (in development)", heading: "Plan", sub: "Help shape compute around a job", product: "Compute", href: "/world/compute" },
-  { phase: "03 · Verify", heading: "Track", sub: "Connect a quantum job to its result", product: "QuBurn", href: "/world/quburn" },
+/* Die fünf Karten darunter sind eine reine Link-Reihe (UX-Review): die
+   Zuordnung Phase→Produkt trägt das Rail allein. Das Grid zitiert sie nur
+   noch als Nummer (Farbe/Position tun den Rest) — der wiederholte
+   Phasentext ist raus. Der in-development-Vorbehalt von Compute bleibt
+   als ehrliche Notiz an der Produktzeile, nicht als Text im Phasen-Tag. */
+const philosophyItems: Array<{
+  num: string;
+  heading: string;
+  sub: string;
+  product: string;
+  href: string;
+  dev?: boolean;
+}> = [
+  { num: "01", heading: "Explore", sub: "See software as a city and learn by building", product: "Skyline", href: "/world/skyline" },
+  { num: "02", heading: "Run", sub: "Set clear limits around a program", product: "Cell", href: "/world/cell" },
+  { num: "02", heading: "Scope", sub: "Shape an engagement around real work", product: "Ephemora Enterprise", href: "/world/enterprise" },
+  { num: "02", heading: "Plan", sub: "Help shape compute around a job", product: "Compute", href: "/world/compute", dev: true },
+  { num: "03", heading: "Track", sub: "Connect a quantum job to its result", product: "QuBurn", href: "/world/quburn" },
 ];
 
+/* Claim-first (UX-Review): scanning eyes read the bold first line — so each
+   column leads with the one-sentence claim and the source prose serves as
+   the proof line below. The claims compress what the cited documents
+   actually say; nothing beyond their scope. Each column is also an archival
+   record: the mono index and institution sit above the rule, while the
+   publication date and external-source hint form a separate footer. */
 const whyColumns = [
   {
+    record: "RECORD 01",
+    date: "MAY 2026",
+    dateTime: "2026-05",
+    institution: "CISA + partners",
     heading: "AI & Software Execution",
+    claim: "Agents that act need narrow privileges and records that can be checked.",
     copy: "A 2026 CISA-led guide flags privilege creep, misaligned behavior and opaque event records as risks of agentic AI and recommends avoiding broad, unrestricted access.",
-    source: "CISA + international partners · Agentic AI guidance (May 2026)",
+    source: "Agentic AI guidance",
     href: "https://www.cisa.gov/news-events/news/cisa-us-and-international-partners-release-guide-secure-adoption-agentic-ai",
   },
   {
+    record: "RECORD 02",
+    date: "MAR 2026",
+    dateTime: "2026-03",
+    institution: "U.S. GAO",
     heading: "Quantum Computing",
+    claim: "Big commitments need measurable progress, planned resources and clear owners.",
     copy: "A 2026 GAO review found the U.S. quantum strategy still lacks progress measures, future resource planning and clear agency roles, which makes accountable milestones essential.",
-    source: "U.S. GAO · Quantum strategy review (March 2026)",
+    source: "Quantum strategy review",
     href: "https://files.gao.gov/reports/GAO-26-107759/index.html",
   },
   {
+    record: "RECORD 03",
+    date: "SEP 2026",
+    dateTime: "2026-09",
+    institution: "NIST",
     heading: "Digital Trust & Verification",
+    claim: "Verification is a lifecycle duty: strong keys, checked tokens, controlled lifetimes.",
     copy: "NIST's 2026 guidance for agencies and cloud providers calls for stronger key management, token verification and lifecycle controls against forgery, theft and misuse.",
-    source: "NIST IR 8587 · Token & assertion security (September 2026)",
+    source: "IR 8587 · Token & assertion security",
     href: "https://csrc.nist.gov/pubs/ir/8587/final",
   },
 ];
@@ -176,15 +219,22 @@ export default function HomePage() {
         <div className={`${styles.wrap} ${styles.headerRow}`}>
           <a className={styles.wordmark} href="#top">EPHEM<span className={styles.wordmarkMark}>Ø</span>RA</a>
           <nav className={styles.nav} id="siteNav" aria-label="Main">
-            <a href="#products">Products</a>
-            <a href="#philosophy">Platform</a>
-            <a href="#how">How It Works</a>
-            <a href="#why">Why Now</a>
-            <a href="#markets">Markets</a>
-            <Link href="/playground">Playground</Link>
-            <a href="#contact">Contact</a>
+            <a className="nav-link" href="#products">Products</a>
+            <a className="nav-link" href="#philosophy">Platform</a>
+            <a className="nav-link" href="#how">How It Works</a>
+            <a className="nav-link" href="#why">Why Now</a>
+            <a className="nav-link" href="#markets">Markets</a>
+            <span className={styles.navDivider} aria-hidden="true" />
+            <Link prefetch={false} className={`nav-link ${styles.navPlayground}`} href="/playground">
+              Playground <span aria-hidden="true">{arrowForLink("/playground")}</span>
+            </Link>
+            <a className={`nav-link ${styles.navContact}`} href="#contact">Contact</a>
           </nav>
           <div className={styles.headerTools}>
+            {/* Motion-Schalter (UX-Review): der Code las "ephemora-motion"
+                an drei Stellen, nichts schrieb ihn. Der Toggle steht dauerhaft
+                im Sticky-Header und schreibt die Präferenz. */}
+            <MotionToggle />
             <button className={styles.menuBtn} id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
               <span aria-hidden="true" />
             </button>
@@ -198,13 +248,63 @@ export default function HomePage() {
           <div className={styles.wrap}>
             <div className={styles.heroBox}>
               <p className={styles.kicker}>Trust infrastructure for software that acts</p>
-              <h1 className={styles.title}>Trust begins at execution.</h1>
-              <p className={styles.lead}>
-                We build tools to understand software, control how it executes and preserve verifiable records of what happened.
+              <h1 className={styles.title} aria-label={heroTitle}>
+                {heroTitle.split(" ").map((word, wordIndex, words) => (
+                  <Fragment key={`${word}-${wordIndex}`}>
+                    <span className={styles.titleWord} aria-hidden="true">
+                      {Array.from(word).map((letter, letterIndex) => (
+                        <span
+                          key={`${wordIndex}-${letterIndex}`}
+                          className={styles.titleLetter}
+                          style={{
+                            "--letter-delay": `${180 + (wordIndex * 5 + letterIndex) * 34}ms`,
+                          } as CSSProperties}
+                        >
+                          {letter}
+                        </span>
+                      ))}
+                    </span>
+                    {wordIndex < words.length - 1 ? " " : null}
+                  </Fragment>
+                ))}
+              </h1>
+            </div>
+          </div>
+        </section>
+
+        <HomeDiorama />
+
+        <section className={styles.heroDetails} aria-label="TRACE by Ephemora">
+          <div className={styles.wrap}>
+            <div className={styles.heroBox}>
+              <p className={styles.heroProduct}>{productById.trace.name}, your local vulnerability intelligence</p>
+              <p className={styles.lead}>See which vulnerabilities affect your code and verify fixes with a rescan.</p>
+              {/* Both links resolve to the same tag but stay separate: one opens
+                  the commit tree, the other the release with the app bundles. */}
+              <p className={styles.heroLinkRow}>
+                <a
+                  className={styles.heroGithubLink}
+                  href={TRACE_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Beta source {TRACE_SOURCE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span>
+                </a>
+                <a
+                  className={styles.heroGithubLink}
+                  href={TRACE_RELEASE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download {TRACE_RELEASE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
+                </a>
+                <a className={styles.btn} href="#products">Explore the products</a>
               </p>
+              <p className={styles.heroPlatform}>Desktop app for macOS, Windows and Linux.</p>
               {/* Wer es braucht: eine Zeile, komprimiert aus den
                   audience-Feldern der productTruth (Cell, Skyline). */}
               <p className={styles.heroAudience}>Built for teams that run third-party and generated code they need to trust.</p>
+              <p className={styles.heroPlain}>Six products share one architecture, built to understand the code, control the execution and verify the outcome.</p>
               {/* Konkret vor abstrakt: die erste Bildschirmsekunde nennt, was
                   heute nutzbar ist. Jede Zeile ist eine Kompression der
                   freigegebenen productTruth-Texte (keine neuen Claims).
@@ -212,9 +312,9 @@ export default function HomePage() {
                   als gestrichelte, dezente Randzeile. */}
               <ul className={styles.heroStatus}>
                 <li data-available="">
-                  <span className={styles.heroState} data-available="">Available today</span>
+                  <span className={styles.heroState} data-available="">Public beta</span>
                   <span>
-                    <PortalLink href="/world/trace" world={productById.trace.name}>TRACE</PortalLink> — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux.
+                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> {TRACE_PRODUCT_VERSION} — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. Source and app bundles: {TRACE_RELEASE_TAG}.
                   </span>
                 </li>
                 <li data-available="">
@@ -236,37 +336,11 @@ export default function HomePage() {
                   </span>
                 </li>
               </ul>
-              <p className={styles.heroPlain}>Six products share one architecture, built to understand the code, control the execution and verify the outcome.</p>
-              {/* Button-Reihe: der Download steht zuerst und trägt als einzige
-                  Aktion die Primär-Füllung (btnPrimary) — die konkrete Handlung
-                  „TRACE holen" schlägt das Portfolio. „Learn more" läuft wie
-                  jeder /world/-Link dieser Seite durch das Portal (PortalLink);
-                  die Route /world/trace liegt als eigene statische Route, der
-                  world-Name kommt wortgleich aus productTruth. „Explore the
-                  products" wurde von btnPrimary auf den Ghost-Stil (.btn)
-                  zurückgestuft: eine gefüllte Fläche pro Zeile, alles andere
-                  bleibt funktional gleich.
-                  Das Label des Download-Anchors schaltet die Komponente per
-                  Inline-Script synchron beim Parsen auf das Besucher-OS um (vor
-                  dem ersten Paint — kein Flackern); ohne JavaScript bleibt
-                  „Download TRACE", download.html erkennt das OS ohnehin. */}
-              <p>
-                <DownloadCta className={`${styles.btn} ${styles.btnPrimary}`} />
-                <PortalLink href="/world/trace" world={productById.trace.name} className={styles.heroLearnMore}>Learn more →</PortalLink>
-                <a className={styles.btn} href="#products">Explore the products</a>
-                <a className={styles.btn} href="#contact">Build with EPHEMØRA</a>
-              </p>
-            </div>
-            {/* Erste Sekunde: die Konstruktions-Skizze der Cryostat-Zeichnung
-                beginnt hier, noch vor dem ersten Scroll (Jury-Gap „rechte
-                Bildhälfte leer"). Reine Dekoration, aria-hidden. */}
-            <div className={styles.heroTeaser} data-hero-teaser="" aria-hidden="true">
-              <svg viewBox="0 0 600 900" />
             </div>
           </div>
         </section>
 
-        <section id="products" className={styles.section}>
+        <section id="products" className={`${styles.section} ${styles.sectionCompact}`}>
           <div className={styles.wrap}>
             <p className={styles.kicker}>Portfolio</p>
             <h2 className={styles.heading}>Six products for software that acts.</h2>
@@ -297,15 +371,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="philosophy" className={styles.section}>
+        <section id="philosophy" className={`${styles.section} ${styles.sectionMedium}`}>
           <div className={styles.wrap}>
-            <p className={styles.kicker}>One architecture</p>
+            {/* Nav-Label „Platform" hier verankert (UX-Review, Information
+                Scent): der Kicker trägt das Wort, das die Nav verspricht —
+                „One architecture" lebt wortgleich im Hero weiter. */}
+            <p className={styles.kicker}>One platform</p>
             <h2 className={styles.heading}>Understand. Execute. Verify.</h2>
             <p className={styles.lead}>Every product serves one of the three jobs. When code runs, it runs within chosen limits; when a run leaves a record, that record stays traceable.</p>
             {/* Die drei Phasen als Schiene mit Verbindungslinie: der Besucher
                 sieht sofort, wer was beiträgt und wie der Lauf fließt — vom
                 Lesen des Codes über den begrenzten Lauf zum geprüften Record.
-                Links bleiben in den fünf Karten darunter. */}
+                Diese Schiene ist die maßgebliche Zuordnungskarte (UX-Review);
+                die fünf Karten darunter sind reine Links mit Phasen-Nummer. */}
             <div className={styles.archRail} data-reveal="">
               {philosophyPhases.map((phase, index) => (
                 <Fragment key={phase.word}>
@@ -326,25 +404,31 @@ export default function HomePage() {
             <div className={styles.archGrid}>
               {philosophyItems.map((item) => (
                 <PortalLink key={item.product} href={item.href} world={item.product} className={styles.archItem} data-reveal="">
-                  <p className={styles.archPhaseTag} data-no-write="">{item.phase}</p>
+                  <p className={styles.archPhaseTag} data-no-write="">{item.num}</p>
                   <h3>{item.heading}</h3>
                   <p>{item.sub}</p>
-                  <p className={styles.archProduct}>{item.product}</p>
+                  <p className={styles.archProduct}>
+                    {item.product}
+                    {item.dev ? <span className={styles.archDev}> · in development</span> : null}
+                  </p>
                 </PortalLink>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="how" className={styles.section}>
+        <section id="how" className={`${styles.section} ${styles.sectionTight}`}>
           <div className={styles.wrap}>
-            <p className={styles.kicker}>How It Works</p>
+            {/* Nav-Label „How It Works" mit Scope (UX-Review): die Sektion ist
+                ein Cell-Beispiel — der Kicker sagt es, bevor die Frage „habe
+                ich etwas verpasst?" entsteht. */}
+            <p className={styles.kicker}>How It Works · Cell</p>
             <h2 className={styles.heading}>How Cell handles a run.</h2>
             <p className={styles.lead}>Cell gives each WebAssembly program a set of access and resource limits, then can leave an optional report for later review.</p>
             <div className={styles.diagramScroll}>
               <svg id="pipelineDiagram" className={styles.diagram} viewBox="0 0 1000 150" aria-hidden="true" />
             </div>
-            <p className={styles.diagramHint} data-no-write="" aria-hidden="true">→ the diagram scrolls sideways</p>
+            <p className={styles.diagramHint} data-no-write="" aria-hidden="true">Scroll the diagram sideways</p>
             <div className={styles.pipelineSteps}>
               {[
                 { n: "01", t: "Choose access", d: "Decide what the program needs to reach." },
@@ -363,26 +447,40 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="why" className={styles.section}>
+        <section id="why" className={`${styles.section} ${styles.sectionPause}`}>
           <div className={styles.wrap}>
-            <p className={styles.kicker}>Why Now</p>
-            <h2 className={styles.heading}>Software that runs on its own needs more than performance.</h2>
-            <p className={styles.lead}>Regulators and audit offices are converging on the same requirement: software that runs on its own must leave evidence. The three records below are this year&apos;s paper trail.</p>
+            <p className={styles.kicker} data-no-write="">Why Now</p>
+            <h2 className={styles.heading} data-no-write="">Software that runs on its own needs more than performance.</h2>
+            <p className={styles.lead} data-no-write="">Regulators and audit offices are converging on the same requirement: software that runs on its own must leave evidence. The three records below are this year&apos;s paper trail.</p>
             <div className={styles.grid3}>
               {whyColumns.map((col) => (
-                <div key={col.heading} className={styles.whyItem} data-reveal="">
-                  <h3 className={styles.subheading}>{col.heading}</h3>
-                  <p>{col.copy}</p>
-                  <p style={{ marginTop: 12 }}>
-                    <a className={styles.sourceLink} href={col.href} target="_blank" rel="noopener noreferrer">Source: {col.source}</a>
+                <article key={col.heading} className={styles.whyItem}>
+                  <p className={styles.whyRecord} data-no-write="">
+                    <span className={styles.whyRecordIndex}>{col.record} · {col.date}</span>{" "}
+                    <span className={styles.whyInstitution}>{col.institution}</span>
                   </p>
-                </div>
+                  <div className={styles.whyBody}>
+                    <h3 className={styles.subheading} data-no-write="">{col.heading}</h3>
+                    <p className={styles.whyClaim} data-no-write="">{col.claim}</p>
+                    <p className={styles.whyCopy} data-no-write="">{col.copy}</p>
+                  </div>
+                  <div className={styles.whySource}>
+                    <p className={styles.whyDate} data-no-write="">
+                      <time dateTime={col.dateTime}>{col.date}</time>
+                    </p>
+                    <p className={styles.whySourceLink} data-no-write="">
+                      <a className={styles.sourceLink} href={col.href} target="_blank" rel="noopener noreferrer" data-no-write="">
+                        Source: {col.source} <span aria-hidden="true">{arrowForLink(col.href)}</span>
+                      </a>
+                    </p>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="markets" className={styles.section}>
+        <section id="markets" className={`${styles.section} ${styles.sectionOpen}`}>
           <div className={styles.wrap}>
             <p className={styles.kicker}>Markets</p>
             <h2 className={styles.heading}>Designed for environments where trust matters.</h2>
@@ -398,14 +496,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="contact" className={`${styles.section} ${styles.contact}`}>
+        <section id="contact" className={`${styles.section} ${styles.contact} ${styles.sectionPause}`}>
           <div className={styles.wrap}>
             <div className={styles.contactHero}>
               <div className={styles.contactIntro}>
-                <p className={styles.kicker}>Ephemora</p>
+                <p className={styles.kicker}>EPHEMØRA</p>
                 <h2 className={styles.heading}>Build trust into the execution layer.</h2>
-                <p className={styles.lead}>Controlled software execution with optional signed run reports. Traceable approval and outcome records for delegated quantum jobs. Tell us which of the two you came for.</p>
-                <p className={styles.contactNote}>Talk with us about a product, a technical partnership, an evaluation, a pilot, or a strategic opportunity.</p>
+                <p className={styles.lead}>Controlled software execution with optional signed run reports. Traceable approval and outcome records for delegated quantum jobs. Choose whether you want to evaluate a product or start a partnership.</p>
+                <p className={styles.contactNote}>For community, direct email, or another request, use the secondary contact options below.</p>
               </div>
               {/* The main drawing, re-featured prominently as the closing piece. */}
               <svg className={styles.contactFigure} viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -418,9 +516,10 @@ export default function HomePage() {
                 <div className={styles.footerBrand}>
                   <span className={styles.footerWordmark}>EPHEM<span className={styles.wordmarkMark}>Ø</span>RA</span>
                   <small className={styles.footerStatement}>Trust Begins at Execution.</small>
-                  <small className={styles.footerFiled}>Filed 2026 · Every claim on this page points to a record you can check.</small>
+                  <small className={styles.footerFiled}>Every claim on this page points to a record you can check.</small>
                 </div>
-                <nav className={styles.footerNav} aria-label="Footer">
+                <nav className={styles.footerNav} aria-label="Index">
+                  <h2 className={styles.footerHeading}>INDEX</h2>
                   <a href="#products">Products</a>
                   <a href="#philosophy">Platform</a>
                   <a href="#how">How It Works</a>
@@ -428,16 +527,18 @@ export default function HomePage() {
                   <a href="#markets">Markets</a>
                 </nav>
                 <div className={styles.footerCol}>
+                  <h2 className={styles.footerHeading}>CONTACT</h2>
                   <a href="mailto:ephem0ra@proton.me">ephem0ra@proton.me</a>
                   <a href="https://github.com/MichaelS1011" target="_blank" rel="noopener noreferrer">GitHub</a>
                 </div>
                 <div className={styles.footerCol}>
-                  <Link href="/playground">Playground</Link>
-                  <Link href="/licenses">Licenses</Link>
-                  <Link href="/privacy">Privacy</Link>
+                  <h2 className={styles.footerHeading}>RECORDS</h2>
+                  <Link prefetch={false} href="/playground">Playground</Link>
+                  <Link prefetch={false} href="/licenses">Licenses</Link>
+                  <Link prefetch={false} href="/privacy">Privacy</Link>
                 </div>
               </div>
-              <small className={styles.footerColophon}>© 2026 Ephemora · In formation</small>
+              <small className={styles.footerColophon}>© 2026 EPHEMØRA · Filed 2026 · In formation</small>
             </footer>
           </div>
         </section>

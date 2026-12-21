@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import PortalLink from "@/components/home/PortalLink";
 import { RecordPage, RecordSection } from "@/components/RecordPage";
 import styles from "@/components/record-page.module.css";
-import { products } from "@/lib/products";
+import { productById, products } from "@/lib/products";
 import { siteUrl } from "@/lib/site";
+import { TRACE_LICENSE_URL } from "@/lib/trace";
+import { arrowForLink } from "@/lib/arrows";
 
 const TITLE = "EPHEMØRA · License record";
 const DESCRIPTION =
-  "A plain record of the licenses and availability terms for Skyline, Cell, QuBurn, Compute, and Ephemora Enterprise.";
+  "A plain record of the licenses and availability terms for Skyline, Cell, QuBurn, Compute, Ephemora Enterprise, and TRACE by Ephemora.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -53,7 +55,14 @@ const LICENSE_TEXTS = [
     href: "https://spdx.org/licenses/BUSL-1.1.html",
     note: "Source-available; not OSI open source",
   },
+  {
+    name: "FSL-1.1-ALv2",
+    href: TRACE_LICENSE_URL,
+    note: "TRACE by Ephemora; source-available, not OSI open source",
+  },
 ] as const;
+
+const licenseProducts = [...products, productById.trace];
 
 export default function LicensesPage() {
   return (
@@ -84,19 +93,24 @@ export default function LicensesPage() {
 
       <RecordSection id="project-licenses" index="01" title="Project license record">
         <div className={styles.licenseList}>
-          {products.map((product, index) => {
+          {licenseProducts.map((product, index) => {
             const external = product.primarySource.href.startsWith("https://");
-            const licenseLabel = product.licenseId ?? "Proprietary";
+            const licenseLabel = product.licenseId ?? (product.access === "source-available" ? "Source-available" : "Proprietary");
             return (
               <article className={styles.licenseRow} key={product.id}>
                 <span className={styles.licenseIndex} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <div className={styles.licenseName}>
-                  <h3><Link href={`/world/${product.id}`}>{product.name}</Link></h3>
+                  <h3><PortalLink href={`/world/${product.id}`} world={product.name}>{product.name}</PortalLink></h3>
                   <p>{product.status}</p>
                 </div>
                 <div className={styles.licenseTerms}>
                   <span className={styles.licenseBadge}>{licenseLabel}</span>
                   <p>{product.license}</p>
+                  {product.licenseUrl ? (
+                    <a href={product.licenseUrl} target="_blank" rel="noopener noreferrer">
+                      License text <span aria-hidden="true">{arrowForLink(product.licenseUrl)}</span>
+                    </a>
+                  ) : null}
                 </div>
                 <div className={styles.licenseSource}>
                   <span>{product.primarySource.href.startsWith("mailto:") ? "Access" : "Source"}</span>
@@ -106,7 +120,7 @@ export default function LicensesPage() {
                     rel={external ? "noopener noreferrer" : undefined}
                   >
                     {product.primarySource.label}
-                    {external && <span aria-hidden="true">↗</span>}
+                    <span aria-hidden="true">{arrowForLink(product.primarySource.href)}</span>
                   </a>
                 </div>
               </article>
@@ -140,12 +154,12 @@ export default function LicensesPage() {
           {LICENSE_TEXTS.map((license) => (
             <a key={license.name} href={license.href} target="_blank" rel="noopener noreferrer">
               <span>{license.name}</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">{arrowForLink(license.href)}</span>
             </a>
           ))}
         </div>
         <p className={styles.note}>
-          Use the license supplied with Cell’s package and the license in Skyline’s public repository. The SPDX pages above explain the standard terms.
+          Use the license supplied with Cell’s package, the license in Skyline’s public repository, and the FSL-1.1-ALv2 text linked for TRACE by Ephemora. The SPDX pages above explain the standard terms.
         </p>
       </RecordSection>
 

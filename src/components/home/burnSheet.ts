@@ -1,6 +1,8 @@
 /* Intro burn ("Der Brandakt") — a WebGL sheet of marketing claims the site
    will never make, ignited at a red boundary rule and consumed radially so
-   the homepage appears through the burned hole.
+   the homepage appears through the burned hole. One line survives the fire:
+   the positive counterpart ("We keep the record."), preserved by a glyph mask
+   in the fragment shader, so the brand's own claim is what the burn leaves.
 
    WebGL1, dependency-free: one fullscreen quad, one texture (the sheet,
    drawn into an offscreen 2D canvas), one burn front in the fragment shader.
@@ -43,6 +45,7 @@ uniform vec2 uRes;
 uniform vec2 uOrigin;
 uniform float uProgress;
 uniform float uTime;
+uniform vec4 uKeep;
 varying vec2 vUv;
 
 float hash(vec2 p) {
@@ -79,7 +82,14 @@ void main() {
      roughens the rim. Burned = between origin and front (edge < 0). */
   float edge = (d + fbm(p * 4.6) * 0.24 + noise(p * 42.0) * 0.012) - uProgress * 1.95;
 
-  vec3 tex = texture2D(uTex, vUv).rgb;
+  /* The keep rectangle is only a glyph mask. It must not hold back the burn
+     front: doing so creates a glowing rectangular outline around the scrap.
+     The texture alpha below keeps just the lettering alive. */
+  vec2 k0 = vec2(uKeep.x * aspect, uKeep.y);
+  vec2 k1 = vec2(uKeep.z * aspect, uKeep.w);
+  float inKeep = step(k0.x, p.x) * step(p.x, k1.x) * step(k0.y, p.y) * step(p.y, k1.y);
+
+  vec4 tex = texture2D(uTex, vUv);
 
   /* Char right at the front, ember band on it, untouched paper ahead. */
   float charBand = 1.0 - smoothstep(0.0, 0.08, edge);
@@ -89,7 +99,7 @@ void main() {
   vec3 hot = vec3(1.0, 0.86, 0.62);
   vec3 charCol = vec3(0.11, 0.075, 0.055);
 
-  vec3 col = mix(tex, charCol, charBand);
+  vec3 col = mix(tex.rgb, charCol, charBand);
   col = mix(col, ember + hot * 0.55 * flicker, glow * flicker);
 
   /* Sparks: rare hot dots scattered along the front line. */
@@ -97,7 +107,13 @@ void main() {
   float spark = step(0.992, hash(floor(p * 46.0) + floor(uTime * 8.0))) * smoothstep(0.30, 0.0, length(g));
   col += hot * spark * smoothstep(0.09, 0.0, abs(edge - 0.045)) * 1.3;
 
-  float alpha = smoothstep(-0.03, 0.02, edge);
+  /* The sheet is opaque paper except for the cleared scrap behind the
+     surviving line. The burn front continues through the rectangle, while
+     the texture alpha preserves only the glyphs there. No rectangular
+     background or burn-front rim is left around the text. */
+  float burnAlpha = smoothstep(-0.03, 0.02, edge);
+  float alpha = tex.a * max(burnAlpha, inKeep);
+  col = mix(col, tex.rgb, inKeep);
   gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
@@ -156,7 +172,8 @@ function wrapLine(
    viewport so the burn reveals the page living on the same material. Text is
    set in the homepage's handwriting face with a doubled graphite edge, like
    the "HB pencil" pass of the home stylesheet. Returns the canvas plus the
-   ignition point (device px, CSS-space y from the top). */
+   ignition point (device px, CSS-space y from the top) and the keep rect
+   (normalized CSS space) of the surviving line. */
 function drawSheet(
   w: number,
   h: number,
@@ -164,12 +181,12 @@ function drawSheet(
   palette: BurnPalette,
   handFamily: string,
   bodyFamily: string,
-): { canvas: HTMLCanvasElement; origin: [number, number] } {
+): { canvas: HTMLCanvasElement; origin: [number, number]; keep: [number, number, number, number] } {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const ctx = c.getContext("2d");
-  if (!ctx) return { canvas: c, origin: [w * 0.5, h * 0.78] };
+  if (!ctx) return { canvas: c, origin: [w * 0.5, h * 0.78], keep: [0, 0, 0, 0] };
   ctx.scale(dpr, dpr);
   const W = w / dpr;
   const H = h / dpr;
@@ -231,11 +248,44 @@ function drawSheet(
   ctx.fillStyle = palette.ember;
   ctx.fillRect(bx, y, bw * 0.62, 2.5);
 
-  return { canvas: c, origin: [(bx + bw * 0.31) * dpr, y * dpr] };
+  /* The surviving line (UX-Review): das positive Gegenstück zur letzten
+     Verneinung. Als transparente Textmaske unter der Zündlinie gezeichnet;
+     der Shader lässt nur ihre Glyphen übrig. Wachs-Rot wie die Grenzlinie
+     selbst: dieselbe Marke, andere Richtung. */
+  const keepPx = Math.round(Math.min(30, Math.max(20, H * 0.03)));
+  const keepText = "We keep the record.";
+  ctx.font = `400 ${keepPx}px ${handFamily}`;
+  const keepW = ctx.measureText(keepText).width;
+  const scrapX = bx + claimPx * 0.5 - 12;
+  const scrapH = keepPx * 1.55;
+  /* Sehr niedrige Viewports: der Zettel bleibt auf dem Blatt (die Regel
+     rutscht dort ohnehin unter die Falz — der Zettel folgt nicht nach). */
+  const scrapY = Math.min(y + 18, H - 8 - scrapH);
+  const scrapW = Math.min(keepW + 24, W - scrapX - 14);
+  /* Clear the scrap instead of painting another paper rectangle. The
+     overlay's brown shows through, while the shader's texture alpha keeps
+     only the anti-aliased glyph pixels of this line. */
+  ctx.clearRect(scrapX, scrapY, scrapW, scrapH);
+  ctx.fillStyle = palette.ember;
+  ctx.fillText(keepText, bx + claimPx * 0.5, scrapY + keepPx * 1.18);
+  /* The mask covers the complete cleared scrap, including ascenders and
+     descenders. It is not a visible rectangle in the shader. */
+  const keep: [number, number, number, number] = [
+    scrapX / W,
+    scrapY / H,
+    (scrapX + scrapW) / W,
+    (scrapY + scrapH) / H,
+  ];
+
+  return { canvas: c, origin: [(bx + bw * 0.31) * dpr, y * dpr], keep };
 }
 
 const FADE_IN = 260;
-const HOLD = 550;
+/* HOLD = 0 (UX-Review): der Brandakt startet sofort nach dem Fade-in. Die
+   Haltesekunde kostete Orientierungszeit, ohne eine Antwort zu geben — die
+   Claims bleiben während des ganzen Brands lesbar (sie liegen am Feuer
+   fernen oberen Blattrand und verbrennen zuletzt). */
+const HOLD = 0;
 const BURN = 3200;
 const REST = 200;
 
@@ -274,6 +324,7 @@ export function createIntroBurn(canvas: HTMLCanvasElement, opts: BurnOptions): B
   const uOrigin = gl.getUniformLocation(prog, "uOrigin");
   const uProgress = gl.getUniformLocation(prog, "uProgress");
   const uTime = gl.getUniformLocation(prog, "uTime");
+  const uKeep = gl.getUniformLocation(prog, "uKeep");
   const tex = gl.createTexture();
   if (!tex) return null;
   gl.activeTexture(gl.TEXTURE0);
@@ -295,6 +346,16 @@ export function createIntroBurn(canvas: HTMLCanvasElement, opts: BurnOptions): B
     const sheet = drawSheet(canvas.width, canvas.height, dpr, opts.palette, opts.handFamily, opts.bodyFamily);
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform2f(uOrigin, sheet.origin[0] / canvas.width, 1 - sheet.origin[1] / canvas.height);
+    /* Textmaske in GL-uv (y von unten): x0, y0, x1, y1 — derselbe Flip wie
+       beim Origin, damit sie exakt auf der gezeichneten Zeile liegt,
+       unabhängig von Canvas-Größe und DPR. */
+    gl.uniform4f(
+      uKeep,
+      sheet.keep[0],
+      1 - sheet.keep[3],
+      sheet.keep[2],
+      1 - sheet.keep[1],
+    );
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet.canvas);
   };

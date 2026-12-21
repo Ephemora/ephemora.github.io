@@ -1,34 +1,42 @@
 @import "tailwindcss";
 
-/* EPHEMØRA · The Paper World — subject-derived kraft palette (carried from the
-   Living Paper Atlas tokens). Cool paper field, near-black graphite, one functional red signal.
-   Micro-interaction utilities live at the foot of this file. */
+/* EPHEMØRA · The Paper World — one warm paper system.
+   Light values belong to print/OG and light plates; the live site remains
+   dark-only so overscroll and route changes never flash a light sheet. */
 :root {
-  --c-paper: #E9E7E2;
-  --c-paper-warm: #D9D8D3;
-  --c-paper-shade: #AEB4BB;
-  --c-paper-deep: #7E858D;
-  --c-carbon: #0A0C0F;
-  --c-carbon-raised: #1A1E24;
-  --c-ink-soft: #2A2E33;
-  --c-ash: #9AA0A6;
-  --c-rule: #5A6068;
-  --c-red-ink: #B32F22;   /* the thread · sealing wax — AA on cool paper (5.08:1) */
-  --c-ember: #e8543f;     /* the Ø · pull highlight */
-  --c-cobalt: #2f6fed;    /* electric cobalt · the technical accent */
-  --c-amber: #f0b45e;     /* light at a folded edge */
-  --c-sage: #5c7a52;      /* die zweite Tinte · bestätigt/erledigt — 3,6:1 auf dem dunklen
-                             Blatt: nur Akzent, Linien, große Zeichen; nie Fließtext */
-  --c-sage-soft: #b4cdc2; /* Glaucous Green (Wada Nr. 207) — helle Lesestufe für dunkles
-                             Papier (~10:1), wenn erledigt-Momente Text tragen */
-  --c-sage-deep: #1a7444; /* Diamine Green (Wada Nr. 242) — dieselbe Rolle auf hellen
-                             Papierwelten (~4,6:1, AA) */
+  --paper-light: #f1ead8;
+  --paper-dark: #1a1915;
+  --paper-raised-dark: #201e19;
+  --ink-light: #25211a;
+  --ink-dark: #ede5d2;
+  --muted-light: #5a5245;
+  --muted-dark: #b5ab92;
+  --line-light: #cdc2a6;
+  --line-dark: #3e392e;
+  --wax: #ff796f;
+
+  /* Backward-compatible aliases for the old utility classes. Their values
+     now belong to the warm system rather than the retired cool atlas. */
+  --c-paper: var(--paper-light);
+  --c-paper-warm: #e6dece;
+  --c-paper-shade: #d8cbb3;
+  --c-paper-deep: #b5a88f;
+  --c-carbon: var(--ink-light);
+  --c-carbon-raised: #3a342a;
+  --c-ink-soft: var(--muted-light);
+  --c-ash: #8a7f6d;
+  --c-rule: var(--line-light);
+  --c-red-ink: #b93a31;
+  --c-ember: #e8543f;
+  --c-cobalt: #2f6fed;
+  --c-amber: #f0b45e;
+  --c-sage: #5c7a52;
+  --c-sage-soft: #b4cdc2;
+  --c-sage-deep: #1a7444;
   --c-slate: #4a6d8c;
   --c-clay: #b5651d;
-  /* Dunkel ist die einzige Variante: Body-Grund = Home-Papier, damit
-     Overscroll und Ladeblitz auf keinem Gerät hell aufblitzen. */
-  --background: #1a1915;
-  --foreground: #ede5d2;
+  --background: var(--paper-dark);
+  --foreground: var(--ink-dark);
   /* Pencil offset shadows — the shared plate vocabulary for every page
      (homepage .site tokens alias these; product/record sheets use them directly).
      Buttons press hardest, sheets/cards carry the plate shadow, small panels stay quiet. */
@@ -118,7 +126,7 @@ body {
   overflow-x: hidden;
   overflow-x: clip;
 }
-::selection { background: var(--c-red-ink); color: var(--c-paper); }
+::selection { background: var(--wax); color: var(--paper-dark); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
@@ -139,7 +147,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   [data-kind="card"] button { min-inline-size: 44px; min-block-size: 44px; }
 }
 .nav-link { position: relative; }
-.nav-link::after { content: ""; position: absolute; left: 0; bottom: -4px; height: 1px; width: 100%; background: var(--c-red-ink); transform: scaleX(0); transform-origin: left; transition: transform .34s cubic-bezier(.22,.61,.36,1); }
+.nav-link::after { content: ""; position: absolute; left: 0; bottom: -4px; height: 1px; width: 100%; background: var(--wax); transform: scaleX(0); transform-origin: left; transition: transform .34s cubic-bezier(.22,.61,.36,1); }
 @media (hover:hover) and (pointer:fine) { .nav-link:hover::after { transform: scaleX(1); } }
 /* hero words fold up like paper */
 .word-fold { display: inline-block; transform-origin: 50% 100%; will-change: transform; }
@@ -147,7 +155,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
    Only keyboard-focusable controls (tabindex=0); programmatic focus anchors
    (tabindex=-1, e.g. the hero h1 focus-move target) must never show a ring. */
 a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--c-red-ink);
+  outline: 2px solid var(--wax);
   outline-offset: 3px;
 }
 [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
@@ -164,42 +172,6 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
 [class*="heroActions"] a,
 [class*="heroActions"] button { pointer-events: auto; }
 
-.page-cover {
-  perspective: 1600px;
-  transform-style: preserve-3d;
-  isolation: isolate;
-}
-.page-cover__ground {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(90% 70% at 50% 42%, rgb(28 34 41 / 0.72), transparent 72%),
-    linear-gradient(135deg, #0d1014, #07090c 72%);
-  transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.page-cover__light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 49.92%, rgb(232 84 63 / 0.16) 50%, transparent 50.08%),
-    radial-gradient(42% 34% at 50% 48%, rgb(232 84 63 / 0.08), transparent 74%);
-}
-.page-cover__crease {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgb(233 231 226 / 0.12) 24%, rgb(233 231 226 / 0.12) 76%, transparent);
-  box-shadow: 0 0 24px rgb(232 84 63 / 0.08);
-}
-.page-cover__content {
-  transform-origin: 50% 50%;
-  backface-visibility: hidden;
-}
 /* ——— paper-tactile micro-interactions ——— */
 /* paper lift — rises off the page, settles back */
 .lift-hover { transition: translate .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; }
@@ -232,135 +204,14 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
    hover-only @media queries, so it applies whenever :focus-visible matches) */
 .nav-link:focus-visible::after, .link-ink:focus-visible::after { transform: scaleX(1); }
 
-/* ——— envelope: pure-CSS origami on the contact cards ——— */
-/* Flaps are triangles clipped to the fold edges; open = rotated back out of
-   sight, closed = flat over the body. Transform/opacity only, so folding never
-   moves layout. `.group` is the contact card, so hover and keyboard focus
-   (focus-within) both drive it. */
-.env { position: relative; width: 100%; max-width: 120px; aspect-ratio: 5 / 4; perspective: 640px; }
-@media (max-width: 639px) { .env { max-width: 92px; } }
-.env__body {
-  position: absolute; inset: 0; border-radius: 3px;
-  border: 1px solid var(--c-rule); background: var(--c-paper-warm);
-  box-shadow: 0 10px 24px -16px rgba(21,18,15,.5);
-}
-.env__flap {
-  position: absolute; background: var(--c-paper);
-  transition: transform .5s cubic-bezier(.22,.61,.36,1);
-  will-change: transform;
-}
-.env__flap--top {
-  inset: 0 0 50% 0; clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: 50% 0; transform: rotateX(166deg); transition-delay: 0ms;
-}
-.env__flap--right {
-  inset: 0 0 0 50%; clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  transform-origin: 100% 50%; transform: rotateY(-166deg); transition-delay: 90ms;
-}
-.env__flap--left {
-  inset: 0 50% 0 0; clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transform-origin: 0 50%; transform: rotateY(166deg); transition-delay: 180ms;
-}
-.env__flap--bottom {
-  inset: 50% 0 0 0; clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  transform-origin: 50% 100%; transform: rotateX(-166deg); transition-delay: 270ms;
-  background: var(--c-paper-shade);
-}
-.env__seal {
-  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
-  margin: -7px 0 0 -7px; border-radius: 9999px; background: var(--c-red-ink);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,.35);
-}
-/* fold in, one flap after another */
-.group:hover .env__flap, .group:focus-within .env__flap { transform: rotateX(0deg) rotateY(0deg); }
 /* reduced motion: already folded, static, no transition — same readable card */
 @media (prefers-reduced-motion: reduce) {
   .btn-press:active, .lift-hover:hover { transform: none !important; translate: none !important; scale: none !important; }
   .paper-unfold { animation: none !important; }
   /* underline still reads as ink, just without the draw */
   .link-ink:hover::after, .nav-link:hover::after { transform: scaleX(1); }
-  .env__flap { transition: none; transform: rotateX(0deg) rotateY(0deg); }
 }
 /* task-18 rebuild nudge 1795409436 */
-
-/* ── ThreadRail (task-21, motion.md §1) ────────────────────────────────────
-   Unlayered on purpose: these rules must beat Tailwind utilities (house
-   cascade pattern, cf. .tap-ok above). Replaces the old bottom progress bar
-   and zone chip; the rail itself is static CSS — tab/fills are GSAP-driven
-   from page.tsx and respect journey.reduced there. */
-.thread-rail__ground {
-  position: absolute; left: 50%; top: 96px; bottom: 56px; width: 12px;
-  margin-left: -6px; background: rgb(233 231 226 / 0.08);
-}
-.thread-rail__track {
-  position: absolute; left: 50%; top: 96px; bottom: 56px; width: 2px;
-  margin-left: -1px; background: var(--c-red-ink);
-}
-.thread-rail__node {
-  position: absolute; right: 0; width: 44px; height: 44px; /* WCAG 2.5.5 */
-  margin-top: -22px; display: flex; align-items: center; justify-content: center;
-  background: transparent; border: 0; padding: 0; cursor: pointer;
-}
-.thread-rail__dot {
-  position: relative; width: 8px; height: 8px; border-radius: 9999px; /* Ø8 visual */
-  background: var(--c-paper); border: 1px solid rgb(179 47 34 / 0.6);
-  display: block; will-change: transform;
-}
-.thread-rail__fill {
-  position: absolute; inset: 0; border-radius: 9999px; background: var(--c-red-ink);
-  transform: scaleX(0.2); transform-origin: left center; will-change: transform;
-}
-.thread-rail__tab {
-  position: absolute; top: 0; left: 50%; width: 44px; height: 44px; /* WCAG 2.5.5 target */
-  margin-left: -22px; margin-top: -22px; border: 0; padding: 0;
-  background: transparent; cursor: grab; touch-action: none;
-}
-/* The interaction box is 44px, while the painted paper roll stays 12×24. */
-.thread-rail__tab::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 24px;
-  transform: translate(-50%, -50%); border-radius: 2px; background: var(--c-paper);
-  box-shadow: 0 2px 6px rgb(10 12 15 / 0.35);
-}
-.thread-rail__tab:active { cursor: grabbing; }
-.thread-rail__cap {
-  position: absolute; left: 50%; top: calc(50% - 12px); width: 12px; height: 4px;
-  margin-left: -6px; /* drawn top cap on the painted roll */
-  border-top: 1px solid rgb(90 96 104 / 0.55); border-radius: 2px 2px 0 0;
-  background: linear-gradient(to bottom, rgb(90 96 104 / 0.28), rgb(90 96 104 / 0));
-}
-.thread-rail__readout {
-  position: absolute; top: 0; right: 52px; display: flex; flex-direction: column;
-  gap: 2px; width: 220px; max-width: 220px; white-space: normal; padding: 5px 8px;
-  border: 1px solid var(--c-rule); border-radius: 2px; background: rgb(233 231 226 / 0.92);
-  font-family: var(--font-mono), ui-monospace, monospace; text-transform: uppercase;
-  letter-spacing: 0.16em; color: var(--c-ink-soft);
-}
-.thread-rail__name { font-size: 11px; line-height: 1.2; }
-.thread-rail__status { font-size: 10px; line-height: 1.25; color: var(--c-rule); }
-/* coarse pointers / small screens: the 44px targets above are the gate itself,
-   but keep them locked even if a utility shrinks them (cf. .tap-ok) */
-@media (pointer: coarse), (max-width: 767px) {
-  .thread-rail__node { min-width: 44px; min-height: 44px; }
-}
-/* task-21 PL follow-up (<md): the floating readout card would cover body copy
-   beside the fixed rail, and the 44px rail gutter would eat the text column.
-   Readout hides below md (tab keeps aria-valuetext, nodes keep zone names in
-   aria-label). Sections already reserve 24px side padding, so main/footer only
-   add the remaining 20px to keep copy clear of the 44px rail. */
-@media (max-width: 767px) {
-  .thread-rail__readout { display: none; }
-  main#top,
-  footer { padding-right: 20px; }
-}
-
-@media (max-height: 540px) {
-  .thread-rail { width: 44px; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding-block: 12px; }
-  .thread-rail__ground,
-  .thread-rail__track,
-  .thread-rail__tab,
-  .thread-rail__readout { display: none; }
-  .thread-rail__node { position: relative; top: auto !important; inset: auto; margin: 0; }
-}
 
 @media (max-height: 760px) and (min-width: 768px) {
   .product-hero { min-height: 100svh; align-items: flex-start; padding-top: 6rem; padding-bottom: 3rem; }
@@ -371,6 +222,56 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   .product-hero p:last-child { margin-bottom: 0; }
 }
 
+/* ── Transition language: one ring portal + one warm route sheet ──────────
+   Product-world entries own the ring. Every other internal navigation is
+   covered by the route sheet in template.tsx. */
+:root {
+  --w-sheet: var(--paper-dark);
+  --w-ink: var(--ink-dark);
+  --w-ink-dim: rgb(237 229 210 / 0.6);
+  --w-wax: var(--wax);
+  --w-edge: rgb(237 229 210 / 0.09);
+  --w-wash: rgb(8 7 5 / 0.42);
+  --route-sheet-paper: var(--paper-dark);
+  --route-sheet-ink: var(--ink-dark);
+  --route-sheet-grain: url("./paper-grain-dark.svg");
+  --route-sheet-accent: var(--wax);
+
+  /* Portfolio product inks, light variant. Dark variants below keep the same
+     hues readable on the dark paper without introducing a second accent. */
+  --product-skyline: #60797b;
+  --product-cell: #a03426;
+  --product-quburn: #65704f;
+  --product-enterprise: #776e5d;
+  --product-compute: #a16a31;
+  --product-trace: #5c7a52;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --w-sheet: var(--paper-light);
+    --w-ink: var(--ink-light);
+    --w-ink-dim: rgb(37 33 26 / 0.62);
+    --w-edge: rgb(37 33 26 / 0.12);
+    --w-wash: rgb(37 33 26 / 0.18);
+    --route-sheet-paper: var(--paper-light);
+    --route-sheet-ink: var(--ink-light);
+    --route-sheet-grain: var(--paper-grain);
+    --route-sheet-accent: #b93a31;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --product-skyline: #9ab5b4;
+    --product-cell: #ff796f;
+    --product-quburn: #bdc69b;
+    --product-enterprise: #97acc8;
+    --product-compute: #d39a67;
+    --product-trace: #b4cdc2;
+  }
+}
+
 .world-transition {
   position: fixed;
   inset: 0;
@@ -378,355 +279,47 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;
-  background: var(--c-carbon);
+  background: transparent;
 }
-
 .world-transition[data-phase="cover"],
 .world-transition[data-phase="reveal"] {
   visibility: visible;
   pointer-events: auto;
 }
 
-/* Arbitrierung: solange die World-Transition-Bühne läuft, bleibt das
-   Route-Sheet abseits (Geschwister-Selektor — das Sheet hängt neben dem
-   data-world-phase-Wrapper, nicht in ihm). */
+/* The provider and the route sheet are siblings. Only one of them may cover
+   the viewport during a navigation. */
 [data-world-phase="cover"] ~ [data-route-sheet],
 [data-world-phase="reveal"] ~ [data-route-sheet] {
   display: none !important;
 }
 
-.world-transition__panel--left {
-  left: -1%;
-  transform: translate3d(-112%, 0, 0) skewX(-7deg);
-  transform-origin: left center;
-  box-shadow: 18px 0 44px rgb(0 0 0 / 0.45);
-}
+.world-transition[data-product="skyline"] { --portal-accent: var(--product-skyline); }
+.world-transition[data-product="cell"] { --portal-accent: var(--product-cell); }
+.world-transition[data-product="quburn"] { --portal-accent: var(--product-quburn); }
+.world-transition[data-product="enterprise"] { --portal-accent: var(--product-enterprise); }
+.world-transition[data-product="compute"] { --portal-accent: var(--product-compute); }
+.world-transition[data-product="trace"] { --portal-accent: var(--product-trace); }
 
-.world-transition__panel--right {
-  right: -1%;
-  transform: translate3d(112%, 0, 0) skewX(7deg);
-  transform-origin: right center;
-  box-shadow: -18px 0 44px rgb(0 0 0 / 0.45);
-}
-
-.world-transition[data-phase="cover"] .world-transition__panel {
-  transform: translate3d(0, 0, 0) skewX(0deg);
-}
-
-.world-transition[data-phase="reveal"] .world-transition__panel--left {
-  transform: translate3d(-112%, 0, 0) skewX(7deg);
-}
-
-.world-transition[data-phase="reveal"] .world-transition__panel--right {
-  transform: translate3d(112%, 0, 0) skewX(-7deg);
-}
-
-.world-transition__seam {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: 1px;
-  height: 100%;
-  background: var(--w-wax);
-  transform: scaleY(0);
-  transition: transform 320ms cubic-bezier(.22, .61, .36, 1);
-}
-
-.world-transition[data-phase="cover"] .world-transition__seam {
-  transform: scaleY(1);
-  transition-delay: 180ms;
-}
-
-.world-transition__label {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--w-ink);
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-
-.world-transition__label span {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-
-.world-transition__label strong {
-  font-family: var(--font-caveat), cursive;
-  font-size: clamp(2.75rem, 7.5vw, 6.5rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1;
-}
-
-.world-transition[data-phase="cover"] .world-transition__label {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 280ms;
-}
-
-.world-transition[data-phase="reveal"] .world-transition__label {
-  opacity: 0;
-  transform: translateY(-10px);
-  transition-delay: 0ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .world-transition:not([data-portal="on"]) { display: none; }
-}
-
-/* ── Unified EPHEMØRA transition surface (appended overrides) ─────────────
-   Paper folds → ink hairline → destination label → one wax-red Ø stamp.
-   Motion itself is owned by GSAP; CSS only supplies resting states.
-
-   Palette (Lehre „eine Sprache“): die Übergangsbühne spricht dieselbe
-   Dunkelpalette wie die Seite — das Blatt ist eine Stufe RAISED (#201e19),
-   damit es als eigenes Blatt liest statt als Blitz. Wachs-Rot wie das Ø der
-   Marke (#ff796f), Kupfer eine Stufe heller (#b06a3f), damit die Kante auf
-   Dunkel lesbar bleibt (Kontrast: Creme 12,6:1, Wachs 6,2:1 auf dem Blatt). */
-:root {
-  --w-sheet: #201e19;
-  --w-ink: #ede5d2;
-  --w-ink-dim: rgb(237 229 210 / 0.6);
-  --w-wax: #ff796f;
-  --w-copper: #b06a3f;
-  /* Dieselbe zweite Tinte wie die Startseite (--hp-ok) — eine Sprache über
-     alle Welten. Heute ohne Einsatz auf Produktseiten; sobald dort ein
-     erledigt-Moment entsteht, erscheint automatisch dasselbe Grün. */
-  --w-ok: #5c7a52;
-  --w-ok-soft: #b4cdc2;
-  --w-edge: rgb(237 229 210 / 0.09);
-}
-.world-transition {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-  background: var(--c-carbon);
-}
-.world-transition[data-phase="cover"],
-.world-transition[data-phase="reveal"] {
-  visibility: visible;
-  pointer-events: auto;
-}
-.world-transition__panel {
-  position: absolute;
-  top: -8%;
-  width: 51%;
-  height: 116%;
-  background: var(--w-sheet);
-  backface-visibility: hidden;
-}
-.world-transition__panel--left {
-  left: -1%;
-  transform: translate3d(-112%, 0, 0) skewX(-5deg);
-  transform-origin: left center;
-  box-shadow: 18px 0 44px rgb(0 0 0 / 0.45);
-}
-.world-transition__panel--right {
-  right: -1%;
-  transform: translate3d(112%, 0, 0) skewX(5deg);
-  transform-origin: right center;
-  box-shadow: -18px 0 44px rgb(0 0 0 / 0.45);
-}
-.world-transition__fold {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--w-edge);
-}
-.world-transition__panel--left .world-transition__fold { right: 0; }
-.world-transition__panel--right .world-transition__fold { left: 0; }
-.world-transition__seam {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: 1px;
-  height: 100%;
-  background: var(--w-wax);
-  transform: scaleY(0);
-  transform-origin: center center;
-  transition: none;
-}
-.world-transition__label {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--w-ink);
-  opacity: 0;
-  transform: translateY(10px);
-  transition: none;
-}
-.world-transition__label span {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-.world-transition__label strong {
-  font-family: var(--font-caveat), cursive;
-  font-size: clamp(2.6rem, 6.5vw, 5.4rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1;
-}
-.world-transition__rule {
-  display: block;
-  width: clamp(72px, 9vw, 128px);
-  height: 1px;
-  background: var(--c-red-ink);
-  transform: scaleX(0);
-  transform-origin: left center;
-  opacity: 0;
-}
-.world-transition__seal {
-  position: absolute;
-  top: calc(50% + 64px);
-  left: 50%;
-  margin-left: 26px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgb(255 121 111 / 0.45);
-  border-radius: 50%;
-  color: var(--w-wax);
-  /* Siegel-Ø als Instrument-Stempel: die Mono-Stimme, nicht die Hand. */
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 14px;
-  line-height: 1;
-  opacity: 0;
-}
-.world-transition[data-phase="cover"] .world-transition__seam,
-.world-transition[data-phase="reveal"] .world-transition__seam,
-.world-transition[data-phase="cover"] .world-transition__label,
-.world-transition[data-phase="reveal"] .world-transition__label {
-  transition: none;
-}
-
-/* Universal route sheet — home → world / playground → home and back. */
-[data-route-sheet] {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-color: var(--w-sheet);
-  background-image: url("./paper-grain-dark.svg");
-  background-repeat: repeat;
-  clip-path: polygon(0 0, 100% 0, 100% 96%, 88% 100%, 72% 95%, 54% 100%, 36% 95%, 18% 100%, 0 96%);
-  transform-origin: top center;
-  backface-visibility: hidden;
-}
-.world-transition__route-mark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  transform: translate(-50%, -50%);
-  color: var(--w-ink);
-  white-space: nowrap;
-  text-align: center;
-}
-/* Ein Sprach-Lockup wie beim Split-Fold: Kicker, Display-Wort, Wachs-Strich,
-   Ø-Siegel — dieselbe Stimme auf allen Übergangsbühnen. */
-.world-transition__route-kicker {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  opacity: 0;
-}
-.world-transition__route-rule {
-  display: block;
-  width: clamp(56px, 7vw, 96px);
-  height: 1px;
-  background: var(--w-wax);
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-.world-transition__route-label {
-  font-family: var(--font-caveat), cursive;
-  font-size: clamp(2.6rem, 6.5vw, 5.4rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1;
-}
-.world-transition__route-seal {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-top: 4px;
-  border: 1px solid rgb(255 121 111 / 0.45);
-  border-radius: 50%;
-  color: var(--w-wax);
-  /* Siegel-Ø als Instrument-Stempel: die Mono-Stimme, nicht die Hand. */
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 14px;
-  line-height: 1;
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  /* Portal-Crossfade bleibt erlaubt (P1: 150 ms, ohne Fold/Ring — keine
-     Bewegung, nur Opazität); alles andere Transition-UI bleibt aus. */
-  .world-transition:not([data-portal="on"]) { display: none !important; }
-  .world-transition *,
-  [data-route-sheet] * { transition: none !important; animation: none !important; }
-}
-
-/* ── Portal-Übergang „Durch die Faltung" (Teil II, P1/P3-12) ───────────────
-   Kupfer-Ring vom Klickpunkt (clip-path circle), Papier-Ecken-Fold als
-   transformierte Pseudo-Layer, Titelkarte als Archivzettel. Strenges
-   Protokoll-Palette: Papier #f1ead8, Tinte #25211a, Kupfer #8a4f2e
-   (Siegel/Stempel/Portal — nie Gold). Nur Clip-Path/Transform/Opacity. */
 .world-transition__portal {
   display: none;
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-.world-transition[data-portal="on"] .world-transition__portal {
-  display: block;
-}
-/* Der Split-Fold besitzt die Bühne nur ohne Portal; solange das Portal aktiv
-   ist, bleiben seine Panel-Ruhezustände abseits (P4). */
+.world-transition[data-portal="on"] .world-transition__portal { display: block; }
 .world-transition[data-portal="on"] { background: transparent; }
-.world-transition[data-portal="on"][data-phase="cover"] .world-transition__panel,
-.world-transition[data-portal="on"][data-phase="reveal"] .world-transition__panel { visibility: hidden; }
-.world-transition[data-portal="on"] .world-transition__seam,
-.world-transition[data-portal="on"] .world-transition__label { opacity: 0; transition: none; }
 
 .world-transition__wash {
   position: absolute;
   inset: 0;
-  background: rgb(8 7 5 / 0.42);
+  background: var(--w-wash);
   opacity: 0;
 }
 .world-transition__ring {
   position: absolute;
   inset: 0;
-  background: var(--w-copper);
+  background: var(--portal-accent, var(--w-wax));
   clip-path: circle(0px at 50% 50%);
 }
 .world-transition__disc {
@@ -735,32 +328,28 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   background: var(--w-sheet);
   clip-path: circle(0px at 50% 50%);
 }
-/* Papier-Ecken-Fold: gegenüberliegende Dog-ears, transform-only (P1). */
 .world-transition__foldC {
   position: absolute;
   width: clamp(96px, 13vw, 168px);
   height: clamp(96px, 13vw, 168px);
-  background: linear-gradient(135deg, #2a2721 0%, #201e19 78%, #161511 100%);
+  background: linear-gradient(135deg, var(--w-edge), var(--w-sheet) 78%);
   clip-path: polygon(0 0, 100% 0, 100% 100%);
-  box-shadow: -6px 6px 14px rgb(0 0 0 / 0.4);
+  box-shadow: -6px 6px 14px rgb(0 0 0 / 0.18);
   opacity: 0;
 }
 .world-transition__foldC--tr {
   top: 0;
   right: 0;
   transform-origin: top right;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 .world-transition__foldC--bl {
   bottom: 0;
   left: 0;
-  background: linear-gradient(315deg, #2a2721 0%, #201e19 78%, #161511 100%);
+  background: linear-gradient(315deg, var(--w-edge), var(--w-sheet) 78%);
   clip-path: polygon(0 0, 0 100%, 100% 100%);
-  box-shadow: 6px -6px 14px rgb(0 0 0 / 0.4);
+  box-shadow: 6px -6px 14px rgb(0 0 0 / 0.18);
   transform-origin: bottom left;
 }
-/* Titelkarte: Archivzettel des Records (A8 — „Record: X · Filed 2026",
-   ohne Spaced-Em-Dash-Konstruktion). */
 .world-transition__slip {
   position: absolute;
   top: 50%;
@@ -785,7 +374,7 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
 .world-transition__slipRule {
   width: clamp(42px, 6vw, 76px);
   height: 2px;
-  background: var(--w-copper);
+  background: var(--portal-accent, var(--w-wax));
 }
 .world-transition__slipMeta {
   font-family: var(--font-mono), ui-monospace, monospace;
@@ -793,7 +382,6 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   letter-spacing: .16em;
   color: var(--w-ink-dim);
 }
-/* Reduced Motion: flache Papierfläche für den 150-ms-Crossfade (P1). */
 .world-transition__flat {
   position: absolute;
   inset: 0;
@@ -801,15 +389,73 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
   opacity: 0;
 }
 
-/* will-change nur während der aktiven Phase — Haus-Standard (vgl.
-   home-trust.module.css: Deklaration nach der Animation ab­bauen), keine
-   Permanent-Layer im Ruhestand. data-phase fällt nach der Transition auf
-   "idle" und gibt die Layer frei; Cover/Reveal — auch rückwärts — setzt
-   sie beim Start frisch. */
-.world-transition[data-phase="cover"] .world-transition__panel,
-.world-transition[data-phase="reveal"] .world-transition__panel {
-  will-change: transform;
+/* Universal warm paper sheet for playground, records, back and all other
+   non-product internal navigation. The tokens follow the color scheme so a
+   dark-mode visit never receives a light sheet. */
+[data-route-sheet] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  color: var(--route-sheet-ink);
+  background-color: var(--route-sheet-paper);
+  background-image: var(--route-sheet-grain);
+  background-repeat: repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 88% 100%, 72% 95%, 54% 100%, 36% 95%, 18% 100%, 0 96%);
+  transform-origin: top center;
+  backface-visibility: hidden;
 }
+.world-transition__route-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  transform: translate(-50%, -50%);
+  color: var(--route-sheet-ink);
+  white-space: nowrap;
+  text-align: center;
+}
+.world-transition__route-kicker {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+.world-transition__route-rule {
+  display: block;
+  width: clamp(56px, 7vw, 96px);
+  height: 1px;
+  background: var(--route-sheet-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.world-transition__route-label {
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(2.6rem, 6.5vw, 5.4rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.world-transition__route-seal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 4px;
+  border: 1px solid color-mix(in srgb, var(--route-sheet-accent) 45%, transparent);
+  border-radius: 50%;
+  color: var(--route-sheet-accent);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+}
+
+/* will-change is released as soon as the phase returns to idle. */
 .world-transition[data-phase="cover"] .world-transition__wash,
 .world-transition[data-phase="reveal"] .world-transition__wash,
 .world-transition[data-phase="cover"] .world-transition__flat,
@@ -828,3 +474,12 @@ canvas[data-canvas-look]:focus-visible { outline-offset: -4px; }
 .world-transition[data-phase="reveal"] .world-transition__slip {
   will-change: transform, opacity;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .world-transition:not([data-portal="on"]) { display: none !important; }
+  .world-transition *,
+  [data-route-sheet] * { transition: none !important; animation: none !important; }
+}
+html[data-motion="reduce"] .world-transition:not([data-portal="on"]) { display: none !important; }
+html[data-motion="reduce"] .world-transition *,
+html[data-motion="reduce"] [data-route-sheet] * { transition: none !important; animation: none !important; }

@@ -22,6 +22,13 @@ export interface StageTheme {
   cu: string;
 }
 
+/* Die Deckel-Beschriftung ist auch für die DOM-Kollisionsprüfung der
+   Homepage relevant. Die Werte hier und im Renderer müssen zusammenbleiben. */
+export const FILING_LABEL = "FILED 2026";
+export const FILING_LABEL_X = 20;
+export const FILING_LABEL_TRACKING = 3;
+export const FILING_LABEL_BASELINE_OFFSET = 54;
+
 /* Apple-WebKit-Erkennung (Safari + alle iOS-Browser sind WebKit-pflichtig;
    Chrome/Firefox melden sich selbst und fallen heraus). SSR-sicher: auf dem
    Server gibt es kein navigator. */
@@ -237,6 +244,27 @@ interface TileEntry {
   used: number;
   bytes: number;
   cssH: number; /* Kachel-Höhe in CSS-px (Backing ist dpr-fach) */
+}
+
+/** Breite der mit `fillTracked` gezeichneten Zeile in CSS-Pixeln.
+ *  Die DOM-Seite benutzt dieselbe Messung, damit ihre Kollisionsbox nicht
+ *  auf einer geratenen festen Breite wie 122 px beruht. */
+export function measureTrackedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  tracking: number,
+): number {
+  const c2 = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  if (typeof c2.letterSpacing === "string") {
+    const previous = c2.letterSpacing;
+    c2.letterSpacing = `${tracking}px`;
+    const width = ctx.measureText(text).width;
+    c2.letterSpacing = previous;
+    return width;
+  }
+  let width = 0;
+  for (const ch of text) width += ctx.measureText(ch).width + tracking;
+  return Math.max(0, width - tracking);
 }
 
 export class FoldStage {
@@ -916,11 +944,11 @@ export class FoldStage {
           ctx.lineTo(W - 18, ruleY2);
           ctx.stroke();
         }
-        const textY = dBottom - 54;
+        const textY = dBottom - FILING_LABEL_BASELINE_OFFSET;
         if (textY > 8 && textY < H) {
           ctx.fillStyle = rgba(ink, 0.46);
           ctx.font = this.monoFont();
-          this.fillTracked(ctx, "FILED 2026", 20, textY, 3, "left");
+          this.fillTracked(ctx, FILING_LABEL, FILING_LABEL_X, textY, FILING_LABEL_TRACKING, "left");
         }
       }
     }

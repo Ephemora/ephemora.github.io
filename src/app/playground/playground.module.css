@@ -8,7 +8,7 @@
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  background: var(--c-carbon);
+  background: var(--paper-raised-dark);
 }
 
 .bar {
@@ -18,7 +18,7 @@
   flex: 0 0 auto;
   height: 44px;
   padding: 0 clamp(12px, 2.5vw, 22px);
-  background: var(--c-carbon);
+  background: var(--paper-raised-dark);
   border-bottom: 1px solid rgba(233, 231, 226, 0.16);
   font-family: var(--font-newsreader), Georgia, serif;
 }
@@ -26,18 +26,18 @@
 .brand {
   display: inline-flex;
   align-items: baseline;
-  color: var(--c-paper);
+  color: var(--ink-dark);
   font: 600 20px/1 var(--font-caveat), cursive;
   letter-spacing: 0;
   text-decoration: none;
 }
 
 .brand span {
-  color: var(--c-ember);
+  color: var(--wax);
 }
 
 .label {
-  color: var(--c-ash);
+  color: var(--muted-dark);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.16em;
@@ -52,7 +52,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: var(--c-paper);
+  color: var(--ink-dark);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.07em;
@@ -62,13 +62,13 @@
 }
 
 .exit:hover {
-  border-color: var(--c-red-ink);
+  border-color: var(--wax);
   color: #fff;
 }
 
 .exit:focus-visible,
 .brand:focus-visible {
-  outline: 2px solid var(--c-red-ink);
+  outline: 2px solid var(--wax);
   outline-offset: 3px;
 }
 
@@ -76,7 +76,7 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  background: var(--c-paper);
+  background: var(--paper-dark);
 }
 
 .stage iframe {

@@ -2,7 +2,16 @@ import type { Metadata } from "next";
 import TracePage from "@/components/trace/TracePage";
 import { breadcrumbJsonLd, productJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { productById } from "@/lib/products";
-import { productOpenGraphImageUrl, productUrl, siteUrl } from "@/lib/site";
+import { productUrl, siteUrl } from "@/lib/site";
+import {
+  TRACE_NAME,
+  TRACE_PRIVACY_SUMMARY,
+  TRACE_PRODUCT_VERSION,
+  TRACE_SOURCE_TAG,
+  TRACE_RELEASE_TAG,
+  TRACE_SOCIAL_PREVIEW_ALT,
+  TRACE_SOCIAL_PREVIEW_URL,
+} from "@/lib/trace";
 
 /* TRACE läuft bewusst NICHT über /world/[id] (dort zählt nur der öffentliche
    Fünfer), sondern als eigene statische Route mit festen SEO-Texten. */
@@ -10,13 +19,13 @@ import { productOpenGraphImageUrl, productUrl, siteUrl } from "@/lib/site";
 export const dynamic = "force-static";
 
 /* SEO-Texte exakt wie im Seiten-Brief vorgegeben — keine zweite Claim-Quelle. */
-const TRACE_TITLE = "EPHEMORA TRACE — Local-First Vulnerability Intelligence for macOS, Windows & Linux";
-const TRACE_DESCRIPTION = "EPHEMORA TRACE watches live CVE feeds, scans your software inventory and verifies every fix with a rescan. Local-first desktop app. No account, no cloud, no telemetry.";
+const TRACE_TITLE = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} — Local-first vulnerability intelligence for macOS, Windows & Linux`;
+const TRACE_DESCRIPTION = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} is the current public beta. It watches live CVE feeds, scans your software inventory and verifies every fix with a rescan. Source code for ${TRACE_SOURCE_TAG} is available, and the ${TRACE_RELEASE_TAG} release provides app bundles on GitHub. ${TRACE_PRIVACY_SUMMARY}`;
 
 const trace = productById.trace;
 const canonical = productUrl("trace");
-const image = productOpenGraphImageUrl("trace");
-const imageAlt = `${trace.name} product page. ${trace.answer} Status: ${trace.status}.`;
+const image = TRACE_SOCIAL_PREVIEW_URL;
+const imageAlt = TRACE_SOCIAL_PREVIEW_ALT;
 
 export const metadata: Metadata = {
   title: TRACE_TITLE,
@@ -28,7 +37,7 @@ export const metadata: Metadata = {
     url: canonical,
     siteName: "EPHEMØRA",
     type: "article",
-    // Explizite absolute URL wie auf [id]; die colocated Route rendert das PNG.
+    // Absolute HTTPS URL of the locally hosted 1200×630 social preview.
     images: [{ url: image, width: 1200, height: 630, alt: imageAlt }],
   },
   twitter: {

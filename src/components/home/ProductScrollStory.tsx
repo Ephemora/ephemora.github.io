@@ -1,26 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import type { BuiltStroke } from "./cryostatDrawing";
 import {
-  buildCellDrawing,
-  buildSkylineDrawing,
-} from "./productPageDrawings";
-import { buildComputeDrawing } from "./productComputeDrawing";
-import { buildEnterpriseDrawing } from "./productEnterpriseDrawing";
-import { buildQuBurnDrawing } from "./productQuBurnDrawing";
+  buildProductDrawing,
+  PRODUCT_DRAWING_VIEW_BOX,
+  type ProductDrawingId,
+} from "./productFigureDrawings";
+import { PENCIL_PATHS, PENCIL_ROTATION, PENCIL_SCREEN_SCALE } from "./pencil";
 import styles from "./product-pages.module.css";
 
-type ProductId = "skyline" | "cell" | "quburn" | "enterprise" | "compute";
+type ProductId = Exclude<ProductDrawingId, "trace">;
 type Beat = { title: string; copy: string };
 
-const drawingBuilders: Record<ProductId, () => BuiltStroke[]> = {
-  skyline: buildSkylineDrawing,
-  cell: buildCellDrawing,
-  quburn: buildQuBurnDrawing,
-  enterprise: buildEnterpriseDrawing,
-  compute: buildComputeDrawing,
-};
+/* Match the effective graphite weight of the 244px homepage card and keep
+   the shared pencil at its homepage screen size inside the larger plate. */
+const HOME_FIGURE_STROKE_SCALE = 244 / 200;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -78,7 +72,7 @@ export default function ProductScrollStory({
   const figureRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const penRef = useRef<SVGGElement>(null);
-  const strokes = useMemo(() => drawingBuilders[id](), [id]);
+  const strokes = useMemo(() => buildProductDrawing(id), [id]);
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -235,6 +229,7 @@ export default function ProductScrollStory({
     let lastActiveIndex = -2;
     let lastPenTransform = "";
     let lastPenOpacity = "";
+    let penScale = 1;
 
     const paint = (scrollProgress: number, motion = true) => {
       currentFade = scrollProgress > constructionEnd
@@ -284,9 +279,7 @@ export default function ProductScrollStory({
       const pathLength = activeSegment.geoLen;
       const local = clamp((scrollProgress - activeSegment.start) / (activeSegment.end - activeSegment.start), 0, 1);
       const point = activeSegment.main.getPointAtLength(pathLength * local);
-      const tangent = activeSegment.main.getPointAtLength(Math.min(pathLength, pathLength * local + Math.max(0.1, pathLength * 0.002)));
-      const angle = Math.atan2(tangent.y - point.y, tangent.x - point.x) * (180 / Math.PI);
-      const transform = `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) rotate(${angle.toFixed(1)})`;
+      const transform = `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) rotate(${PENCIL_ROTATION}) scale(${penScale.toFixed(4)})`;
       if (transform !== lastPenTransform) {
         lastPenTransform = transform;
         pen.setAttribute("transform", transform);
@@ -305,6 +298,8 @@ export default function ProductScrollStory({
     let range = 1;
     const measure = () => {
       const gridBounds = grid.getBoundingClientRect();
+      const viewBoxScale = svg.getBoundingClientRect().width / (svg.viewBox.baseVal.width || 200) || 1;
+      penScale = PENCIL_SCREEN_SCALE / viewBoxScale;
       const top = Number.parseFloat(window.getComputedStyle(figure).top) || 92;
       const available = Math.max(1, gridBounds.height - figure.offsetHeight);
       viewStart = window.innerHeight * 0.72;
@@ -378,7 +373,7 @@ export default function ProductScrollStory({
           ))}
         </ol>
         <figure className={styles.storyFigure} ref={figureRef} aria-label={`${id} pencil sketch explaining the product`}>
-          <svg className={styles.storySketch} viewBox="0 0 900 620" role="img" aria-labelledby={`${id}-sketch-title`} ref={svgRef}>
+          <svg className={styles.storySketch} viewBox={PRODUCT_DRAWING_VIEW_BOX} role="img" aria-labelledby={`${id}-sketch-title`} ref={svgRef}>
             <title id={`${id}-sketch-title`}>{title}</title>
             <desc>{lead}</desc>
             {strokes.map((stroke, strokeIndex) => (
@@ -401,7 +396,7 @@ export default function ProductScrollStory({
                     data-window-end={pass.win[1]}
                     data-base-opacity={pass.o}
                     style={{
-                      strokeWidth: pass.w * 1.65,
+                      strokeWidth: pass.w * HOME_FIGURE_STROKE_SCALE,
                       opacity: pass.late ? 0 : pass.o,
                       strokeDasharray: "0 1",
                     }}
@@ -410,10 +405,16 @@ export default function ProductScrollStory({
                 ))}
               </g>
             ))}
-            <g ref={penRef} className={styles.storyPen} aria-hidden="true">
-              <path d="M-34 -2.7L-8 -2.7L-4 -4L0 0L-4 4L-8 2.7L-34 2.7Z" />
-              <path d="M-30 -2.7V2.7M-9 -2.7V2.7" />
-              <path d="M-34 -2.7L-41 0L-34 2.7Z" />
+            <g
+              ref={penRef}
+              className={styles.storyPen}
+              aria-hidden="true"
+              stroke="#3B352B"
+              strokeWidth={0.55}
+            >
+              {PENCIL_PATHS.map((path) => (
+                <path key={path.d} d={path.d} fill={path.fill} />
+              ))}
             </g>
           </svg>
           <figcaption className={styles.storyCaption}>The pencil follows each part of the explanation.</figcaption>

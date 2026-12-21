@@ -6,13 +6,15 @@
    Kupfer-Pin an der analogen Kartenposition, Regionslabel identisch zur Karte
    (Name in der Karten-Handschrift, Marginalie = der answer-first-Satz aus
    src/lib/products.ts) und die Regionsdruck-Figur derselben Karte
-   (buildProductFig). Kein voller Karten-Hintergrund (Fokus + Performance).
+   (buildProductDrawing, derselbe Startseiten-Builder). Kein voller Karten-Hintergrund (Fokus + Performance).
    Einmalige statische Zeichnung — kein Frame-Loop, seek-safe by design. */
 
 import { useEffect, useMemo, useRef } from "react";
-import { buildProductFig } from "./homePieces";
 import { drawContourExcerpt } from "./foldStage";
-import { resetDrawingSeed } from "./cryostatDrawing";
+import {
+  buildProductDrawing,
+  PRODUCT_DRAWING_VIEW_BOX,
+} from "./productFigureDrawings";
 import { productById } from "@/lib/products";
 import styles from "./RegionStrip.module.css";
 
@@ -22,30 +24,19 @@ type PublicProductId = "skyline" | "cell" | "quburn" | "enterprise" | "compute";
    der Startseiten-Karte (mapRegions: Bahn 1 = Produkte, Bahn 4 = QuBurn,
    Bahn 5 = Compute/Enterprise; figIndex 0 rechts, 1 links), cx/cy = Mitte des
    virtuellen Kartenfelds (1200×900, A3-Höhenfeld). */
-const REGIONS: Record<PublicProductId, { fig: string; pinX: number; cx: number; cy: number }> = {
-  skyline: { fig: "city", pinX: 0.72, cx: 864, cy: 292 },
-  cell: { fig: "cell", pinX: 0.24, cx: 432, cy: 330 },
-  quburn: { fig: "qb", pinX: 0.64, cx: 768, cy: 556 },
-  enterprise: { fig: "ent", pinX: 0.28, cx: 480, cy: 636 },
-  compute: { fig: "compute", pinX: 0.76, cx: 912, cy: 604 },
+const REGIONS: Record<PublicProductId, { pinX: number; cx: number; cy: number }> = {
+  skyline: { pinX: 0.72, cx: 864, cy: 292 },
+  cell: { pinX: 0.24, cx: 432, cy: 330 },
+  quburn: { pinX: 0.64, cx: 768, cy: 556 },
+  enterprise: { pinX: 0.28, cx: 480, cy: 636 },
+  compute: { pinX: 0.76, cx: 912, cy: 604 },
 };
-
-/* Fester PRNG-Seed je Figurenart: gleiche Paths auf Server und Client. */
-const REGION_SEED: Record<string, number> = { city: 11, cell: 23, qb: 37, ent: 41, compute: 53, pg: 67 };
 
 export default function RegionStrip({ id }: { id: PublicProductId }) {
   const product = productById[id];
   const region = REGIONS[id];
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const strokes = useMemo(() => {
-    /* Die Figuren-Helper speisen sich aus einem modulglobalen PRNG — ohne
-       festen Seed hängt der Pfad-Output davon ab, wie viele Zeichnungen auf
-       der jeweiligen Bundle-Seite vorher liefen, und SSR/Hydration liefern
-       unterschiedliche d-Attribute (Hydration-Mismatch). Fester Seed je
-       Region macht den Druck reproduzierbar auf beiden Seiten. */
-    resetDrawingSeed(REGION_SEED[region.fig] ?? 11);
-    return buildProductFig(region.fig);
-  }, [region.fig]);
+  const strokes = useMemo(() => buildProductDrawing(id), [id]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -91,7 +82,7 @@ export default function RegionStrip({ id }: { id: PublicProductId }) {
         </div>
       </div>
       <figure className={styles.print} aria-hidden="true">
-        <svg className={styles.printSvg} viewBox="0 0 200 140" preserveAspectRatio="xMidYMid meet">
+        <svg className={styles.printSvg} viewBox={PRODUCT_DRAWING_VIEW_BOX} preserveAspectRatio="xMidYMid meet">
           {strokes.map((stroke, strokeIndex) => (
             <g key={strokeIndex} data-kind={stroke.kind}>
               {stroke.passes.map((pass, passIndex) => (

@@ -82,9 +82,12 @@ export default function Diorama() {
 
   useEffect(() => {
     if (!holder.current) return;
+    /* Reduced motion: OS-Flag oder In-Page-Präferenz (Motion-Toggle schreibt
+       html[data-motion]) — der Schalter gilt auch auf dieser Seite. */
     const reduced =
-      typeof matchMedia === "function" &&
-      matchMedia("(prefers-reduced-motion: reduce)").matches;
+      (typeof matchMedia === "function" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      document.documentElement.dataset.motion === "reduce";
     let e: Engine | null = null;
     try {
       e = createEngine(holder.current, { reduced });

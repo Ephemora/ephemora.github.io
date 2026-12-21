@@ -11,7 +11,7 @@ export function GET() {
 - Canonical: ${productUrl(product.id)}
 - What it does: ${product.answer}
 - Status: ${product.status}
-- License: ${product.license}
+- License: ${product.license}${product.licenseUrl ? ` · ${product.licenseUrl}` : ""}
 - Audience: ${product.audience}
  - Product link: ${product.primarySource.label} · ${product.primarySource.href}`)
     .join("\n\n");
