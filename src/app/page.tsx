@@ -279,8 +279,8 @@ export default function HomePage() {
             <div className={styles.heroBox}>
               <p className={styles.heroProduct}>{productById.trace.name}, your local vulnerability intelligence</p>
               <p className={styles.lead}>See which vulnerabilities affect your code and verify fixes with a rescan.</p>
-              {/* Source and app-asset links stay separate: beta source is
-                  available, while published app assets belong to v0.1.0. */}
+              {/* Both links resolve to the same tag but stay separate: one opens
+                  the commit tree, the other the release with the app bundles. */}
               <p className={styles.heroLinkRow}>
                 <a
                   className={styles.heroGithubLink}
@@ -296,7 +296,7 @@ export default function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  App assets {TRACE_RELEASE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
+                  Download {TRACE_RELEASE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
                 </a>
                 <a className={styles.btn} href="#products">Explore the products</a>
               </p>
@@ -314,7 +314,7 @@ export default function HomePage() {
                 <li data-available="">
                   <span className={styles.heroState} data-available="">Public beta</span>
                   <span>
-                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> {TRACE_PRODUCT_VERSION} — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. Beta source: {TRACE_SOURCE_TAG}; app assets: {TRACE_RELEASE_TAG}.
+                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> {TRACE_PRODUCT_VERSION} — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. Source and app bundles: {TRACE_RELEASE_TAG}.
                   </span>
                 </li>
                 <li data-available="">

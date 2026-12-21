@@ -5,7 +5,6 @@ import TraceScreens from "@/components/trace/TraceScreens";
 import { productById } from "@/lib/products";
 import { arrowForLink } from "@/lib/arrows";
 import {
-  TRACE_BETA_APP_STATUS,
   TRACE_CONTACT_STATUS,
   TRACE_NAME,
   TRACE_PRIVACY_SUMMARY,
@@ -90,9 +89,9 @@ export default function TracePage() {
             href={TRACE_RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Download ${TRACE_RELEASE_TAG} app assets on GitHub`}
+            aria-label={`Download ${TRACE_RELEASE_TAG} on GitHub`}
           >
-            <span className={styles.navCtaFull}>App assets {TRACE_RELEASE_TAG}</span>
+            <span className={styles.navCtaFull}>Download {TRACE_RELEASE_TAG}</span>
             <span aria-hidden="true" className={styles.navCtaShort}>GitHub</span>
             <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
           </a>
@@ -117,13 +116,13 @@ export default function TracePage() {
                 {TRACE_PRIVACY_SUMMARY}
               </p>
               <div className={styles.heroActions}>
-                <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG} app assets <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+                <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
                 <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
               </div>
               <p className={styles.releaseNote}>
-                Beta source {TRACE_PRODUCT_VERSION} ({TRACE_SOURCE_COMMIT.slice(0, 7)}) is available via{" "}
-                <a href={TRACE_SOURCE_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">source download</a>. {TRACE_BETA_APP_STATUS}{" "}
-                App assets: <a href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">{TRACE_RELEASE_TAG}</a>.
+                Source {TRACE_PRODUCT_VERSION} ({TRACE_SOURCE_COMMIT.slice(0, 7)}) is available via{" "}
+                <a href={TRACE_SOURCE_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">source download</a>. App bundles:{" "}
+                <a href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">{TRACE_RELEASE_TAG}</a>.
               </p>
             </div>
             <figure className={styles.heroPlate}>
@@ -195,7 +194,7 @@ export default function TracePage() {
 
         {/* Mittlere CTA (zweites der drei Vorkommen). */}
         <section className={styles.midCta} aria-label="TRACE on GitHub">
-          <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG} app assets <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+          <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
           <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
         </section>
 
@@ -238,12 +237,12 @@ export default function TracePage() {
             <p className={styles.sectionIndex}>GET TRACE</p>
             <h2 id="trace-build-heading">Download TRACE</h2>
             <p>
-              Beta source code for {TRACE_PRODUCT_VERSION} is available. {TRACE_BETA_APP_STATUS}{" "}
-              The published {TRACE_RELEASE_TAG} release provides the app assets.
+              Source code for {TRACE_PRODUCT_VERSION} is available, and the {TRACE_RELEASE_TAG}{" "}
+              release provides the app bundles.
             </p>
           </div>
           <div className={styles.closingRow}>
-            <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG} app assets <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+            <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
             <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
             <PortalLink className={styles.nextProduct} href="/world/skyline" world={productById.skyline.name}>
               <span>Next product</span>

@@ -4,7 +4,6 @@ import { breadcrumbJsonLd, productJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { productById } from "@/lib/products";
 import { productUrl, siteUrl } from "@/lib/site";
 import {
-  TRACE_BETA_APP_STATUS,
   TRACE_NAME,
   TRACE_PRIVACY_SUMMARY,
   TRACE_PRODUCT_VERSION,
@@ -21,7 +20,7 @@ export const dynamic = "force-static";
 
 /* SEO-Texte exakt wie im Seiten-Brief vorgegeben — keine zweite Claim-Quelle. */
 const TRACE_TITLE = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} — Local-first vulnerability intelligence for macOS, Windows & Linux`;
-const TRACE_DESCRIPTION = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} is the current public beta. It watches live CVE feeds, scans your software inventory and verifies every fix with a rescan. Beta source code for ${TRACE_SOURCE_TAG} is available. ${TRACE_BETA_APP_STATUS} The published ${TRACE_RELEASE_TAG} release provides app assets on GitHub. ${TRACE_PRIVACY_SUMMARY}`;
+const TRACE_DESCRIPTION = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} is the current public beta. It watches live CVE feeds, scans your software inventory and verifies every fix with a rescan. Source code for ${TRACE_SOURCE_TAG} is available, and the ${TRACE_RELEASE_TAG} release provides app bundles on GitHub. ${TRACE_PRIVACY_SUMMARY}`;
 
 const trace = productById.trace;
 const canonical = productUrl("trace");

@@ -24,7 +24,6 @@ export default function HomeDiorama() {
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const stage = track.querySelector<HTMLElement>("[data-diorama-stage]");
     const groups = Array.from(track.querySelectorAll<SVGGElement>("g[data-diorama-stroke]"));
     const runtime = groups.map((group, strokeIndex) => ({
       passes: Array.from(group.querySelectorAll<SVGPathElement>("path[data-diorama-pass]")).map(
@@ -34,9 +33,6 @@ export default function HomeDiorama() {
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reduce = () => reduceQuery.matches || document.documentElement.dataset.motion === "reduce";
     let raf = 0;
-    let top = 0;
-    let range = 1;
-    let headerHeight = 73;
 
     const paint = (value: number) => {
       const progress = clamp(value);
@@ -64,16 +60,6 @@ export default function HomeDiorama() {
       });
     };
 
-    const measure = () => {
-      const header = document.querySelector<HTMLElement>("header");
-      headerHeight = header?.offsetHeight ?? 73;
-      track.style.setProperty("--diorama-header-h", `${headerHeight}px`);
-      const bounds = track.getBoundingClientRect();
-      top = bounds.top + window.scrollY;
-      const stageHeight = stage?.getBoundingClientRect().height ?? window.innerHeight;
-      range = Math.max(1, bounds.height - stageHeight);
-    };
-
     const update = () => {
       raf = 0;
       const mode = reduce() ? "static" : "pinned";
@@ -83,11 +69,17 @@ export default function HomeDiorama() {
         paint(1);
         return;
       }
-      measure();
-      const pinStart = top - headerHeight;
+      const header = document.querySelector<HTMLElement>("header");
+      const headerHeight = header?.offsetHeight ?? 73;
+      track.style.setProperty("--diorama-header-h", `${headerHeight}px`);
+      const bounds = track.getBoundingClientRect();
+      const stageHeight =
+        track.firstElementChild?.getBoundingClientRect().height ?? window.innerHeight;
+      const range = Math.max(1, bounds.height - stageHeight);
+      const pinStart = bounds.top + window.scrollY - headerHeight;
       paint((window.scrollY - pinStart) / range);
       /* The fold model owns document metrics too. Refresh it once after the
-         tall track has taken its pinned height; subsequent updates stay local. */
+         pinned height has taken effect; subsequent updates stay local. */
       if (modeChanged) {
         window.requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
       }
@@ -120,7 +112,7 @@ export default function HomeDiorama() {
 
   return (
     <section ref={trackRef} className={styles.track} data-home-diorama="" aria-label="Execution diorama">
-      <div className={styles.stage} data-diorama-stage="">
+      <div className={styles.stage}>
         <figure className={styles.figure}>
           <svg
             className={styles.svg}

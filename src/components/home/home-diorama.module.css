@@ -36,11 +36,13 @@
   text-align: center;
 }
 
-/* Without JavaScript or with reduced motion the chapter stays in normal
-   flow. JavaScript opts into the tall track and its sticky stage. */
+/* Pinned chapter: the track supplies a short scroll runway, the stage stays
+   below the header and inks the drawing while it travels that runway, then
+   releases into the next section. Without JavaScript or with reduced motion
+   the drawing is complete and the chapter sits in normal flow. */
 .track[data-diorama="pinned"] {
-  height: 220vh;
-  height: 220svh;
+  height: 150vh;
+  height: 150svh;
 }
 
 .track[data-diorama="pinned"] .stage {
@@ -50,10 +52,10 @@
   height: calc(100svh - var(--diorama-header-h, 73px));
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   overflow: hidden;
-  /* Keep the fixed paper and pencil layers visible through this chapter.
-     An opaque stage background would hide them and create a dark rectangle. */
+  /* Keep the fixed paper and pencil layers visible through this chapter;
+     an opaque background would hide them and create a dark rectangle. */
   background: transparent;
 }
 

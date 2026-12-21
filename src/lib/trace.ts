@@ -1,8 +1,7 @@
 import { siteUrl } from "./site";
 
 /* Single source for the public TRACE product and its GitHub references.
-   Source and app distribution are separate channels: the beta tag provides
-   source code, while only v0.1.0 has published application assets. */
+   Source and app bundles ship from the same beta tag. */
 export const TRACE_NAME = "TRACE by Ephemora";
 export const TRACE_PRODUCT_VERSION = "0.1.1-beta.1";
 export const TRACE_SOURCE_TAG = `v${TRACE_PRODUCT_VERSION}`;
@@ -11,16 +10,14 @@ export const TRACE_REPOSITORY_URL = "https://github.com/Ephemora/Trace";
 export const TRACE_SOURCE_URL = `${TRACE_REPOSITORY_URL}/tree/${TRACE_SOURCE_COMMIT}`;
 export const TRACE_SOURCE_ARCHIVE_URL = `${TRACE_REPOSITORY_URL}/archive/${TRACE_SOURCE_COMMIT}.tar.gz`;
 
-/* Do not point app downloads at the beta tag: it has no published release
-   assets. The existing DMG, AppImage and Windows assets belong to v0.1.0. */
-const TRACE_APP_RELEASE_VERSION = "0.1.0";
-export const TRACE_RELEASE_TAG = `v${TRACE_APP_RELEASE_VERSION}`;
+/* The beta release publishes macOS, Windows and Linux bundles plus SHA256SUMS.txt,
+   so the download channel and the source channel resolve to the same tag. */
+export const TRACE_RELEASE_TAG = TRACE_SOURCE_TAG;
 export const TRACE_RELEASE_URL = `${TRACE_REPOSITORY_URL}/releases/tag/${TRACE_RELEASE_TAG}`;
 
-export const TRACE_PRODUCT_STATUS = `Public beta · source ${TRACE_PRODUCT_VERSION} · app assets ${TRACE_RELEASE_TAG}`;
-export const TRACE_BETA_APP_STATUS = "Beta app bundles are not published yet.";
+export const TRACE_PRODUCT_STATUS = `Public beta · ${TRACE_RELEASE_TAG}`;
 
-/* Documentation follows the beta source tag, not the older app release. */
+/* Documentation links follow the release tag. */
 export const TRACE_LICENSE_URL = `${TRACE_REPOSITORY_URL}/blob/${TRACE_SOURCE_TAG}/LICENSE.md`;
 export const TRACE_SECURITY_URL = `${TRACE_REPOSITORY_URL}/blob/${TRACE_SOURCE_TAG}/SECURITY.md`;
 export const TRACE_SUPPORT_URL = `${TRACE_REPOSITORY_URL}/blob/${TRACE_SOURCE_TAG}/SUPPORT.md`;

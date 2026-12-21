@@ -340,9 +340,8 @@ ephemora-cell --help`,
        OSI-Open-Source verifiziert — "open-source" würde zu viel behaupten. */
     access: "source-available",
     primarySource: { label: `${TRACE_NAME} on GitHub`, href: TRACE_REPOSITORY_URL },
-    /* The beta source tag has no app assets; this URL is the v0.1.0 app channel. */
     downloadUrl: TRACE_RELEASE_URL,
-    cta: { label: `Download ${TRACE_RELEASE_TAG} app assets`, href: TRACE_RELEASE_URL },
+    cta: { label: `Download ${TRACE_RELEASE_TAG}`, href: TRACE_RELEASE_URL },
     proofBoundary:
       "Verified means a fresh rescan confirms the fix, with evidence recorded before and after. It is not an independent security audit. Priority combines CVSS, EPSS, KEV and your asset context; it ranks findings for review and does not establish exploitability.",
     applicationCategory: "DeveloperApplication",
