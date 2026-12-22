@@ -29,6 +29,15 @@
   stroke-linejoin: round;
 }
 
+/* Underlay of the ink layer above: same geometry, far fainter. Pure CSS so
+   the no-JS/reduced-motion path (full ink immediately) simply covers it. */
+.ghost path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .caption {
   margin: 10px 0 0;
   color: var(--hp-mut, #b5ab92);

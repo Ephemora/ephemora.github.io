@@ -15,7 +15,8 @@ export const TRACE_SOURCE_ARCHIVE_URL = `${TRACE_REPOSITORY_URL}/archive/${TRACE
 export const TRACE_RELEASE_TAG = TRACE_SOURCE_TAG;
 export const TRACE_RELEASE_URL = `${TRACE_REPOSITORY_URL}/releases/tag/${TRACE_RELEASE_TAG}`;
 
-export const TRACE_PRODUCT_STATUS = `Public beta · ${TRACE_RELEASE_TAG}`;
+/* Versionsfrei: Releases folgen fortlaufend, der Status darf nicht mitziehen. */
+export const TRACE_PRODUCT_STATUS = "Public beta";
 
 /* Documentation links follow the release tag. */
 export const TRACE_LICENSE_URL = `${TRACE_REPOSITORY_URL}/blob/${TRACE_SOURCE_TAG}/LICENSE.md`;

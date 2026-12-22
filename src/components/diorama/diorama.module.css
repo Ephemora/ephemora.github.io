@@ -449,11 +449,15 @@
 }
 
 .hint {
-  margin: 8px 0 0;
+  margin: 8px auto 0;
+  max-width: 108ch;
   font: 400 10.5px/1.4 var(--font-plex-mono), ui-monospace, monospace;
   letter-spacing: 0.04em;
   color: rgba(203, 216, 228, 0.44);
   text-align: center;
+  /* Kein Einzelwort („scrub") allein in der letzten Zeile: balance zieht
+     die Zeilen gleich lang, pretty ließ den Schliff in diesem Build stehen. */
+  text-wrap: balance;
 }
 
 /* Touch devices get their own line (desktop hides it). */

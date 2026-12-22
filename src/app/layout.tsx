@@ -95,6 +95,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             every inline script. */}
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
+        {/* llms.txt v2 discovery (rel=describedby, llmstxt.org): verweist jeden
+            Seitenabruf auf die maschinenlesbare Übersicht. Google ignoriert
+            beides; andere Agenten und Lighthouse nutzen die Signatur. */}
+        <link rel="describedby" href={siteUrl("llms.txt")} />
         {/* Pre-paint bootstrap, in the document shell on purpose: layouts do
             not re-render on navigation (Next.js App Router), so these run once
             per full page load and never enter the client render tree — a bare

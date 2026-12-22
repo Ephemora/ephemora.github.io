@@ -288,6 +288,14 @@
   max-width: 1100px;
 }
 
+/* Fold CTA: air below the title row (.btn itself only carries bottom
+   margin). gap separates label and arrow — in an inline-flex box a
+   whitespace-only text node collapses to zero width. */
+.hero .heroBox > .btn {
+  margin-top: 26px;
+  gap: 10px;
+}
+
 .heroBox {
   max-width: 640px;
 }
@@ -825,6 +833,14 @@
   cursor: pointer;
   box-shadow: var(--hp-shadow-plate);
 }
+/* Schmale Screens: nur „Motion" zeigen — die Zustands-Zeile frisst neben
+   dem Menübutton Breite; der Zustand bleibt über aria-pressed, aria-label
+   und die kupferne Press-Randlinie erkennbar. */
+@media (max-width: 480px) {
+  .motionSuffix {
+    display: none;
+  }
+}
 .motionBtn[aria-pressed="true"] {
   color: var(--hp-cu);
   border-color: var(--hp-cu);
@@ -1079,6 +1095,15 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
+/* Bei 390 px brach der Kicker sonst auf zwei Zeilen; eine Stufe enger hält
+   die Marke in einer Zeile. Steht bewusst NACH der Gruppenregel oben —
+   gleiche Specificity, also entscheidet die Kaskadenreihenfolge. */
+@media (max-width: 480px) {
+  .kicker {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+}
 /* Prose: Newsreader. */
 .lead {
   font-size: clamp(19px, 1.45vw, 21px);
@@ -1270,7 +1295,7 @@
 .heroStatus li {
   display: flex;
   gap: 14px;
-  align-items: flex-start;
+  align-items: baseline;
   padding: 11px 14px;
   border: 1px solid var(--hp-line);
   background: var(--hp-paper-alpha);
@@ -1294,7 +1319,10 @@
   white-space: nowrap;
   border: 1px solid var(--hp-cu);
   padding: 4px 8px 3px;
-  margin-top: 2px;
+}
+/* Release-Tags dürfen nicht am Bindestrich brechen („v0.1.1-" / "beta.1."). */
+.heroStatus .noWrap {
+  white-space: nowrap;
 }
 .heroState[data-available] {
   background: var(--hp-btn);
@@ -1336,10 +1364,6 @@
     align-items: flex-start;
     gap: 8px;
   }
-  .heroState {
-    margin-top: 0;
-  }
-
 }
 .cardStatus {
   font: 500 11px/1.5 var(--font-plex-mono), monospace;

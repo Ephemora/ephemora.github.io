@@ -125,6 +125,23 @@ export default function HomeDiorama() {
             <desc id="home-diorama-description">
               A code sheet enters an isometric execution boundary. A signed record leaves the boundary.
             </desc>
+            {/* B9: the fold shows blank paper until the scroll inks this
+                chapter. The same geometry underneath as a static pencil
+                underlay (opacity scaled from the ink's own hierarchy) reads
+                as a sketch waiting to be drawn; at full reveal the ink
+                covers it exactly — same d, same width. */}
+            <g aria-hidden="true" className={styles.ghost}>
+              {strokes.map((stroke, strokeIndex) =>
+                stroke.passes.map((pass, passIndex) => (
+                  <path
+                    key={`${strokeIndex}-${passIndex}`}
+                    d={pass.d}
+                    strokeWidth={pass.w * 1.35}
+                    style={{ opacity: pass.o * 0.12 }}
+                  />
+                )),
+              )}
+            </g>
             {strokes.map((stroke, strokeIndex) => (
               <g key={strokeIndex} data-diorama-stroke="" data-kind={stroke.kind}>
                 {stroke.passes.map((pass, passIndex) => (

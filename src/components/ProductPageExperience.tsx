@@ -63,7 +63,7 @@ const stories: Record<PublicProductId, {
       { title: "Build in Forge", copy: "Forge is a separate workspace for assembling, testing and exporting a small React app. It serves a different task from exploring a codebase: making a small idea into a working example you can take with you." },
     ],
     nextTitle: "Released and open source.",
-    nextCopy: "Skyline 0.4.13 is available under Apache 2.0. The 3D city is designed for desktop browsers.",
+    nextCopy: "Skyline is available under Apache 2.0. The 3D city is designed for desktop browsers.",
     intent: "community",
     primary: { label: "Explore the example", href: "#showcase" },
     secondary: { label: "View Skyline on GitHub", href: "https://github.com/MichaelS1011/Ephemora-Skyline", external: true },
@@ -82,7 +82,7 @@ const stories: Record<PublicProductId, {
       { title: "Keep a run record", copy: "Keep an optional run record for a teammate to review later. It can help people look back at the run, but it is not an independent security assessment. Cell is available on PyPI; its independent security evaluation is still pending. For the shape of such a record, see the illustrative command, report and limits below." },
     ],
     nextTitle: "Available on PyPI.",
-    nextCopy: "Cell 1.1.0 is available on PyPI. An independent security evaluation is still pending.",
+    nextCopy: "Cell is available on PyPI. An independent security evaluation is still pending.",
     whyNow: (
       <>
         In October 2026, <a href="https://github.com/bytecodealliance/wasmtime/security/advisories/GHSA-897f-g5gm-fmxm" target="_blank" rel="noopener noreferrer">Wasmtime</a>, the WebAssembly runtime many teams treat as the safe default, patched two critical sandbox escapes, each rated 9.9 out of 10. A sandbox is where execution safety starts, not where it ends. Cell keeps that boundary and adds what a runtime cannot supply on its own. It sets limits before the run and keeps a record a reviewer can read after it.

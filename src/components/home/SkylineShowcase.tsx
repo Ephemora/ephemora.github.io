@@ -224,7 +224,7 @@ export default function SkylineShowcase() {
     <div className={styles.skylineShowcase}>
       <div className={styles.showcaseTopline}>
         <p>Two workspaces, two tasks</p>
-        <span>Skyline city / Forge · v0.4.13</span>
+        <span>Skyline city / Forge</span>
       </div>
 
       <div className={plate.galleryHead}>

@@ -8,14 +8,11 @@ import {
   TRACE_CONTACT_STATUS,
   TRACE_NAME,
   TRACE_PRIVACY_SUMMARY,
-  TRACE_PRODUCT_VERSION,
-  TRACE_SOURCE_COMMIT,
   TRACE_SOURCE_URL,
   TRACE_SOURCE_ARCHIVE_URL,
   TRACE_LICENSE_URL,
   TRACE_SECURITY_URL,
   TRACE_SUPPORT_URL,
-  TRACE_RELEASE_TAG,
   TRACE_RELEASE_URL,
 } from "@/lib/trace";
 import styles from "@/components/home/product-pages.module.css";
@@ -89,9 +86,9 @@ export default function TracePage() {
             href={TRACE_RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Download ${TRACE_RELEASE_TAG} on GitHub`}
+            aria-label="Download TRACE on GitHub"
           >
-            <span className={styles.navCtaFull}>Download {TRACE_RELEASE_TAG}</span>
+            <span className={styles.navCtaFull}>Download TRACE</span>
             <span aria-hidden="true" className={styles.navCtaShort}>GitHub</span>
             <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
           </a>
@@ -112,17 +109,17 @@ export default function TracePage() {
                   statt main — wie auf allen Produktseiten. */}
               <h1 id="trace-title" tabIndex={-1} data-world-focus="">See your exposure. Fix what matters. Prove it&apos;s fixed.</h1>
               <p className={styles.lead}>
-                {TRACE_NAME} {TRACE_PRODUCT_VERSION} is a local-first vulnerability intelligence desktop app for macOS, Windows and Linux.{" "}
+                {TRACE_NAME} is a local-first vulnerability intelligence desktop app for macOS, Windows and Linux.{" "}
                 {TRACE_PRIVACY_SUMMARY}
               </p>
               <div className={styles.heroActions}>
-                <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+                <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download TRACE<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
                 <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
               </div>
               <p className={styles.releaseNote}>
-                Source {TRACE_PRODUCT_VERSION} ({TRACE_SOURCE_COMMIT.slice(0, 7)}) is available via{" "}
-                <a href={TRACE_SOURCE_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">source download</a>. App bundles:{" "}
-                <a href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">{TRACE_RELEASE_TAG}</a>.
+                Current source and app bundles are published on GitHub:{" "}
+                <a href={TRACE_SOURCE_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">source download</a> and{" "}
+                <a href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">release bundles</a>.
               </p>
             </div>
             <figure className={styles.heroPlate}>
@@ -194,7 +191,7 @@ export default function TracePage() {
 
         {/* Mittlere CTA (zweites der drei Vorkommen). */}
         <section className={styles.midCta} aria-label="TRACE on GitHub">
-          <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+          <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download TRACE<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
           <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
         </section>
 
@@ -237,12 +234,11 @@ export default function TracePage() {
             <p className={styles.sectionIndex}>GET TRACE</p>
             <h2 id="trace-build-heading">Download TRACE</h2>
             <p>
-              Source code for {TRACE_PRODUCT_VERSION} is available, and the {TRACE_RELEASE_TAG}{" "}
-              release provides the app bundles.
+              Source code and app bundles are published on GitHub.
             </p>
           </div>
           <div className={styles.closingRow}>
-            <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download {TRACE_RELEASE_TAG}<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
+            <a className={styles.primaryButton} href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">Download TRACE<span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span></a>
             <a className={styles.secondaryButton} href={TRACE_SOURCE_URL} target="_blank" rel="noopener noreferrer">Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span></a>
             <PortalLink className={styles.nextProduct} href="/world/skyline" world={productById.skyline.name}>
               <span>Next product</span>

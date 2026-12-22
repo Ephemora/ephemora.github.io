@@ -7,8 +7,9 @@ import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import styles from "./playground.module.css";
 
 const TITLE = "EPHEMØRA Playground · The Evolution of Artificial Intelligence.";
+/* ≤200 Zeichen wie auf den Produktseiten — der Seitentext trägt die Details. */
 const DESCRIPTION =
-  "A cinematic, fully interactive 3D diorama: an artificial intelligence grows on one floating platform — from empty site and infrastructure to a glowing data center, a forming neural network, data ingestion, training, evaluation and deployment. A 60-second time-lapse you scrub and play yourself, with a full 360-degree camera. Purely procedural, built entirely in code.";
+  "A cinematic 3D diorama: an artificial intelligence grows on one floating platform — from empty site to data center in a 60-second time-lapse you scrub. Purely procedural, built entirely in code.";
 
 export const metadata: Metadata = {
   title: TITLE,
