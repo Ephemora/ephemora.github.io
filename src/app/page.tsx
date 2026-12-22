@@ -9,10 +9,7 @@ import HomeDiorama from "@/components/home/HomeDiorama";
 import PortalLink from "@/components/home/PortalLink";
 import { productById } from "@/lib/products";
 import {
-  TRACE_PRODUCT_VERSION,
-  TRACE_RELEASE_TAG,
   TRACE_RELEASE_URL,
-  TRACE_SOURCE_TAG,
   TRACE_SOURCE_URL,
 } from "@/lib/trace";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/jsonld";
@@ -92,9 +89,9 @@ const philosophyItems: Array<{
 }> = [
   { num: "01", heading: "Explore", sub: "See software as a city and learn by building", product: "Skyline", href: "/world/skyline" },
   { num: "02", heading: "Run", sub: "Set clear limits around a program", product: "Cell", href: "/world/cell" },
-  { num: "02", heading: "Scope", sub: "Shape an engagement around real work", product: "Ephemora Enterprise", href: "/world/enterprise" },
-  { num: "02", heading: "Plan", sub: "Help shape compute around a job", product: "Compute", href: "/world/compute", dev: true },
-  { num: "03", heading: "Track", sub: "Connect a quantum job to its result", product: "QuBurn", href: "/world/quburn" },
+  { num: "03", heading: "Scope", sub: "Shape an engagement around real work", product: "Ephemora Enterprise", href: "/world/enterprise" },
+  { num: "04", heading: "Plan", sub: "Help shape compute around a job", product: "Compute", href: "/world/compute", dev: true },
+  { num: "05", heading: "Track", sub: "Connect a quantum job to its result", product: "QuBurn", href: "/world/quburn" },
 ];
 
 /* Claim-first (UX-Review): scanning eyes read the bold first line — so each
@@ -268,6 +265,11 @@ export default function HomePage() {
                   </Fragment>
                 ))}
               </h1>
+              {/* B9: the fold needs one visible action, not just a headline. */}
+              <a className={styles.btn} href="#products">
+                See the products
+                <span aria-hidden="true">{arrowForLink("#products")}</span>
+              </a>
             </div>
           </div>
         </section>
@@ -288,7 +290,7 @@ export default function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Beta source {TRACE_SOURCE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span>
+                  Beta source code <span aria-hidden="true">{arrowForLink(TRACE_SOURCE_URL)}</span>
                 </a>
                 <a
                   className={styles.heroGithubLink}
@@ -296,7 +298,7 @@ export default function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Download {TRACE_RELEASE_TAG} <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
+                  Download TRACE <span aria-hidden="true">{arrowForLink(TRACE_RELEASE_URL)}</span>
                 </a>
                 <a className={styles.btn} href="#products">Explore the products</a>
               </p>
@@ -314,13 +316,13 @@ export default function HomePage() {
                 <li data-available="">
                   <span className={styles.heroState} data-available="">Public beta</span>
                   <span>
-                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> {TRACE_PRODUCT_VERSION} — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. Source and app bundles: {TRACE_RELEASE_TAG}.
+                    <PortalLink href="/world/trace" world={productById.trace.name}>{productById.trace.name}</PortalLink> — local-first vulnerability intelligence. Desktop app for macOS, Windows and Linux. Source code and app bundles are published on GitHub.
                   </span>
                 </li>
                 <li data-available="">
                   <span className={styles.heroState} data-available="">Available today</span>
                   <span>
-                    <PortalLink href="/world/cell" world={productById.cell.name}>Cell</PortalLink> — run WebAssembly with clear limits and an optional run report. On PyPI (v1.1.0).
+                    <PortalLink href="/world/cell" world={productById.cell.name}>Cell</PortalLink> — run WebAssembly with clear limits and an optional run report. On PyPI.
                   </span>
                 </li>
                 <li data-available="">
@@ -443,7 +445,7 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-            <p className={styles.marginNote} style={{ marginTop: 26 }}>Cell 1.1.0 is available on PyPI. The product page links to the current release.</p>
+            <p className={styles.marginNote} style={{ marginTop: 26 }}>Cell is available on PyPI. The product page links to the current release.</p>
           </div>
         </section>
 

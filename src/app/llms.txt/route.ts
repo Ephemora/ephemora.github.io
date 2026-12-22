@@ -8,25 +8,30 @@ export function GET() {
      hier explizit aus productTruth ergänzt, im selben Format. */
   const productIndex = [...products, productById.trace]
     .map((product) => `## ${product.name}
-- Canonical: ${productUrl(product.id)}
+- Canonical: [${productUrl(product.id)}](${productUrl(product.id)})
 - What it does: ${product.answer}
 - Status: ${product.status}
-- License: ${product.license}${product.licenseUrl ? ` · ${product.licenseUrl}` : ""}
+- License: ${product.license}${product.licenseUrl ? ` · [License text](${product.licenseUrl})` : ""}
 - Audience: ${product.audience}
- - Product link: ${product.primarySource.label} · ${product.primarySource.href}`)
+- Product link: [${product.primarySource.label}](${product.primarySource.href})`)
     .join("\n\n");
 
+  /* llms.txt v2 (llmstxt.org): H1 → Blockquote-Zusammenfassung → H2-Abschnitte
+     mit Markdown-Hyperlinks. Google ignoriert die Datei; sie ist für andere
+     Agenten und Lighthouse relevant (WISSEN.md Q5/Q8, Befund P2-5). */
   const body = `# EPHEMØRA
+
+> EPHEMØRA is a company in formation. It builds trust infrastructure for software that acts, with defined boundaries around how software runs and checkable records for what it does.
 
 ## Site purpose
 
-EPHEMØRA is a company in formation. It builds trust infrastructure for software that acts, with defined boundaries around how software runs and checkable records for what it does. The work follows three jobs. Understand the code, control the execution, verify the outcome.
+The work follows three jobs. Understand the code, control the execution, verify the outcome.
 
-- Home: ${siteUrl()}
-- Optional 3D playground: ${siteUrl("playground/")}
-- License record: ${siteUrl("licenses/")}
-- Privacy: ${siteUrl("privacy/")}
-- Machine-readable index: ${siteUrl("llms.txt")}
+- [Home](${siteUrl()})
+- [Optional 3D playground](${siteUrl("playground/")})
+- [License record](${siteUrl("licenses/")})
+- [Privacy](${siteUrl("privacy/")})
+- [Machine-readable index](${siteUrl("llms.txt")})
 
 ## Shared focus
 

@@ -55,6 +55,12 @@ export default function MotionToggle() {
     setReduced(next);
   };
 
+  const label = osLocked
+    ? "Governed by your system's reduced-motion setting."
+    : reduced
+      ? "Restore full motion."
+      : "Reduce page motion.";
+
   return (
     <button
       type="button"
@@ -62,15 +68,10 @@ export default function MotionToggle() {
       onClick={toggle}
       disabled={osLocked}
       aria-pressed={reduced}
-      title={
-        osLocked
-          ? "Governed by your system's reduced-motion setting."
-          : reduced
-            ? "Restore full motion."
-            : "Reduce page motion."
-      }
+      aria-label={label}
+      title={label}
     >
-      {reduced ? "Motion: reduced" : "Motion: full"}
+      Motion<span className={styles.motionSuffix}>{reduced ? ": reduced" : ": full"}</span>
     </button>
   );
 }

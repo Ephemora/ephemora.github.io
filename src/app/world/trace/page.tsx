@@ -5,10 +5,6 @@ import { productById } from "@/lib/products";
 import { productUrl, siteUrl } from "@/lib/site";
 import {
   TRACE_NAME,
-  TRACE_PRIVACY_SUMMARY,
-  TRACE_PRODUCT_VERSION,
-  TRACE_SOURCE_TAG,
-  TRACE_RELEASE_TAG,
   TRACE_SOCIAL_PREVIEW_ALT,
   TRACE_SOCIAL_PREVIEW_URL,
 } from "@/lib/trace";
@@ -18,9 +14,11 @@ import {
 
 export const dynamic = "force-static";
 
-/* SEO-Texte exakt wie im Seiten-Brief vorgegeben — keine zweite Claim-Quelle. */
-const TRACE_TITLE = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} — Local-first vulnerability intelligence for macOS, Windows & Linux`;
-const TRACE_DESCRIPTION = `${TRACE_NAME} ${TRACE_PRODUCT_VERSION} is the current public beta. It watches live CVE feeds, scans your software inventory and verifies every fix with a rescan. Source code for ${TRACE_SOURCE_TAG} is available, and the ${TRACE_RELEASE_TAG} release provides app bundles on GitHub. ${TRACE_PRIVACY_SUMMARY}`;
+/* SEO-Texte aus der freigegebenen Produktwahrheit — keine zweite Claim-Quelle.
+   Description bleibt im 200-Zeichen-Budget der Produktseiten (answer-first;
+   Privacy-Summary und GitHub-Satz stehen im Seitentext und in llms.txt). */
+const TRACE_TITLE = `${TRACE_NAME} — Local-first vulnerability intelligence for macOS, Windows & Linux`;
+const TRACE_DESCRIPTION = `${TRACE_NAME} is a local-first vulnerability intelligence desktop app for macOS, Windows and Linux. It watches live CVE feeds, scans your software inventory and verifies every fix with a rescan.`;
 
 const trace = productById.trace;
 const canonical = productUrl("trace");

@@ -21,5 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // public-Fünfer (products) — daher hier explizit. Konvention wie oben:
     // kein lastModified, keine erfundenen Daten.
     { url: siteUrl("world/trace/"), changeFrequency: "monthly", priority: 0.8 },
+    // Maschinenlesbare Produktübersicht für Agenten (kein Ranking-Faktor bei
+    // Google, aber Teil der llms.txt-v2-Discovery).
+    { url: siteUrl("llms.txt"), changeFrequency: "monthly", priority: 0.3 },
   ];
 }

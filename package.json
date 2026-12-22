@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/harden-export.mjs",
+    "postbuild": "node scripts/fix-og-image-extensions.mjs && node scripts/harden-export.mjs",
     "lint": "eslint",
     "qa:home": "node scripts/qa-home-quality.mjs",
     "verify:evidence": "node --experimental-strip-types scripts/verify-evidence.ts",

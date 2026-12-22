@@ -4,8 +4,6 @@ import {
   TRACE_NAME,
   TRACE_PRIVACY_SUMMARY,
   TRACE_PRODUCT_STATUS,
-  TRACE_PRODUCT_VERSION,
-  TRACE_RELEASE_TAG,
   TRACE_RELEASE_URL,
   TRACE_REPOSITORY_URL,
 } from "./trace";
@@ -109,7 +107,7 @@ export const productTruth: ProductTruth[] = [
     answer:
       "Cell lets teams run WASM code with clear limits on what it can access and how much it can use.",
     audience: "For teams that need to run third-party or generated WASM code with defined limits.",
-    status: "Available on PyPI · version 1.1.0",
+    status: "Available on PyPI",
     license:
       "BUSL-1.1. The PyPI source distribution contains the source and license for review; this is not an open-source license.",
     licenseId: "BUSL-1.1",
@@ -332,7 +330,6 @@ ephemora-cell --help`,
       "A local-first vulnerability intelligence desktop app for macOS, Windows and Linux. Project data is stored locally; network access is limited to enabled sources and endpoints.",
     audience: "For developers and teams that need to know which CVEs affect the software they ship.",
     status: TRACE_PRODUCT_STATUS,
-    softwareVersion: TRACE_PRODUCT_VERSION,
     license: TRACE_LICENSE_SUMMARY,
     licenseUrl: TRACE_LICENSE_URL,
     /* "source-available" ist die ehrlichste vorhandene Klasse: öffentliche
@@ -341,7 +338,8 @@ ephemora-cell --help`,
     access: "source-available",
     primarySource: { label: `${TRACE_NAME} on GitHub`, href: TRACE_REPOSITORY_URL },
     downloadUrl: TRACE_RELEASE_URL,
-    cta: { label: `Download ${TRACE_RELEASE_TAG}`, href: TRACE_RELEASE_URL },
+    /* Label bleibt versionsfrei: Releases folgen, der Button muss nicht mit. */
+    cta: { label: "Download TRACE", href: TRACE_RELEASE_URL },
     proofBoundary:
       "Verified means a fresh rescan confirms the fix, with evidence recorded before and after. It is not an independent security audit. Priority combines CVSS, EPSS, KEV and your asset context; it ranks findings for review and does not establish exploitability.",
     applicationCategory: "DeveloperApplication",
