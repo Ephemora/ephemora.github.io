@@ -50,7 +50,7 @@ export interface EngineState {
   t: number;
   day: number;
   phaseId: number;
-  mode: "build" | "hold" | "rewind";
+  mode: "build";
   playing: boolean;
   /* True once the engine has reported its first frame (UI unlock). */
   ready?: boolean;
@@ -77,6 +77,12 @@ export interface Engine {
   zoomBy(factor: number): void;
   /* Keyboard orbit on the focused stage (arrow keys). */
   orbitBy(dAzimuth: number, dPolar: number): void;
+  /* Keyboard pan on the focused stage (WASD). */
+  panBy(dx: number, dy: number): void;
+  /* Live reduced-motion flag (OS preference / in-page toggle). */
+  setReducedMotion(reduced: boolean): void;
+  /* Manual camera move (drag/wheel/key/button) — preset marking clears. */
+  onManualCamera(cb: () => void): void;
   onState(cb: (s: EngineState) => void): void;
   onPick(cb: (info: PickInfo | null) => void): void;
   stats(): { calls: number; dpr: number; fps: number; t: number; cam: number[]; tgt: number[] };
@@ -84,7 +90,9 @@ export interface Engine {
 }
 
 export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
-  const reduced = opts.reduced;
+  /* Live flag, not a mount-time snapshot: setReducedMotion() re-evaluates
+     it when the OS preference or html[data-motion] changes. */
+  let reduced = opts.reduced;
   const low =
     ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2 ||
     window.innerWidth <= 820;
@@ -137,6 +145,9 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
     sun.shadow.camera.far = 320;
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.02;
+    /* Without this, Three renders the shadow map with the default
+       ±5-unit frustum regardless of the bounds above. */
+    sun.shadow.camera.updateProjectionMatrix();
   }
   scene.add(sun);
   scene.add(sun.target);
@@ -153,12 +164,24 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
     buildQLab(),
   ];
   worlds.forEach((w) => root.add(w.group));
-  /* Platform + big structures interact with shadows (desktop only). */
+  /* Shadow casters: every opaque Mesh, wherever it sits in the tree
+     (halls/cooling/power live in subgroups, so a depth test missed them).
+     Transparent/glass materials are excluded; Points/Line are not Meshes.
+     Desktop only. */
   root.traverse((o) => {
-    const mesh = o as unknown as { isMesh?: boolean; castShadow?: boolean; receiveShadow?: boolean };
+    const mesh = o as unknown as {
+      isMesh?: boolean;
+      castShadow?: boolean;
+      receiveShadow?: boolean;
+      material?: { transparent?: boolean; opacity?: number } | Array<{ transparent?: boolean; opacity?: number }>;
+    };
     if (mesh.isMesh) {
       mesh.receiveShadow = !low;
-      if ((o.parent === root || o.parent?.parent === root) && !low) mesh.castShadow = true;
+      const mats = mesh.material ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : [];
+      const isTransparent = mats.some(
+        (m) => m.transparent === true || (typeof m.opacity === "number" && m.opacity < 1),
+      );
+      mesh.castShadow = !low && !isTransparent;
     }
   });
 
@@ -185,6 +208,7 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
   /* ---------- camera rig ---------- */
   const rig = new CameraRig(camera, renderer.domElement, renderer);
   rig.setPickRoot(root);
+  rig.setReducedMotion(reduced);
 
   /* ---------- master clock ---------- */
   let masterT = 0;
@@ -197,6 +221,9 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
   let frameCalls = 0;
   let stateCb: ((s: EngineState) => void) | null = null;
   let pickCb: ((info: PickInfo | null) => void) | null = null;
+  let manualCb: (() => void) | null = null;
+  let lastAppliedT = -1;
+  rig.onManual = () => manualCb?.();
   let lastStateSent = "";
   let framesAtDpr = 0;
 
@@ -223,23 +250,30 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
     }
     const { t, mode } = masterToBuild(masterT);
 
-    /* Day/night lighting: the sun orbits, elevation follows the cycle. */
-    const { dayT, day, night } = sunCycle(t);
-    const az = dayT * Math.PI * 2 + Math.PI * 0.15;
-    sun.position.set(Math.cos(az) * 120, 30 + 70 * Math.max(0.06, day), Math.sin(az) * 120);
-    sun.target.position.set(0, 0, 0);
-    sun.intensity = 0.08 + 2.7 * day;
-    /* Dawn/dusk warmth: cools toward white at noon. */
-    const warm = Math.max(0, 1 - day * 1.6);
-    sun.color.setRGB(1, 0.86 + 0.13 * (1 - warm), 0.72 + 0.28 * (1 - warm));
-    hemi.intensity = 0.16 + 0.5 * day;
-    ambient.intensity = 0.1 + 0.14 * night;
-    scene.environmentIntensity = 0.55 + 0.35 * day;
+    /* Paused with t and the camera tween unchanged: the world is a pure
+       function of t, so re-applying it would redraw the same frame —
+       skip the lighting/world recompute and keep only the render. */
+    const worldDirty = t !== lastAppliedT || rig.isTweening();
+    if (worldDirty) {
+      lastAppliedT = t;
+      /* Day/night lighting: the sun orbits, elevation follows the cycle. */
+      const { dayT, day, night } = sunCycle(t);
+      const az = dayT * Math.PI * 2 + Math.PI * 0.15;
+      sun.position.set(Math.cos(az) * 120, 30 + 70 * Math.max(0.06, day), Math.sin(az) * 120);
+      sun.target.position.set(0, 0, 0);
+      sun.intensity = 0.08 + 2.7 * day;
+      /* Dawn/dusk warmth: cools toward white at noon. */
+      const warm = Math.max(0, 1 - day * 1.6);
+      sun.color.setRGB(1, 0.86 + 0.13 * (1 - warm), 0.72 + 0.28 * (1 - warm));
+      hemi.intensity = 0.16 + 0.5 * day;
+      ambient.intensity = 0.1 + 0.14 * night;
+      scene.environmentIntensity = 0.55 + 0.35 * day;
 
-    /* Worlds: every animated quantity as f(t). */
-    for (const w of worlds) {
-      w.apply(t, { dayT, day, night });
-      w.tick(dt, t);
+      /* Worlds: every animated quantity as f(t). */
+      for (const w of worlds) {
+        w.apply(t, { dayT, day, night });
+        w.tick(dt, t);
+      }
     }
 
     /* Camera: independent of the timeline. */
@@ -268,10 +302,12 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
       framesAtDpr = 0;
     }
 
-    /* State to React (throttled: only when something observable changed). */
+    /* State to React only on discrete changes (day / phase / play) — the
+       slider tracks t imperatively via stats(), so a 0.1s state stream
+       would only spam the aria-live phase card. */
     const simDay = dayAt(t);
     const phase = phaseAt(t);
-    const key = `${t.toFixed(1)}|${simDay}|${phase.id}|${mode}|${playing}`;
+    const key = `${simDay}|${phase.id}|${mode}|${playing}`;
     if (key !== lastStateSent) {
       lastStateSent = key;
       stateCb?.({ t, day: simDay, phaseId: phase.id, mode, playing });
@@ -297,19 +333,45 @@ export function createEngine(container: HTMLElement, opts: EngineOpts): Engine {
   /* ---------- public API ---------- */
   return {
     setPlaying(p: boolean) {
+      /* Reduced motion: Play lands on the finished state, no time-lapse. */
+      if (p && reduced) {
+        masterT = BUILD_SECONDS;
+        playing = false;
+        return;
+      }
       playing = p;
       /* ▶ am Ende des Baus = neue Vorführung von vorn, kein Stillstand. */
       if (p && masterT >= BUILD_SECONDS - 1e-6) masterT = 0;
     },
     isPlaying: () => playing,
     seek(t: number) { masterT = Math.max(0, Math.min(BUILD_SECONDS, t)); },
-    restart() { masterT = 0; playing = true; },
+    restart() {
+      if (reduced) {
+        masterT = BUILD_SECONDS;
+        playing = false;
+        return;
+      }
+      masterT = 0;
+      playing = true;
+    },
     setPreset(id: Preset["id"]) {
       const p = PRESETS.find((x) => x.id === id);
       if (p) rig.goTo(p);
     },
     zoomBy(factor: number) { rig.zoomBy(factor); },
     orbitBy(dAzimuth: number, dPolar: number) { rig.orbitBy(dAzimuth, dPolar); },
+    panBy(dx: number, dy: number) { rig.panBy(dx, dy); },
+    setReducedMotion(v: boolean) {
+      reduced = v;
+      rig.setReducedMotion(v);
+      if (v) {
+        /* Resting state for reduced motion: finished and paused. */
+        masterT = BUILD_SECONDS;
+        playing = false;
+        lastAppliedT = -1;
+      }
+    },
+    onManualCamera(cb: () => void) { manualCb = cb; },
     onState(cb) { stateCb = cb; },
     onPick(cb) { pickCb = cb; },
     stats() {

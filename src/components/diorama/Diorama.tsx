@@ -56,8 +56,10 @@ export default function Diorama() {
   const engine = useRef<Engine | null>(null);
   const slider = useRef<HTMLInputElement>(null);
   const captionTimer = useRef<number | null>(null);
+  const scrubbingRef = useRef(false);
+  const wasPlayingRef = useRef(false);
   const [state, setState] = useState<EngineState>({
-    t: 0, day: 0, phaseId: 1, mode: "build", playing: true, ready: false,
+    t: 0, day: 0, phaseId: 1, mode: "build", playing: false, ready: false,
   });
   const [fatal, setFatal] = useState<string | null>(null);
   const [info, setInfo] = useState<PickInfo | null>(null);
@@ -84,13 +86,13 @@ export default function Diorama() {
     if (!holder.current) return;
     /* Reduced motion: OS-Flag oder In-Page-Präferenz (Motion-Toggle schreibt
        html[data-motion]) — der Schalter gilt auch auf dieser Seite. */
-    const reduced =
+    const readReduced = () =>
       (typeof matchMedia === "function" &&
         matchMedia("(prefers-reduced-motion: reduce)").matches) ||
       document.documentElement.dataset.motion === "reduce";
     let e: Engine | null = null;
     try {
-      e = createEngine(holder.current, { reduced });
+      e = createEngine(holder.current, { reduced: readReduced() });
     } catch (err) {
       /* WebGL unavailable: leave a clean note instead of a blank page. */
       const msg = String(err).slice(0, 200);
@@ -102,12 +104,38 @@ export default function Diorama() {
        Live-Checks auf Produktion. Hält nur die Engine-Referenz — kein
        State, keine Requests. */
     (window as unknown as { __diorama?: Engine }).__diorama = e;
-    e.onState((s) => {
-      setState({ ...s, ready: true });
-      if (slider.current) slider.current.value = String(s.t);
-    });
+    /* Engine state arrives only on discrete changes (day/phase/play);
+       the slider thumb is driven imperatively below, not via React. */
+    e.onState((s) => setState({ ...s, ready: true }));
     e.onPick((p) => setInfo(p));
+    /* Manual camera moves clear preset marking — the highlight must
+       describe where the camera actually is. */
+    e.onManualCamera(() => setPreset(""));
+    /* Reduced motion is live: OS preference and the in-page Motion-Toggle
+       (html[data-motion]) can change at any time. */
+    const mq = typeof matchMedia === "function"
+      ? matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+    const onReducedChange = () => e?.setReducedMotion(readReduced());
+    mq?.addEventListener("change", onReducedChange);
+    const motionObserver = new MutationObserver(onReducedChange);
+    motionObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion"],
+    });
+    /* Imperative slider tracking (no React state per frame). */
+    let raf = 0;
+    const syncSlider = () => {
+      if (slider.current && engine.current && !scrubbingRef.current) {
+        slider.current.value = String(engine.current.stats().t);
+      }
+      raf = requestAnimationFrame(syncSlider);
+    };
+    raf = requestAnimationFrame(syncSlider);
     return () => {
+      cancelAnimationFrame(raf);
+      mq?.removeEventListener("change", onReducedChange);
+      motionObserver.disconnect();
       e?.dispose();
       engine.current = null;
     };
@@ -120,9 +148,53 @@ export default function Diorama() {
      tasten umkreisen die Kamera wie ein Drag, +/− zoomt. preventDefault,
      damit Pfeile nicht die Seite scrollen. Andere Tasten (Tab, Enter, …)
      bleiben unangetastet. */
+  /* Scrubbing pauses playback so the slider is not fought by the clock;
+     releasing restores play only if it was playing and we did not land
+     on the finished state. */
+  const beginScrub = () => {
+    if (scrubbingRef.current || !engine.current) return;
+    scrubbingRef.current = true;
+    wasPlayingRef.current = engine.current.isPlaying();
+    engine.current.setPlaying(false);
+  };
+  const endScrub = () => {
+    if (!scrubbingRef.current || !engine.current) return;
+    scrubbingRef.current = false;
+    if (wasPlayingRef.current && engine.current.stats().t < BUILD_SECONDS - 1e-6) {
+      engine.current.setPlaying(true);
+    }
+  };
+
   const onStageKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!engine.current) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const step = 0.16; /* rad pro Tastendruck — ein ruhiger Orbit-Schritt */
+    /* Space / K: play-pause, from the focused stage. */
+    if (e.key === " " || e.key === "Spacebar" || e.key === "k" || e.key === "K") {
+      engine.current.setPlaying(!engine.current.isPlaying());
+      e.preventDefault();
+      return;
+    }
+    /* Shift + ←/→: one day back/forward (plain arrows still orbit). */
+    if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      const nextDay = Math.max(
+        0,
+        Math.min(180, state.day + (e.key === "ArrowRight" ? 1 : -1)),
+      );
+      engine.current.seek((nextDay / 180) * BUILD_SECONDS);
+      e.preventDefault();
+      return;
+    }
+    /* WASD: pan the camera across the diorama. */
+    const panKey = e.key.toLowerCase();
+    if (panKey === "a" || panKey === "d" || panKey === "w" || panKey === "s") {
+      engine.current.panBy(
+        panKey === "d" ? 4 : panKey === "a" ? -4 : 0,
+        panKey === "w" ? 4 : panKey === "s" ? -4 : 0,
+      );
+      e.preventDefault();
+      return;
+    }
     switch (e.key) {
       case "ArrowLeft": engine.current.orbitBy(-step, 0); break;
       case "ArrowRight": engine.current.orbitBy(step, 0); break;
@@ -142,7 +214,8 @@ export default function Diorama() {
         className={styles.stage3d}
         tabIndex={0}
         onKeyDown={onStageKeyDown}
-        aria-label="Interactive 3D diorama: the evolution of an artificial intelligence on the main platform, with the Q-LAB quantum computing miniature floating beside it. When focused, the arrow keys orbit the camera and plus and minus zoom."
+        onClick={() => holder.current?.focus({ preventScroll: true })}
+        aria-label="Interactive 3D diorama: the evolution of an artificial intelligence on the main platform, with the Q-LAB quantum computing miniature floating beside it. When focused, the arrow keys orbit the camera, plus and minus zoom, W A S D pans, Space or K plays and pauses, and Shift plus arrow keys steps one day."
       />
       {fatal ? (
         <div className={styles.fatal}>
@@ -254,6 +327,7 @@ export default function Diorama() {
             aria-label="Restart the construction time-lapse"
             onClick={() => {
               setPreset("overview");
+              engine.current?.setPreset("overview");
               engine.current?.restart();
             }}
           >
@@ -289,6 +363,12 @@ export default function Diorama() {
               defaultValue={0}
               disabled={!ready}
               aria-label="Scrub the construction timeline"
+              aria-valuetext={`Day ${state.day} of 180, Phase ${phase.id}: ${phase.name}`}
+              onPointerDown={beginScrub}
+              onPointerUp={endScrub}
+              onPointerCancel={endScrub}
+              onFocus={beginScrub}
+              onBlur={endScrub}
               onChange={(ev) => {
                 const v = Number(ev.target.value);
                 setState((s) => ({ ...s, t: v }));
@@ -300,7 +380,7 @@ export default function Diorama() {
                 <button
                   key={p.id}
                   type="button"
-                  className={styles.tick}
+                  className={`${styles.tick} ${p.id === state.phaseId ? styles.tickActive : ""}`}
                   style={{ left: `${(p.start / 60) * 100}%` }}
                   title={`Phase ${p.id}: ${p.name}`}
                   aria-label={`Jump to phase ${p.id}: ${p.name}`}
@@ -309,16 +389,22 @@ export default function Diorama() {
                 />
               ))}
             </div>
+            <div className={styles.dayMarks} aria-hidden="true">
+              <span style={{ left: "0%" }}>0</span>
+              <span style={{ left: `${(60 / 180) * 100}%` }}>60</span>
+              <span style={{ left: `${(120 / 180) * 100}%` }}>120</span>
+              <span style={{ left: "100%" }}>180</span>
+            </div>
           </div>
           <div className={styles.readout}>
             <span className={styles.day}>DAY {String(state.day).padStart(3, "0")}<em>/180</em></span>
             <span className={styles.phaseName}>
-              {state.mode === "rewind" ? "⟲ rewinding" : `PHASE ${phase.id} · ${phase.name}`}
+              {`PHASE ${phase.id} · ${phase.name}`}
             </span>
           </div>
         </div>
         <p className={styles.hint}>
-          Drag to orbit · scroll to zoom · right-drag or two fingers to pan · double-click an object to focus · arrow keys orbit and + / − zoom when the scene is focused · the time-lapse only moves when you play or scrub
+          Drag to orbit · scroll to zoom · right-drag or two fingers to pan · double-click an object to focus · Space or K plays and pauses, arrow keys orbit, W A S D pans, + / − zoom, Shift + arrows step one day, when the scene is focused · the time-lapse only moves when you play or scrub
         </p>
         <p className={styles.hintTouch}>
           1 finger: orbit · 2 fingers: pan &amp; zoom · tap an object for info · double-tap to focus · buttons work without gestures

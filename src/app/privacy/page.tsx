@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 
 const TITLE = "EPHEMØRA · Privacy";
 const DESCRIPTION =
-  "What the EPHEMØRA website stores locally, what it does not send, and how email links, the 3D playground and external sources work.";
+  "What the EPHEMØRA website stores locally, what it does not send, and how email links, 180 Days and external sources work.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           <p>One setting is stored in your browser under <code>ephemora:sound</code>. It stays on this device.</p>
         </div>
         <div className={styles.summaryCard}>
-          <span>03 / Playground</span>
+          <span>03 / 180 Days</span>
           <strong>Local simulation</strong>
           <p>The 3D world and generated sound run in your browser. Driving data is not uploaded to a game server.</p>
         </div>
@@ -103,15 +103,15 @@ export default function PrivacyPage() {
         </div>
       </RecordSection>
 
-      <RecordSection id="playground" index="03" title="The 3D playground">
+      <RecordSection id="playground" index="03" title="180 Days">
         <div className={styles.privacyList}>
           <div className={styles.privacyItem}>
             <h3>Runs in your browser</h3>
-            <p>The playground is a 3D diorama rendered by your browser&apos;s WebGL. Camera movement, object selection with its info panels, and the 180-day construction timeline run entirely on your device. The optional playground has no account, no multiplayer session and no server-side state.</p>
+            <p>180 Days is a 3D diorama rendered by your browser&apos;s WebGL. Camera movement, object selection with its info panels, and the 180-day construction timeline run entirely on your device. The optional 180 Days experience has no account, no multiplayer session and no server-side state.</p>
           </div>
           <div className={styles.privacyItem}>
             <h3>Nothing is uploaded</h3>
-            <p>The website does not upload camera positions, timeline positions, selections, screenshots or any other interaction data to EPHEMØRA. The playground makes no network requests while it runs and stores nothing on your device; refreshing or leaving the page discards everything you moved or set.</p>
+            <p>The website does not upload camera positions, timeline positions, selections, screenshots or any other interaction data to EPHEMØRA. 180 Days makes no network requests while it runs and stores nothing on your device; refreshing or leaving the page discards everything you moved or set.</p>
           </div>
         </div>
       </RecordSection>

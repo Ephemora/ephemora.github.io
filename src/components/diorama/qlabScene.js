@@ -24,28 +24,59 @@ const M = {
   white: 0xd9e1df, panel: 0x75848b, blue: 0x58c9ee, blue2: 0x1d7d9e,
   green: 0x7ad8b7, amber: 0xe4aa67, magenta: 0xb28ced
 };
+/* Geometry/material caches: identical primitives recur hundreds of times
+   (bolts, LEDs, panels). Geometries are immutable once built, so sharing is
+   safe. Materials are shared only for opaque, non-emissive ones: emissive
+   materials are rewritten per mesh in update() (glowObjects, rings,
+   readout) and by the worldQLab emissive haircut, so sharing those would
+   make every mesh pulse in unison / be scaled repeatedly. */
+const geometryCache = new Map();
+function cachedGeometry(key, make) {
+  let g = geometryCache.get(key);
+  if (!g) { g = make(); geometryCache.set(key, g); }
+  return g;
+}
+function boxGeometry(size) { return cachedGeometry(`box:${size.join(',')}`, () => new THREE.BoxGeometry(...size)); }
+function cylGeometry(rt, rb, h, segments = 40, open = false) {
+  return cachedGeometry(`cyl:${rt},${rb},${h},${segments},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, segments, 1, open));
+}
+function sphereGeometry(r, widthSegments = 20, heightSegments = 14) {
+  return cachedGeometry(`sphere:${r},${widthSegments},${heightSegments}`, () => new THREE.SphereGeometry(r, widthSegments, heightSegments));
+}
+function torusGeometry(r, tube) { return cachedGeometry(`torus:${r},${tube}`, () => new THREE.TorusGeometry(r, tube, 8, 64)); }
+const materialCache = new Map();
 function material(color, opts = {}) {
-  return new THREE.MeshStandardMaterial({ color, metalness: opts.metalness ?? 0.55, roughness: opts.roughness ?? 0.36,
+  const params = {
+    color, metalness: opts.metalness ?? 0.55, roughness: opts.roughness ?? 0.36,
     transparent: opts.transparent ?? false, opacity: opts.opacity ?? 1, emissive: opts.emissive ?? 0x000000,
-    emissiveIntensity: opts.emissiveIntensity ?? 0, side: opts.side ?? THREE.FrontSide, depthWrite: opts.depthWrite });
+    emissiveIntensity: opts.emissiveIntensity ?? 0, side: opts.side ?? THREE.FrontSide,
+    depthWrite: opts.depthWrite ?? true,
+  };
+  if (params.transparent || params.opacity < 1 || params.emissive !== 0x000000 || params.emissiveIntensity !== 0) {
+    return new THREE.MeshStandardMaterial(params);
+  }
+  const key = `${params.color}|${params.metalness}|${params.roughness}|${params.side}|${params.depthWrite}`;
+  let mat = materialCache.get(key);
+  if (!mat) { mat = new THREE.MeshStandardMaterial(params); materialCache.set(key, mat); }
+  return mat;
 }
 function basic(color, opacity = 1) { return new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 }); }
 function addMesh(parent, geometry, mat, pos = [0,0,0], rot = [0,0,0], cast = true, receive = true) {
   const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(...pos); mesh.rotation.set(...rot); mesh.castShadow = cast; mesh.receiveShadow = receive; parent.add(mesh); return mesh;
 }
 function box(parent, size, pos, color, opts = {}) {
-  const g = new THREE.BoxGeometry(...size); const mat = opts.mat || material(color, opts);
-  return addMesh(parent, g, mat, pos, opts.rot || [0,0,0], opts.cast ?? true, opts.receive ?? true);
+  const mat = opts.mat || material(color, opts);
+  return addMesh(parent, boxGeometry(size), mat, pos, opts.rot || [0,0,0], opts.cast ?? true, opts.receive ?? true);
 }
 function cyl(parent, rt, rb, h, pos, color, opts = {}) {
-  const g = new THREE.CylinderGeometry(rt, rb, h, opts.segments || 40, 1, opts.open || false);
-  const mat = opts.mat || material(color, opts); return addMesh(parent, g, mat, pos, opts.rot || [0,0,0], opts.cast ?? true, opts.receive ?? true);
+  const mat = opts.mat || material(color, opts);
+  return addMesh(parent, cylGeometry(rt, rb, h, opts.segments || 40, opts.open || false), mat, pos, opts.rot || [0,0,0], opts.cast ?? true, opts.receive ?? true);
 }
 function sphere(parent, r, pos, color, opts = {}) {
-  return addMesh(parent, new THREE.SphereGeometry(r, opts.widthSegments || 20, opts.heightSegments || 14), opts.mat || material(color, opts), pos, opts.rot || [0,0,0], opts.cast ?? true, opts.receive ?? true);
+  return addMesh(parent, sphereGeometry(r, opts.widthSegments || 20, opts.heightSegments || 14), opts.mat || material(color, opts), pos, opts.rot || [0,0,0], opts.cast ?? true, opts.receive ?? true);
 }
 function torus(parent, r, tube, pos, color, opts = {}) {
-  return addMesh(parent, new THREE.TorusGeometry(r, tube, 8, 64), opts.mat || material(color, opts), pos, opts.rot || [Math.PI/2,0,0], opts.cast ?? true, opts.receive ?? true);
+  return addMesh(parent, torusGeometry(r, tube), opts.mat || material(color, opts), pos, opts.rot || [Math.PI/2,0,0], opts.cast ?? true, opts.receive ?? true);
 }
 function lineTube(parent, points, radius, color, opts = {}) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
@@ -61,11 +92,14 @@ function revealGroup(start, end, position = [0,0,0]) {
   const group = new THREE.Group(); group.position.set(...position); root.add(group);
   group.userData.reveal = { start, end }; group.userData.baseScale = 1; return group;
 }
-function instanceSpheres(parent, geometry, mat, positions) {
+function instanceMesh(parent, geometry, mat, positions, opts = {}) {
   const mesh = new THREE.InstancedMesh(geometry, mat, positions.length);
   const dummy = new THREE.Object3D();
-  positions.forEach((p,i)=>{ dummy.position.set(p[0],p[1],p[2]); dummy.scale.setScalar(p[3] ?? 1); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix); });
-  mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = false; mesh.receiveShadow = false; parent.add(mesh); return mesh;
+  positions.forEach((p,i)=>{ dummy.position.set(p[0],p[1],p[2]); dummy.rotation.set(0,0,0); dummy.scale.setScalar(p[3] ?? 1); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix); });
+  mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = opts.cast ?? false; mesh.receiveShadow = opts.receive ?? false; parent.add(mesh); return mesh;
+}
+function instanceSpheres(parent, geometry, mat, positions, opts) {
+  return instanceMesh(parent, geometry, mat, positions, opts);
 }
 function addPulse(parent, curve, color, speed = 1, phase = 0, count = 2, size = .045) {
   const beadMat = new THREE.MeshBasicMaterial({ color, toneMapped: false });
@@ -251,11 +285,13 @@ for(let i=0;i<4;i++) {
 // Vacuum-can shell is translucent so the thermal architecture remains visible.
 const vacuumMat=material(0x8bbdc5,{metalness:.25,roughness:.14,transparent:true,opacity:.105,side:THREE.DoubleSide,depthWrite:false});
 cyl(fridge,.91,.91,3.92,[0,2.47,0],0x82b9c3,{mat:vacuumMat,cast:false,receive:false,segments:64});
+const fridgeBoltPositions=[];
 for(const y of [.57,4.39]) {
   cyl(fridge,1.03,1.03,.16,[0,y,0],M.copper,{metalness:.9,roughness:.21});
   torus(fridge,1.02,.045,[0,y+.085,0],M.brass,{metalness:.93,roughness:.2});
-  for(let i=0;i<16;i++) { const a=i*Math.PI/8; sphere(fridge,.035,[Math.cos(a)*.91,y+.09,Math.sin(a)*.91],M.chrome,{metalness:.9,roughness:.18}); }
+  for(let i=0;i<16;i++) { const a=i*Math.PI/8; fridgeBoltPositions.push([Math.cos(a)*.91,y+.09,Math.sin(a)*.91]); }
 }
+instanceMesh(fridge, sphereGeometry(.035), material(M.chrome,{metalness:.9,roughness:.18}), fridgeBoltPositions, { cast: true, receive: true });
 // Central suspension and thermal plates from room temperature to millikelvin.
 cyl(fridge,.075,.075,4.05,[0,2.48,0],M.chrome,{metalness:.9,roughness:.18,segments:24});
 const thermalStages=[
@@ -273,7 +309,9 @@ thermalStages.forEach((s,i)=>{
 // Processor package bolted to the lowest stage.
 box(fridge,[.48,.055,.42],[0,.56,0],0x121b23,{metalness:.68,roughness:.25});
 box(fridge,[.31,.025,.27],[0,.603,0],0x2a8299,{metalness:.5,roughness:.22});
-for(let i=0;i<7;i++) for(let j=0;j<7;j++) box(fridge,[.024,.012,.024],[-.11+j*.036,.62,-.09+i*.03],M.brass,{metalness:.92,roughness:.17});
+const processorBoltPositions=[];
+for(let i=0;i<7;i++) for(let j=0;j<7;j++) processorBoltPositions.push([-.11+j*.036,.62,-.09+i*.03]);
+instanceMesh(fridge, boxGeometry([.024,.012,.024]), material(M.brass,{metalness:.92,roughness:.17}), processorBoltPositions, { cast: true, receive: true });
 for(const side of [-1,1]) {
   lineTube(fridge,[[side*.28,4.2,.18],[side*.48,3.7,.35],[side*.57,3.0,.4],[side*.4,2.4,.25],[side*.24,.8,.08]],.025,0xd18d59,{metalness:.78,roughness:.24});
   lineTube(fridge,[[side*.35,4.1,-.25],[side*.68,3.6,-.4],[side*.66,2.4,-.36],[side*.35,1.4,-.2]],.018,0x78949d,{metalness:.78,roughness:.24});
@@ -304,24 +342,30 @@ for(let i=0;i<16;i++) {
 
 // Classical microwave control and readout racks.
 const racks = revealGroup(33.7,40.5,[7.0,0,.2]);
+const rackLedGreen=[], rackLedBlue=[];
 for(let n=0;n<3;n++) {
   const x=(n-1)*1.12;
   box(racks,[.88,2.65,.78],[x,1.42,-1.45],0x222e37,{metalness:.7,roughness:.3});
   box(racks,[.78,2.52,.045],[x,1.43,-1.03],0x111b23,{metalness:.35,roughness:.26});
   for(let k=0;k<6;k++) {
     box(racks,[.65,.055,.05],[x, .48+k*.35,-.985],0x56656d,{metalness:.78,roughness:.28});
-    for(let j=0;j<5;j++) sphere(racks,.022,[x-.26+j*.13,.54+k*.35,-.947],(j+k)%3===0?M.green:M.blue,{emissive:(j+k)%3===0?0x1c8b68:0x188bb8,emissiveIntensity:.7,cast:false});
+    for(let j=0;j<5;j++) ((j+k)%3===0?rackLedGreen:rackLedBlue).push([x-.26+j*.13,.54+k*.35,-.947]);
   }
   box(racks,[.12,.12,.1],[x-.29,2.7,-.94],M.amber,{emissive:0x894314,emissiveIntensity:.35});
 }
+instanceMesh(racks, sphereGeometry(.022), material(M.green,{emissive:0x1c8b68,emissiveIntensity:.7}), rackLedGreen, { cast: false, receive: true });
+instanceMesh(racks, sphereGeometry(.022), material(M.blue,{emissive:0x188bb8,emissiveIntensity:.7}), rackLedBlue, { cast: false, receive: true });
 // Signal generator bench and oscilloscopes.
 box(racks,[3.65,.16,1.15],[0,.5,1.15],M.gunmetal,{metalness:.72,roughness:.32});
+const scopeLedGreen=[], scopeLedBlue=[];
 for(let i=0;i<4;i++) {
   box(racks,[.72,.52,.46],[-1.32+i*.88,.87,1.15],0x35424b,{metalness:.7,roughness:.28});
   box(racks,[.62,.32,.025],[-1.32+i*.88,1.06,.91],0x0b1c25,{metalness:.2,roughness:.2});
-  for(let j=0;j<5;j++) sphere(racks,.025,[-1.53+i*.88+j*.1,.85,.89],j%2?M.green:M.blue,{emissive:0x177ca0,emissiveIntensity:.65,cast:false});
+  for(let j=0;j<5;j++) (j%2?scopeLedGreen:scopeLedBlue).push([-1.53+i*.88+j*.1,.85,.89]);
   cyl(racks,.045,.045,.08,[-1.55+i*.88,.75,.9],M.brass,{metalness:.9,roughness:.2,rot:[Math.PI/2,0,0]});
 }
+instanceMesh(racks, sphereGeometry(.025), material(M.green,{emissive:0x177ca0,emissiveIntensity:.65}), scopeLedGreen, { cast: false, receive: true });
+instanceMesh(racks, sphereGeometry(.025), material(M.blue,{emissive:0x177ca0,emissiveIntensity:.65}), scopeLedBlue, { cast: false, receive: true });
 // Microwave and readout lines leave the dilution fridge and return to the racks.
 const controlCables = revealGroup(33.8,41.2);
 const cableColors=[0xd9a66c,0x80b9c6,0x708eaa,0xc9d2d3,0x69cbe8,0xa77b5d,0x87979b];
@@ -339,16 +383,19 @@ for(let i=0;i<5;i++) {
 // Hybrid HPC rack and classical orchestration station.
 const hpc = revealGroup(50.7,56.5,[7.15,0,3.65]);
 box(hpc,[3.25,.2,2.05],[0,.26,0],0x303d45,{metalness:.68,roughness:.4});
+const hpcLedGreen=[], hpcLedBlue=[];
 for(let i=0;i<3;i++) {
   const x=-1.05+i*1.05;
   box(hpc,[.9,2.25,1.1],[x,1.48,-.18],0x17232b,{metalness:.78,roughness:.25});
   box(hpc,[.8,2.05,.08],[x,1.5,.39],0x2c3d47,{metalness:.62,roughness:.3});
   for(let k=0;k<9;k++) {
     box(hpc,[.64,.055,.035],[x,.58+k*.2,.445],0x65777e,{metalness:.75,roughness:.27});
-    for(let j=0;j<6;j++) sphere(hpc,.018,[x-.22+j*.09,.62+k*.2,.47],j%3===0?M.green:M.blue,{emissive:0x167da0,emissiveIntensity:.8,cast:false});
+    for(let j=0;j<6;j++) (j%3===0?hpcLedGreen:hpcLedBlue).push([x-.22+j*.09,.62+k*.2,.47]);
   }
   box(hpc,[.22,.12,.04],[x,2.4,.45],M.blue,{emissive:0x168eae,emissiveIntensity:.7});
 }
+instanceMesh(hpc, sphereGeometry(.018), material(M.green,{emissive:0x167da0,emissiveIntensity:.8}), hpcLedGreen, { cast: false, receive: true });
+instanceMesh(hpc, sphereGeometry(.018), material(M.blue,{emissive:0x167da0,emissiveIntensity:.8}), hpcLedBlue, { cast: false, receive: true });
 box(hpc,[2.9,.08,.72],[0,.44,1.25],M.gunmetal,{metalness:.65,roughness:.35});
 for(let i=0;i<3;i++) {
   box(hpc,[.74,.44,.05],[-.78+i*.78,.72,.93],0x0d1b25,{metalness:.18,roughness:.2});
@@ -464,7 +511,9 @@ const beacons=[];
   for(const g of [site,lab,fab,cryoBay,fridge,racks,controlCables,hpc,quantum,operations,readout,services,utilities,hybridCable,dataFlow]) {
     const {start,end}=g.userData.reveal;let p=g===site?1:smooth(start,end,t);
     if(g!==site)p*=reset;
-    g.scale.setScalar(Math.max(.0001,p));
+    /* Grow from the floor only (Y): uniform scaling would lift/shrink the
+       footprint and distort the floor-aligned groups mid-reveal. */
+    g.scale.set(1, Math.max(.0001,p), 1);
     g.visible=p>.001;
   }
   // Processor carrier moves from wafer bench to the cold-stage mount.
@@ -484,7 +533,7 @@ const beacons=[];
   if(coolingRing){coolingRing.material.emissiveIntensity=.05+cooling*.95;coolingRing.material.color.setHex(cooling>0.5?0x62dafa:0x947b64);}
   // State envelopes breathe, then pulse through the gate and measurement chapters.
   shaderClouds.forEach(m=>{m.uniforms.uTime.value=t;m.uniforms.uOpacity.value=.08+smooth(39.8,42,t)*.21;});
-  spinObjects.forEach((o)=>{o.mesh.rotation[o.axis]=(o.mesh.userData.phaseAngle=((o.mesh.userData.phaseAngle||0)+o.speed*.006)%6.283)+t*o.speed*.006; if(o.scale){const v=1+.1*Math.sin(t*1.8+o.phase); if(o.mesh.userData.baseScale===undefined)o.mesh.userData.baseScale=o.mesh.scale.clone();o.mesh.scale.set(o.mesh.userData.baseScale.x*v,o.mesh.userData.baseScale.y*(2-v),o.mesh.userData.baseScale.z*v);}});
+  spinObjects.forEach((o)=>{o.mesh.rotation[o.axis]=o.phase+t*o.speed*.006; if(o.scale){const v=1+.1*Math.sin(t*1.8+o.phase); if(o.mesh.userData.baseScale===undefined)o.mesh.userData.baseScale=o.mesh.scale.clone();o.mesh.scale.set(o.mesh.userData.baseScale.x*v,o.mesh.userData.baseScale.y*(2-v),o.mesh.userData.baseScale.z*v);}});
   glowObjects.forEach(o=>{const pulse=.45+.55*(.5+.5*Math.sin(t*3+o.phase));o.mesh.material.emissiveIntensity=o.intensity*pulse*(.35+cooling*.65);});
   pulseObjects.forEach(o=>{const local=clamp((t-o.start)/Math.max(.001,o.end-o.start),0,1);const p=(local*o.speed*5+o.phase+t*.11)%1;o.mesh.position.copy(o.curve.getPointAt(p));o.mesh.visible=t>39.8&&t<59.2&&reset>.05;});
   gateRings.forEach((r,i)=>{r.material.opacity=operation*(.45+.35*Math.sin(t*4+i));r.scale.setScalar(1+operation*.12*Math.sin(t*3+i));});
