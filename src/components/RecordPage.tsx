@@ -3,7 +3,14 @@ import Link from "next/link";
 import styles from "@/components/record-page.module.css";
 
 type RecordPageProps = {
-  active: "licenses" | "privacy";
+  active:
+    | "technology"
+    | "products"
+    | "research"
+    | "documentation"
+    | "contact"
+    | "licenses"
+    | "privacy";
   label: string;
   title: string;
   lead: string;
@@ -21,6 +28,11 @@ export function RecordPage({ active, label, title, lead, reviewed, children }: R
         </Link>
         <nav className={styles.headerNav} aria-label="Record navigation">
           <Link prefetch={false} href="/">Home</Link>
+          <Link prefetch={false} href="/technology" aria-current={active === "technology" ? "page" : undefined}>Technology</Link>
+          <Link prefetch={false} href="/products" aria-current={active === "products" ? "page" : undefined}>Products</Link>
+          <Link prefetch={false} href="/research" aria-current={active === "research" ? "page" : undefined}>Research</Link>
+          <Link prefetch={false} href="/documentation" aria-current={active === "documentation" ? "page" : undefined}>Documentation</Link>
+          <Link prefetch={false} href="/contact" aria-current={active === "contact" ? "page" : undefined}>Contact</Link>
           <Link prefetch={false} href="/licenses" aria-current={active === "licenses" ? "page" : undefined}>Licenses</Link>
           <Link prefetch={false} href="/privacy" aria-current={active === "privacy" ? "page" : undefined}>Privacy</Link>
         </nav>
@@ -45,7 +57,12 @@ export function RecordPage({ active, label, title, lead, reviewed, children }: R
           <span className={styles.footerWordmark}>EPHEMØRA</span>
           <p>Company in formation</p>
         </div>
-        <nav aria-label="Legal and contact">
+        <nav aria-label="Site and contact">
+          <Link prefetch={false} href="/technology">Technology</Link>
+          <Link prefetch={false} href="/products">Products</Link>
+          <Link prefetch={false} href="/research">Research</Link>
+          <Link prefetch={false} href="/documentation">Documentation</Link>
+          <Link prefetch={false} href="/contact">Contact</Link>
           <Link prefetch={false} href="/licenses">License record</Link>
           <Link prefetch={false} href="/privacy">Privacy</Link>
           <a href="mailto:ephem0ra@proton.me">ephem0ra@proton.me</a>

@@ -1,0 +1,11 @@
+.badge {
+  display: inline-block;
+  line-height: 0;
+}
+.badge img {
+  width: 250px;
+  height: auto;
+}
+.small img {
+  width: 168px;
+}

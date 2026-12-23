@@ -95,7 +95,9 @@ export function buildPlatform(): World {
   const conduitGeo = new BoxGeometry(w * 0.94, 0.09, 0.09);
   const conduits: Mesh[] = [];
   for (let i = 0; i < 6; i += 1) {
-    const zSide = i < 3 ? -d / 2 + 0.35 : d / 2 - 0.35;
+    /* Proud of the soil face (half-thickness 0.045), like the trim —
+       previously inset 0.35, i.e. buried inside the floor box. */
+    const zSide = i < 3 ? -(d / 2 + 0.045) : d / 2 + 0.045;
     const y = -surfaceH - 0.45 - (i % 3) * 0.8;
     const c = new Mesh(conduitGeo, conduitMat);
     c.position.set(0, y, zSide);

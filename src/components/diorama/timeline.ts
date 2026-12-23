@@ -27,9 +27,6 @@
      P10 59–60 THE FINISHED ECOSYSTEM  peak state */
 
 export const BUILD_SECONDS = 60;
-export const HOLD_SECONDS = 3;
-export const REWIND_SECONDS = 3;
-export const MASTER_SECONDS = BUILD_SECONDS + HOLD_SECONDS + REWIND_SECONDS;
 
 /* 180 simulated development days across the 60-second build. */
 export const TOTAL_DAYS = 180;
@@ -95,20 +92,17 @@ export function phaseAt(t: number): Phase {
 }
 
 export function dayAt(t: number): number {
-  return Math.max(0, Math.min(TOTAL_DAYS, Math.floor((t / BUILD_SECONDS) * TOTAL_DAYS)));
+  /* Ceil so the first day starts as soon as the build moves; t=0 stays 0
+     and t=60 clamps to 180. */
+  if (t <= 0) return 0;
+  return Math.min(TOTAL_DAYS, Math.ceil((t / BUILD_SECONDS) * TOTAL_DAYS));
 }
 
-/* Map the master clock to (buildTime, mode). mode: build | hold | rewind. */
-export type LoopMode = "build" | "hold" | "rewind";
-
-export function masterToBuild(T: number): { t: number; mode: LoopMode } {
-  const m = ((T % MASTER_SECONDS) + MASTER_SECONDS) % MASTER_SECONDS;
-  if (m < BUILD_SECONDS) return { t: m, mode: "build" };
-  if (m < BUILD_SECONDS + HOLD_SECONDS) return { t: BUILD_SECONDS, mode: "hold" };
-  const u = (m - BUILD_SECONDS - HOLD_SECONDS) / REWIND_SECONDS;
-  /* easeInOut rewind feels like the documentary reversing its own tape. */
-  const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-  return { t: BUILD_SECONDS * (1 - e), mode: "rewind" };
+/* Map the master clock to build time. The build is the whole timeline:
+   there is no hold/rewind tail — t is the identity, clamped to the build
+   range (t >= 60 stays at the finished state). */
+export function masterToBuild(T: number): { t: number; mode: "build" } {
+  return { t: Math.max(0, Math.min(BUILD_SECONDS, T)), mode: "build" };
 }
 
 /* Rapid day/night cycles: exactly 4 cycles across the build (15 s each).

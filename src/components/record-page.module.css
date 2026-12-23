@@ -376,6 +376,84 @@
   color: var(--record-signal);
 }
 
+/* Hub index rows: same rule, index, and mono vocabulary as the license
+   record — an index that points at the canonical page, never a second copy
+   of its claims. */
+.hubList {
+  border-top: 1px solid var(--record-rule);
+}
+
+.hubRow {
+  display: grid;
+  grid-template-columns: 34px minmax(170px, 0.7fr) minmax(0, 1.6fr) minmax(150px, 0.7fr);
+  gap: 22px;
+  align-items: start;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--record-rule);
+}
+
+.hubIndex {
+  padding-top: 4px;
+  color: var(--record-muted);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.hubName h3 {
+  font: 600 24px/1.2 var(--font-newsreader), Georgia, serif;
+  letter-spacing: 0;
+}
+
+.hubName h3 a {
+  text-decoration: underline;
+  text-decoration-color: rgb(237 229 210 / 0.35);
+  text-underline-offset: 5px;
+}
+
+.hubName h3 a:hover {
+  color: var(--record-signal);
+  text-decoration-color: currentColor;
+}
+
+.hubMeta {
+  margin-top: 9px;
+  color: var(--record-muted);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hubBody p {
+  margin: 0;
+  color: var(--record-ink-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.hubBody p + p {
+  margin-top: 12px;
+}
+
+.hubLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--record-carbon);
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: rgb(237 229 210 / 0.35);
+  text-underline-offset: 4px;
+}
+
+.hubLink:hover {
+  color: var(--record-signal);
+  text-decoration-color: currentColor;
+}
+
 .privacyList {
   border-top: 1px solid var(--record-rule);
 }
@@ -500,6 +578,14 @@
   .licenseSource {
     grid-column: 2 / -1;
   }
+
+  .hubRow {
+    grid-template-columns: 30px minmax(150px, 0.65fr) minmax(0, 1.35fr);
+  }
+
+  .hubLink {
+    grid-column: 2 / -1;
+  }
 }
 
 @media (max-width: 720px) {
@@ -551,6 +637,17 @@
   .licenseName,
   .licenseTerms,
   .licenseSource {
+    grid-column: 2;
+  }
+
+  .hubRow {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 12px 14px;
+  }
+
+  .hubName,
+  .hubBody,
+  .hubLink {
     grid-column: 2;
   }
 

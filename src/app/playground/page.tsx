@@ -6,7 +6,7 @@ import Diorama from "@/components/diorama/Diorama";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import styles from "./playground.module.css";
 
-const TITLE = "EPHEMØRA Playground · The Evolution of Artificial Intelligence.";
+const TITLE = "EPHEMØRA · 180 Days · The Evolution of Artificial Intelligence.";
 /* ≤200 Zeichen wie auf den Produktseiten — der Seitentext trägt die Details. */
 const DESCRIPTION =
   "A cinematic 3D diorama: an artificial intelligence grows on one floating platform — from empty site to data center in a 60-second time-lapse you scrub. Purely procedural, built entirely in code.";
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         url: siteUrl("og/opengraph-image"),
         width: 1200,
         height: 630,
-        alt: "EPHEMØRA Playground · The Evolution of Artificial Intelligence, an interactive 3D diorama.",
+        alt: "EPHEMØRA · 180 Days · The Evolution of Artificial Intelligence, an interactive 3D diorama.",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
         url: siteUrl("og/opengraph-image"),
         width: 1200,
         height: 630,
-        alt: "EPHEMØRA Playground · The Evolution of Artificial Intelligence, an interactive 3D diorama.",
+        alt: "EPHEMØRA · 180 Days · The Evolution of Artificial Intelligence, an interactive 3D diorama.",
       },
     ],
   },
@@ -56,7 +56,7 @@ export default function PlaygroundPage() {
           __html: serializeJsonLd(
             breadcrumbJsonLd([
               { name: "EPHEMØRA", url: siteUrl() },
-              { name: "Playground", url: siteUrl("playground/") },
+              { name: "180 Days", url: siteUrl("playground/") },
             ]),
           ),
         }}
@@ -65,7 +65,7 @@ export default function PlaygroundPage() {
         <Link prefetch={false} href="/" className={styles.brand} aria-label="EPHEMØRA home">
           EPHEM<span>Ø</span>RA
         </Link>
-        <span className={styles.label}>Playground</span>
+        <span className={styles.label}>180 Days</span>
         <span className={styles.grow} />
         <Link prefetch={false} href="/" className={styles.exit}>
           <span aria-hidden="true">←</span> Website
@@ -79,7 +79,7 @@ export default function PlaygroundPage() {
         {/* Crawlers and screen readers get the route's subject in text; the
             diorama itself is a canvas and carries no readable content. */}
         <div className={styles.readable}>
-          <h2>About this playground</h2>
+          <h2>About 180 Days</h2>
           <p>
             The Evolution of Artificial Intelligence is a cinematic, fully interactive 3D diorama.
             On one floating cutaway platform, an AI campus comes into existence over a simulated

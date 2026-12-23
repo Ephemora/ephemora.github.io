@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PortalLink from "@/components/home/PortalLink";
+import ProductHuntBadge from "@/components/ProductHuntBadge";
 import ProductSketch from "@/components/home/ProductSketch";
 import TraceScreens from "@/components/trace/TraceScreens";
 import { productById } from "@/lib/products";
@@ -121,6 +122,7 @@ export default function TracePage() {
                 <a href={TRACE_SOURCE_ARCHIVE_URL} target="_blank" rel="noopener noreferrer">source download</a> and{" "}
                 <a href={TRACE_RELEASE_URL} target="_blank" rel="noopener noreferrer">release bundles</a>.
               </p>
+              <ProductHuntBadge className={styles.heroBadge} />
             </div>
             <figure className={styles.heroPlate}>
               <div className={styles.plateFrame}>

@@ -1356,6 +1356,10 @@
   color: var(--hp-mut);
   font: 400 14px/1.5 var(--font-plex-mono), monospace;
 }
+/* Product-Hunt-Badge, ganz klein unter der Platform-Zeile der TRACE-Box. */
+.heroPh {
+  margin-top: 16px;
+}
 /* Schmale Screens: Badge über den Text stapeln, sonst bleibt für die
    Beschreibung nur ein schmaler Streifen. */
 @media (max-width: 640px) {

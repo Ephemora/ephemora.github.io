@@ -41,10 +41,16 @@ export function buildQLab(): World {
   key.shadow.camera.right = 22;
   key.shadow.camera.top = 22;
   key.shadow.camera.bottom = -22;
-  key.shadow.camera.near = 4;
-  key.shadow.camera.far = 120;
+  /* near/far are world-space distances from the key. The key is a child
+     of the 4.3x-scaled group and orbits at local radius 40 (= 172 world
+     units, plus height), so far=120 sat inside the scene and clipped all
+     shadows; near=40 stays well inside the ~120+ world units to the
+     nearest slab point. */
+  key.shadow.camera.near = 40;
+  key.shadow.camera.far = 340;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
+  key.shadow.camera.updateProjectionMatrix();
   group.add(key);
   group.add(key.target);
   /* Sky/ground bounce, mirroring the engine's hemisphere light. */

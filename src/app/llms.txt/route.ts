@@ -28,7 +28,12 @@ export function GET() {
 The work follows three jobs. Understand the code, control the execution, verify the outcome.
 
 - [Home](${siteUrl()})
-- [Optional 3D playground](${siteUrl("playground/")})
+- [Technology](${siteUrl("technology/")})
+- [Products](${siteUrl("products/")})
+- [Research](${siteUrl("research/")})
+- [Documentation](${siteUrl("documentation/")})
+- [Contact](${siteUrl("contact/")})
+- [180 Days](${siteUrl("playground/")})
 - [License record](${siteUrl("licenses/")})
 - [Privacy](${siteUrl("privacy/")})
 - [Machine-readable index](${siteUrl("llms.txt")})

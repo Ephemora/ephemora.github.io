@@ -73,7 +73,13 @@ export class CameraRig {
   private moved = 0;
   private lastTapT = 0;
   private didFit = false;
+  private reducedMotion = false;
+  private lastFocusAt = 0;
   onPick: ((obj: Object3D | null) => void) | null = null;
+  /* Fired on manual camera moves (drag/wheel/touch/keys/buttons) so the UI
+     can clear preset marking — a preset only stays "active" while the
+     camera is actually on it. Programmatic goTo() does not fire it. */
+  onManual: (() => void) | null = null;
   private pickRoot: Object3D | null = null;
 
   setPickRoot(root: Object3D): void {
@@ -115,6 +121,18 @@ export class CameraRig {
 
   /* ---------- public API ---------- */
 
+  /* Live reduced-motion flag (OS preference or in-page toggle, observed by
+     the engine). Damping off; presets/focus jump instead of tweening. */
+  setReducedMotion(reduced: boolean): void {
+    this.reducedMotion = reduced;
+    this.controls.enableDamping = !reduced;
+    if (reduced) this.tween = null;
+  }
+
+  isTweening(): boolean {
+    return this.tween !== null;
+  }
+
   update(dtMs: number, tNow: number): void {
     this.clockNow = tNow;
     /* Tween: cinematic preset/focus flight. tNow is seconds, dur is ms. */
@@ -138,6 +156,7 @@ export class CameraRig {
   /* Button zoom (mobile has no wheel): dolly along the view direction,
      clamped to the same distance bounds as the wheel. Kills any tween. */
   zoomBy(factor: number): void {
+    this.onManual?.();
     this.tween = null;
     const dir = this.camera.position.clone().sub(this.controls.target);
     const len = Math.min(
@@ -152,6 +171,7 @@ export class CameraRig {
      raises the camera (phi decreases). Clamped to the drag's polar bounds;
      distance and target stay put, exactly like OrbitControls' rotate. */
   orbitBy(dAzimuth: number, dPolar: number): void {
+    this.onManual?.();
     this.tween = null;
     const offset = this.camera.position.clone().sub(this.controls.target);
     const sph = new Spherical().setFromVector3(offset);
@@ -163,6 +183,23 @@ export class CameraRig {
     sph.makeSafe();
     offset.setFromSpherical(sph);
     this.camera.position.copy(this.controls.target).add(offset);
+    this.camera.lookAt(this.controls.target);
+  }
+
+  /* Pan (WASD on the focused stage): shift the target in the camera's
+     ground-plane right/up directions; update() clamps it to the diorama. */
+  panBy(dx: number, dy: number): void {
+    this.onManual?.();
+    this.tween = null;
+    const forward = new Vector3();
+    this.camera.getWorldDirection(forward);
+    forward.y = 0;
+    forward.normalize();
+    const right = new Vector3().crossVectors(forward, new Vector3(0, 1, 0));
+    this.controls.target.add(right.multiplyScalar(dx));
+    this.controls.target.y += dy;
+    this.camera.position.add(right.multiplyScalar(dx));
+    this.camera.position.y += dy;
     this.camera.lookAt(this.controls.target);
   }
 
@@ -194,6 +231,12 @@ export class CameraRig {
   }
 
   focusOn(obj: Object3D): void {
+    /* Double-click fires both the pointerup double-tap path and dblclick;
+       dedupe within 120ms so the flight starts once, not twice. */
+    const now = performance.now();
+    if (now - this.lastFocusAt < 120) return;
+    this.lastFocusAt = now;
+    this.onManual?.();
     const target = new Vector3();
     const bs = sphereOf(obj);
     obj.getWorldPosition(target);
@@ -220,6 +263,14 @@ export class CameraRig {
   /* ---------- internals ---------- */
 
   private startTween(toPos: Vector3, toTgt: Vector3, dur: number): void {
+    /* Reduced motion: jump, no flight. */
+    if (this.reducedMotion) {
+      this.camera.position.copy(toPos);
+      this.controls.target.copy(toTgt);
+      this.camera.lookAt(toTgt);
+      this.tween = null;
+      return;
+    }
     this.tween = {
       fromPos: this.camera.position.clone(),
       toPos,
@@ -231,6 +282,7 @@ export class CameraRig {
   }
 
   private onInteract = (): void => {
+    this.onManual?.();
     this.tween = null;
   };
 
