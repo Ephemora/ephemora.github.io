@@ -31,7 +31,9 @@ const contentSecurityPolicy = [
   // data: — the paper-grain textures are app-authored SVG noise filters
   // (feTurbulence) inlined in the CSS files; without data: they would not
   // load. data: images cannot execute script, so this stays inert.
-  "img-src 'self' data:",
+  // https://api.producthunt.com — the TRACE Product Hunt badge image (product
+  // page + home); a plain <img>, no script can execute from it.
+  "img-src 'self' data: https://api.producthunt.com",
   "font-src 'self'",
   // Keine externen Connect-Ziele: GitHub-Verweise sind normale Navigation,
   // es gibt keinen Download-Zähler oder anderen API-Abruf mehr.

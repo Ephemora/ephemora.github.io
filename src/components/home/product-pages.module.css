@@ -1098,6 +1098,10 @@
   letter-spacing: .07em;
 }
 
+.heroBadge {
+  margin-top: 18px;
+}
+
 @media (max-width: 900px) {
   .howGrid { grid-template-columns: 1fr; }
   .howStep,

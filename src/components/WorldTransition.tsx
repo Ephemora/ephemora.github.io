@@ -302,7 +302,7 @@ export function labelForPath(path: string): string {
   const slug = clean === "/"
     ? "Ephemora"
     : clean.startsWith("/playground")
-      ? "Playground"
+      ? "180 Days"
       : (clean.split("/").filter(Boolean).pop() ?? "World");
   return slug.charAt(0).toUpperCase() + slug.slice(1);
 }

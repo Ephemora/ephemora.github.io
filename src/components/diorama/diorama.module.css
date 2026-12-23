@@ -332,7 +332,7 @@
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  height: 40px;
+  height: 48px;
   display: flex;
   align-items: center;
 }
@@ -418,6 +418,34 @@
 .tick:disabled {
   cursor: default;
 }
+
+/* Current phase's milestone: brighter and taller than the others. */
+.tickActive::after {
+  height: 14px;
+  background: #7dd3fc;
+  box-shadow: 0 0 8px rgba(125, 211, 252, 0.8);
+}
+
+/* Day scale under the scrubber: 0 / 60 / 120 / 180. */
+.dayMarks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 11px);
+  height: 10px;
+  pointer-events: none;
+}
+
+.dayMarks span {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 500 9px/1 var(--font-plex-mono), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: rgba(203, 216, 228, 0.55);
+}
+
+.dayMarks span:first-child { transform: none; }
+.dayMarks span:last-child { transform: translateX(-100%); }
 
 .readout {
   flex: 0 0 auto;
@@ -545,7 +573,24 @@
   .btnRow { gap: 6px; }
   .ctl { width: 36px; height: 36px; }
   .phaseDesc { font-size: 11px; }
+  .controls { padding: 10px 12px 12px; }
+}
+
+/* Touch hint by device capability, not viewport width: a narrow desktop
+   window keeps the desktop hint, a coarse-pointer tablet gets the touch
+   one even at desktop width. */
+@media (pointer: coarse) {
   .hint { display: none; }
   .hintTouch { display: block; }
-  .controls { padding: 10px 12px 12px; }
+}
+
+/* Reduced motion: the two UI transitions in this module (preset and
+   control buttons) go still. */
+@media (prefers-reduced-motion: reduce) {
+  .presetBtn, .ctl { transition: none; }
+}
+
+:global(html[data-motion="reduce"]) .presetBtn,
+:global(html[data-motion="reduce"]) .ctl {
+  transition: none;
 }

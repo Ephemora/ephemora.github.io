@@ -37,7 +37,7 @@ export default function NotFound() {
                 Return to the map <span aria-hidden="true">{arrowForLink("/#products")}</span>
               </Link>
               <Link prefetch={false} className={styles.secondaryLink} href="/playground">
-                Open the playground <span aria-hidden="true">{arrowForLink("/playground")}</span>
+                Open 180 Days <span aria-hidden="true">{arrowForLink("/playground")}</span>
               </Link>
             </nav>
           </section>

@@ -542,12 +542,14 @@ export function buildNeuralNet(): World {
   const apply = (t: number, sun: SunState) => {
     const form = ramp(t, 32, 40);
     const wired = ramp(t, 34, 46);
-    const intensity = ramp(t, 36, 48);
+    /* Formation drives visibility/opacity: the previous separate
+       36→48 ramp hid the group for the first 4 s of phase 5 while
+       `form` (32→40) was already growing nodes. */
     const ingest = ramp(t, 40, 46);
     const training = ramp(t, 46, 52);
     const evalP = ramp(t, 52, 56);
     const deploy = ramp(t, 56, 59);
-    if (intensity <= 0) {
+    if (form <= 0) {
       group.visible = false;
       return;
     }
@@ -564,7 +566,7 @@ export function buildNeuralNet(): World {
     nodeGeo.setDrawRange(0, activeNodes);
     const shimmer = training > 0.9 ? 0.06 * flicker(11, t) : 0;
     nodeMat.opacity = Math.min(1,
-      0.68 * intensity * nightBoost * (1 - 0.2 * deploy) + shimmer);
+      0.68 * form * nightBoost * (1 - 0.2 * deploy) + shimmer);
 
     /* Hub beacons: brighter, per-node deterministic flicker, gated by
        formation so no hub shines before its node exists. */
@@ -583,7 +585,7 @@ export function buildNeuralNet(): World {
     edgeGeo.setDrawRange(0, activeEdges * 2);
     const u = edgeMat.uniforms;
     u.uOpacity.value = 0.9 * (1 - 0.25 * deploy);
-    u.uWaveIdle.value = 0.07 * intensity;
+    u.uWaveIdle.value = 0.07 * form;
     u.uPhaseIdle.value = ((t / 11) % 1) * 1.3 - 0.15;
     u.uWaveIngest.value = 0.85 * ramp(t, 40.4, 41.6) * (1 - ramp(t, 45, 46.3));
     u.uPhaseIngest.value = ((t - 40) / 6) * 1.3 - 0.15;
@@ -623,7 +625,7 @@ export function buildNeuralNet(): World {
       }
     }
     frameGeo.attributes.color.needsUpdate = true;
-    frameMat.opacity = 0.5 * intensity * (1 - 0.25 * deploy);
+    frameMat.opacity = 0.5 * form * (1 - 0.25 * deploy);
 
     /* Layer cores tumble slowly and glow with their wave. */
     for (let li = 0; li < LAYERS.length; li += 1) {
@@ -643,7 +645,7 @@ export function buildNeuralNet(): World {
     }
     coreMesh.instanceMatrix.needsUpdate = true;
     if (coreMesh.instanceColor) coreMesh.instanceColor.needsUpdate = true;
-    coreMat.opacity = 0.42 * intensity * (1 - 0.3 * deploy);
+    coreMat.opacity = 0.42 * form * (1 - 0.3 * deploy);
 
     /* Pulses: live count grows with ingestion/training, thins out when
        the model is deployed; hidden packets park at y = -9999. */
@@ -668,7 +670,7 @@ export function buildNeuralNet(): World {
     }
     pulseGeo.attributes.position.needsUpdate = true;
     pulseMat.opacity = Math.min(1,
-      0.72 * intensity * (1 + 0.35 * training) * (1 - 0.4 * deploy));
+      0.72 * form * (1 + 0.35 * training) * (1 - 0.4 * deploy));
 
     /* Deployment outflow: staggered comet trails east; after landing a
        faint legacy line stays (additive colors, zero = invisible). */

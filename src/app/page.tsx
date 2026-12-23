@@ -7,6 +7,7 @@ import ContactRouter from "@/components/home/ContactRouter";
 import MotionToggle from "@/components/home/MotionToggle";
 import HomeDiorama from "@/components/home/HomeDiorama";
 import PortalLink from "@/components/home/PortalLink";
+import ProductHuntBadge from "@/components/ProductHuntBadge";
 import { productById } from "@/lib/products";
 import {
   TRACE_RELEASE_URL,
@@ -217,15 +218,17 @@ export default function HomePage() {
           <a className={styles.wordmark} href="#top">EPHEM<span className={styles.wordmarkMark}>Ø</span>RA</a>
           <nav className={styles.nav} id="siteNav" aria-label="Main">
             <a className="nav-link" href="#products">Products</a>
+            <Link prefetch={false} className="nav-link" href="/technology">Technology <span aria-hidden="true">{arrowForLink("/technology")}</span></Link>
             <a className="nav-link" href="#philosophy">Platform</a>
             <a className="nav-link" href="#how">How It Works</a>
-            <a className="nav-link" href="#why">Why Now</a>
+            <a className="nav-link" href="#why">Evidence</a>
             <a className="nav-link" href="#markets">Markets</a>
+            <Link prefetch={false} className="nav-link" href="/research">Research <span aria-hidden="true">{arrowForLink("/research")}</span></Link>
             <span className={styles.navDivider} aria-hidden="true" />
             <Link prefetch={false} className={`nav-link ${styles.navPlayground}`} href="/playground">
-              Playground <span aria-hidden="true">{arrowForLink("/playground")}</span>
+              180 Days <span aria-hidden="true">{arrowForLink("/playground")}</span>
             </Link>
-            <a className={`nav-link ${styles.navContact}`} href="#contact">Contact</a>
+            <Link prefetch={false} className={`nav-link ${styles.navContact}`} href="/contact">Contact</Link>
           </nav>
           <div className={styles.headerTools}>
             {/* Motion-Schalter (UX-Review): der Code las "ephemora-motion"
@@ -265,11 +268,19 @@ export default function HomePage() {
                   </Fragment>
                 ))}
               </h1>
-              {/* B9: the fold needs one visible action, not just a headline. */}
-              <a className={styles.btn} href="#products">
-                See the products
-                <span aria-hidden="true">{arrowForLink("#products")}</span>
-              </a>
+              {/* Supporting statement (CEO decision 01): the positioning
+                  sits beneath the primary headline, in the existing lead
+                  voice — the H1 itself is unchanged. */}
+              <p className={styles.lead}>Trust is not a feature. It is infrastructure.</p>
+              <p className={styles.lead}>EPHEMØRA develops infrastructure for organizations that require control, accountability and verifiable evidence across autonomous software execution.</p>
+              <Link prefetch={false} className={styles.btn} href="/technology">
+                Explore our technology
+                <span aria-hidden="true">{arrowForLink("/technology")}</span>
+              </Link>
+              <Link prefetch={false} className={styles.btn} href="/?product=enterprise&intent=introduction#contact">
+                Discuss an enterprise deployment
+                <span aria-hidden="true">{arrowForLink("/?product=enterprise&intent=introduction#contact")}</span>
+              </Link>
             </div>
           </div>
         </section>
@@ -303,6 +314,7 @@ export default function HomePage() {
                 <a className={styles.btn} href="#products">Explore the products</a>
               </p>
               <p className={styles.heroPlatform}>Desktop app for macOS, Windows and Linux.</p>
+              <ProductHuntBadge small className={styles.heroPh} />
               {/* Wer es braucht: eine Zeile, komprimiert aus den
                   audience-Feldern der productTruth (Cell, Skyline). */}
               <p className={styles.heroAudience}>Built for teams that run third-party and generated code they need to trust.</p>
@@ -342,33 +354,24 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="products" className={`${styles.section} ${styles.sectionCompact}`}>
+        <section id="problem" className={`${styles.section} ${styles.sectionMedium}`}>
           <div className={styles.wrap}>
-            <p className={styles.kicker}>Portfolio</p>
-            <h2 className={styles.heading}>Six products for software that acts.</h2>
-            <p className={styles.lead}>Each product takes on one layer of the run, from reading the code to verifying what it did.</p>
-            <div className={styles.grid2}>
-              {homeProducts.map(({ id, product }, index) => (
-                <article
-                  key={id}
-                  className={styles.card}
-                  data-reveal=""
-                  data-fig-host=""
-                  data-dev={id === "compute" ? "" : undefined}
-                >
-                  {/* Compute (in development) tritt visuell zurück: keine
-                      Figurentafel, kompaktere Karte, letzte Position. */}
-                  {id !== "compute" && (
-                    <svg className={styles.fig} data-fig={cardCopy[id].fig} viewBox="0 0 200 140" aria-hidden="true" />
-                  )}
-                  <p className={styles.kicker}>{String(index + 1).padStart(2, "0")}</p>
-                  <h3 className={styles.subheading}>{product.name}</h3>
-                  <p className={styles.cardStatus}>{product.status}</p>
-                  <p className={styles.cardTag}>{cardCopy[id].tag}</p>
-                  <p>{cardCopy[id].text}</p>
-                  <PortalLink href={`/world/${id}`} world={product.name}>Visit product page <Arrow /></PortalLink>
-                </article>
-              ))}
+            <p className={styles.kicker}>The Problem</p>
+            <h2 className={styles.heading}>Autonomous software needs boundaries.</h2>
+            <p className={styles.lead}>Software that acts on its own increasingly reaches into code, tools, data and company systems. Without defined limits, a run can do more than intended — and afterwards there is often no record of what it did.</p>
+            <div className={styles.grid3}>
+              <div className={styles.marketItem} data-reveal="">
+                <h3 className={styles.subheading}>Defined permissions</h3>
+                <p>What a program may reach is decided before it runs, not discovered afterwards.</p>
+              </div>
+              <div className={styles.marketItem} data-reveal="">
+                <h3 className={styles.subheading}>Controlled execution</h3>
+                <p>Access, time and resources are set for each run, so the boundary is part of the task.</p>
+              </div>
+              <div className={styles.marketItem} data-reveal="">
+                <h3 className={styles.subheading}>Traceable activity</h3>
+                <p>When a run leaves a record, that record stays checkable: what ran, within which limits, with what outcome.</p>
+              </div>
             </div>
           </div>
         </section>
@@ -378,9 +381,9 @@ export default function HomePage() {
             {/* Nav-Label „Platform" hier verankert (UX-Review, Information
                 Scent): der Kicker trägt das Wort, das die Nav verspricht —
                 „One architecture" lebt wortgleich im Hero weiter. */}
-            <p className={styles.kicker}>One platform</p>
+            <p className={styles.kicker}>Our Architecture</p>
             <h2 className={styles.heading}>Understand. Execute. Verify.</h2>
-            <p className={styles.lead}>Every product serves one of the three jobs. When code runs, it runs within chosen limits; when a run leaves a record, that record stays traceable.</p>
+            <p className={styles.lead}>Every product serves one of the three jobs. When code runs, it runs within chosen limits; when a run leaves a record, that record stays traceable. Verify, not claim.</p>
             {/* Die drei Phasen als Schiene mit Verbindungslinie: der Besucher
                 sieht sofort, wer was beiträgt und wie der Lauf fließt — vom
                 Lesen des Codes über den begrenzten Lauf zum geprüften Record.
@@ -449,11 +452,60 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section id="products" className={`${styles.section} ${styles.sectionCompact}`}>
+          <div className={styles.wrap}>
+            <p className={styles.kicker}>Portfolio</p>
+            <h2 className={styles.heading}>Six products for software that acts.</h2>
+            <p className={styles.lead}>Each product takes on one layer of the run, from reading the code to verifying what it did. Status and license are stated on each product page.</p>
+            <div className={styles.grid2}>
+              {homeProducts.map(({ id, product }, index) => (
+                <article
+                  key={id}
+                  className={styles.card}
+                  data-reveal=""
+                  data-fig-host=""
+                  data-dev={id === "compute" ? "" : undefined}
+                >
+                  {/* Compute (in development) tritt visuell zurück: keine
+                      Figurentafel, kompaktere Karte, letzte Position. */}
+                  {id !== "compute" && (
+                    <svg className={styles.fig} data-fig={cardCopy[id].fig} viewBox="0 0 200 140" aria-hidden="true" />
+                  )}
+                  <p className={styles.kicker}>{String(index + 1).padStart(2, "0")}</p>
+                  <h3 className={styles.subheading}>{product.name}</h3>
+                  <p className={styles.cardStatus}>{product.status}</p>
+                  <p className={styles.cardTag}>{cardCopy[id].tag}</p>
+                  <p>{cardCopy[id].text}</p>
+                  <PortalLink href={`/world/${id}`} world={product.name}>Visit product page <Arrow /></PortalLink>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="explore" className={`${styles.section} ${styles.sectionOpen}`}>
+          <div className={styles.wrap}>
+            <p className={styles.kicker}>180 Days</p>
+            <h2 className={styles.heading}>Explore the systems of tomorrow.</h2>
+            <p className={styles.lead}>180 Days is a cinematic, interactive 3D diorama: an AI campus grows on one floating platform over a simulated 180 days, and you scrub the 60-second time-lapse yourself. It is built entirely in code, runs in the browser, and is a supplement to the website — not a product page.</p>
+            <p className={styles.heroLinkRow}>
+              <Link prefetch={false} className={styles.btn} href="/playground">
+                Enter 180 Days
+                <span aria-hidden="true">{arrowForLink("/playground")}</span>
+              </Link>
+              <Link prefetch={false} className={styles.btn} href="/research">
+                Research
+                <span aria-hidden="true">{arrowForLink("/research")}</span>
+              </Link>
+            </p>
+          </div>
+        </section>
+
         <section id="why" className={`${styles.section} ${styles.sectionPause}`}>
           <div className={styles.wrap}>
-            <p className={styles.kicker} data-no-write="">Why Now</p>
-            <h2 className={styles.heading} data-no-write="">Software that runs on its own needs more than performance.</h2>
-            <p className={styles.lead} data-no-write="">Regulators and audit offices are converging on the same requirement: software that runs on its own must leave evidence. The three records below are this year&apos;s paper trail.</p>
+            <p className={styles.kicker} data-no-write="">Technical Evidence</p>
+            <h2 className={styles.heading} data-no-write="">Proof over promises.</h2>
+            <p className={styles.lead} data-no-write="">Verify, not claim. Regulators and audit offices are converging on the same requirement: software that runs on its own must leave evidence. The three records below are this year&apos;s paper trail; product pages state their own status, license and proof boundaries.</p>
             <div className={styles.grid3}>
               {whyColumns.map((col) => (
                 <article key={col.heading} className={styles.whyItem}>
@@ -479,6 +531,17 @@ export default function HomePage() {
                 </article>
               ))}
             </div>
+            <p className={styles.heroLinkRow}>
+              <Link prefetch={false} className={styles.heroGithubLink} href="/documentation">
+                Documentation <span aria-hidden="true">{arrowForLink("/documentation")}</span>
+              </Link>
+              <Link prefetch={false} className={styles.heroGithubLink} href="/licenses">
+                License record <span aria-hidden="true">{arrowForLink("/licenses")}</span>
+              </Link>
+              <Link prefetch={false} className={styles.heroGithubLink} href="/products">
+                Product index <span aria-hidden="true">{arrowForLink("/products")}</span>
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -523,10 +586,14 @@ export default function HomePage() {
                 <nav className={styles.footerNav} aria-label="Index">
                   <h2 className={styles.footerHeading}>INDEX</h2>
                   <a href="#products">Products</a>
+                  <Link prefetch={false} href="/technology">Technology</Link>
+                  <Link prefetch={false} href="/products">Product index</Link>
                   <a href="#philosophy">Platform</a>
                   <a href="#how">How It Works</a>
-                  <a href="#why">Why Now</a>
+                  <a href="#why">Evidence</a>
                   <a href="#markets">Markets</a>
+                  <Link prefetch={false} href="/research">Research</Link>
+                  <Link prefetch={false} href="/documentation">Documentation</Link>
                 </nav>
                 <div className={styles.footerCol}>
                   <h2 className={styles.footerHeading}>CONTACT</h2>
@@ -535,7 +602,7 @@ export default function HomePage() {
                 </div>
                 <div className={styles.footerCol}>
                   <h2 className={styles.footerHeading}>RECORDS</h2>
-                  <Link prefetch={false} href="/playground">Playground</Link>
+                  <Link prefetch={false} href="/playground">180 Days</Link>
                   <Link prefetch={false} href="/licenses">Licenses</Link>
                   <Link prefetch={false} href="/privacy">Privacy</Link>
                 </div>

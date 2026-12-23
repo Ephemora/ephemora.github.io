@@ -9,6 +9,11 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl(), changeFrequency: "monthly", priority: 1 },
+    { url: siteUrl("technology/"), changeFrequency: "monthly", priority: 0.8 },
+    { url: siteUrl("products/"), changeFrequency: "monthly", priority: 0.8 },
+    { url: siteUrl("research/"), changeFrequency: "monthly", priority: 0.7 },
+    { url: siteUrl("documentation/"), changeFrequency: "monthly", priority: 0.7 },
+    { url: siteUrl("contact/"), changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl("playground/"), changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl("licenses/"), changeFrequency: "yearly", priority: 0.4 },
     { url: siteUrl("privacy/"), changeFrequency: "yearly", priority: 0.4 },
